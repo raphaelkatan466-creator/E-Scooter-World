@@ -285,3 +285,14 @@ button:focus-visible,select:focus-visible,input:focus-visible{
 .achievement-row small{display:block;margin-top:3px;font-size:9px;line-height:1.35;color:var(--text-muted);}
 .hud-token-chip{color:#d4ff64!important;border:1px solid rgba(212,255,100,.18);background:rgba(212,255,100,.06);border-radius:20px;padding:5px 8px;}
 @media(max-width:620px){.achievement-list{grid-template-columns:1fr}.exploration-progress{padding:12px}.exploration-progress-top{font-size:9px}.exploration-progress-top span{font-size:9px}.achievement-row{min-height:54px}}
+
+/* City checkpoint race: compact live timing card and action button. */
+.race-status{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:10px;padding:12px 14px;border:1px solid rgba(101,229,255,.25);border-radius:14px;background:linear-gradient(120deg,rgba(18,46,57,.9),rgba(14,27,34,.78));box-shadow:0 10px 28px rgba(0,0,0,.12);}
+.race-status>div{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.race-status span{font-size:8px;letter-spacing:.13em;color:#65e5ff;font-weight:800;}
+.race-status b{font-size:10px;letter-spacing:.06em;color:var(--ink);}
+.race-status strong{font-family:'Space Grotesk',sans-serif;font-size:24px;font-variant-numeric:tabular-nums;color:#eaf9ff;letter-spacing:-.04em;}
+.race-status small{font-size:8px;letter-spacing:.08em;color:var(--muted);white-space:nowrap;}
+.race-start-button{border-color:rgba(101,229,255,.32)!important;color:#65e5ff!important;}
+.race-start-button:hover{background:rgba(101,229,255,.08)!important;}
+@media(max-width:620px){.race-status{gap:9px;padding:10px}.race-status strong{font-size:20px}.race-status b{font-size:9px}.race-status small{font-size:7px}}
