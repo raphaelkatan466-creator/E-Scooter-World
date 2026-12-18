@@ -128,6 +128,6 @@ export function collectToken(profile,id){
   award('first-token');if(next.collectedTokens.length>=6)award('token-hunter');if(next.collectedTokens.length>=TOKEN_CATALOG.length)award('city-master');
   next.credits=Math.min(999999999,next.credits+75);next.xp=Math.min(9000000,next.xp+35);
   const oldLevel=next.level;next.level=levelForXp(next.xp);
-  return{ok:true,profile:next,event:{type:'token-collected',id,rewardCredits:75,rewardXp:35,levelUp:next.level>oldLevel,level:next.level,newlyUnlocked},reason:'Jeton urbain récupéré : +75 crédits · +35 XP.'};
+  return{ok:true,profile:next,event:{type:'token-collected',id,rewardCredits:75,rewardXp:35,levelUp:next.level>oldLevel,level:next.level,newlyUnlocked,missionCompleted},reason:'Jeton urbain récupéré : +75 crédits · +35 XP.'};
 }
 export function getTokenById(id){return TOKEN_CATALOG.find(item=>item.id===id)||null;}
