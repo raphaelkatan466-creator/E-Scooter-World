@@ -95,3 +95,11 @@
   .touch-driving .brake-button,.touch-driving .accelerate-button{width:clamp(68px,10vw,94px);height:clamp(54px,11vh,76px);}
   .touch-utility button{width:clamp(42px,7vh,52px);height:clamp(42px,7vh,52px);}
 }
+
+@media(pointer:coarse) and (orientation:landscape) and (max-width:420px){
+  .touch-controls{gap:3px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));}
+  .touch-steering,.touch-driving,.touch-utility{gap:3px;}
+  .touch-steering button{width:44px;height:46px;}
+  .touch-driving .brake-button,.touch-driving .accelerate-button{width:50px;height:46px;padding:2px;font-size:7px;}
+  .touch-utility button{width:34px;height:36px;font-size:8px;}
+}
