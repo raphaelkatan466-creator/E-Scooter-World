@@ -2,6 +2,19 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.4.2 — 18 décembre 2026
+
+### Direction artistique et interface
+- Renforcement du design system : surfaces premium, palette et jetons cohérents, rayons harmonisés, dégradés discrets et meilleure hiérarchie des panneaux.
+- États de focus clavier plus visibles et transitions plus soignées pour boutons, cartes, swatches et commandes.
+- Amélioration du rendu des cartes de garage et de missions, du HUD et des commandes tactiles.
+- Prise en compte de la préférence système de réduction des animations.
+- Ajustements de lisibilité et de taille des panneaux sur mobile, sans réécriture des écrans existants.
+
+### Validation
+- Ajout de contrôles automatiques vérifiant la présence des jetons de design et des styles d'accessibilité.
+- Les comparaisons visuelles dans les navigateurs et sur appareils réels restent à effectuer.
+
 ## 0.4.1 — 18 décembre 2026
 
 ### Corrections de contrôles
