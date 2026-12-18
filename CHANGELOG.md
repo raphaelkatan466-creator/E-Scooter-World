@@ -4,6 +4,20 @@ Toutes les modifications importantes du projet sont consignées ici.
 
 ## 0.4.7 — 18 décembre 2026
 
+### Physique, posture et immersion renforcées
+- Caméra cockpit surélevée et avancée, avec regard porté plus loin sur la route et micro-mouvements filtrés par l'accélération et la vitesse.
+- Pilote virtuel avec posture progressive en virage, réaction au freinage/à l'accélération et à l'angle de wheelie.
+- Direction visuelle de la fourche avant et rotation des roues raccordées à la simulation.
+- Suspension et transfert de charge existants enrichis par le wheelie et un saut virtuel avec gravité.
+- Wheelie de jeu : maintenir Espace et accélérer à vitesse suffisante.
+- Petit saut virtuel : Maj gauche ou droite, ou bouton tactile SAUT, à vitesse suffisante.
+- Compteur km/h avec graduations 0, 25, 50, 75 et 100 ; valeur calculée depuis la vitesse simulée.
+- Commandes tactiles responsive pour ÉQUILIBRE et SAUT.
+- Tests automatiques de non-régression ajoutés. Le ressenti et les visuels restent à valider manuellement dans le navigateur sur PC et appareils tactiles.
+- Figures présentées uniquement comme mécaniques de simulation dans un jeu, pas comme consignes de conduite réelle.
+
+## 0.4.7 — 18 décembre 2026
+
 ### Conduite plus vivante et figures en jeu
 - Réponse progressive du mouvement de wheelie, limitée à une figure virtuelle contrôlée, avec relèvement visuel de la roue avant et retour naturel à l'assiette.
 - Commande PC : maintenir Espace tout en accélérant ; la figure ne se déclenche qu'à une vitesse simulée suffisante et se relâche progressivement.
