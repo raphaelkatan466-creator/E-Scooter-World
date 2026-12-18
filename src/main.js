@@ -799,7 +799,8 @@ window.addEventListener('keydown',e=>{
     else if(!ui.missions.classList.contains('hidden')){ui.missions.classList.add('hidden');if(state.missionsOpenedFromRide){state.missionsOpenedFromRide=false;resumeGame();}}
     e.preventDefault();return;
   }
-  if(e.code==='Space'&&state.mode==='playing'){state.keys.wheelie=true;e.preventDefault();}\n  if(keyMap[e.code]){state.keys[keyMap[e.code]]=true;e.preventDefault();}
+  if(e.code==='Space'&&state.mode==='playing'){state.keys.wheelie=true;e.preventDefault();}
+  if(keyMap[e.code]){state.keys[keyMap[e.code]]=true;e.preventDefault();}
 });
 window.addEventListener('keyup',e=>{if(e.code==='Space')state.keys.wheelie=false;if(keyMap[e.code])state.keys[keyMap[e.code]]=false;});
 window.addEventListener('blur',()=>{
