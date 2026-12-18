@@ -103,3 +103,128 @@
   .touch-driving .brake-button,.touch-driving .accelerate-button{width:50px;height:46px;padding:2px;font-size:7px;}
   .touch-utility button{width:34px;height:36px;font-size:8px;}
 }
+
+
+/* v0.4.2 — coherent premium visual system, layered on top of the existing art direction. */
+:root{
+  color-scheme:dark;
+  --accent-soft:rgba(212,255,100,.12);
+  --accent-glow:rgba(212,255,100,.22);
+  --surface-glass:rgba(13,23,29,.88);
+  --surface-raised:rgba(255,255,255,.045);
+  --stroke-soft:rgba(232,242,235,.13);
+  --radius-panel:12px;
+  --radius-control:8px;
+}
+body{background:var(--deep);color:var(--ink);-webkit-font-smoothing:antialiased;}
+button,select{font-family:'DM Sans',sans-serif;}
+button{transition:background .18s ease,border-color .18s ease,box-shadow .18s ease,transform .18s ease;}
+button:focus-visible,select:focus-visible,input:focus-visible{
+  outline:2px solid var(--accent);
+  outline-offset:3px;
+  box-shadow:0 0 0 5px rgba(212,255,100,.12);
+}
+.primary-button{
+  border-radius:var(--radius-control);
+  background:linear-gradient(135deg,#ddff8d 0%,#d4ff64 55%,#c2ed50 100%);
+  box-shadow:0 9px 28px rgba(183,225,83,.17),inset 0 1px 0 rgba(255,255,255,.42);
+}
+.primary-button:active{transform:translateY(1px) scale(.99);box-shadow:0 4px 14px rgba(183,225,83,.14);}
+.secondary-button,.hud-button,.text-button{border-radius:var(--radius-control);}
+.secondary-button{border-color:rgba(225,239,229,.24);background:linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.025));}
+.secondary-button:active,.hud-button:active{transform:translateY(1px);}
+.floating-panel,.pause-card{
+  border:1px solid var(--stroke-soft);
+  border-radius:var(--radius-panel);
+  background:linear-gradient(145deg,rgba(20,33,40,.97),rgba(10,19,24,.96));
+  box-shadow:0 30px 90px rgba(0,0,0,.52),inset 0 1px 0 rgba(255,255,255,.07);
+}
+.floating-panel{isolation:isolate;}
+.floating-panel::before,.pause-card::before{
+  content:"";
+  position:absolute;
+  top:0;left:8%;right:8%;
+  height:1px;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(212,255,100,.48),rgba(255,255,255,.2),transparent);
+}
+.pause-card{position:relative;}
+.floating-panel h2,.pause-card h2{color:#f4f7f2;text-shadow:0 2px 22px rgba(0,0,0,.22);}
+.catalog-card,.mission-card{
+  border-radius:9px;
+  border-color:rgba(232,242,235,.1);
+  background:linear-gradient(145deg,rgba(255,255,255,.055),rgba(255,255,255,.022));
+  transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.catalog-card:hover,.mission-card:hover{
+  transform:translateY(-1px);
+  border-color:rgba(212,255,100,.28);
+  box-shadow:0 9px 24px rgba(0,0,0,.16);
+}
+.catalog-card.is-selected{
+  border-color:rgba(212,255,100,.68);
+  background:linear-gradient(145deg,rgba(212,255,100,.095),rgba(212,255,100,.025));
+  box-shadow:inset 3px 0 0 rgba(212,255,100,.78),0 8px 24px rgba(0,0,0,.14);
+}
+.catalog-action,.keybind-button,.reset-keybinds{
+  border-radius:var(--radius-control);
+  transition:transform .18s ease,background .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.catalog-action:not(:disabled):hover,.keybind-button:hover,.reset-keybinds:hover{
+  border-color:rgba(212,255,100,.66);
+  background:rgba(212,255,100,.14);
+  box-shadow:0 5px 16px rgba(0,0,0,.16);
+}
+.catalog-action:not(:disabled):active,.keybind-button:active,.reset-keybinds:active{transform:translateY(1px);}
+.setting-row{border-color:rgba(232,242,235,.1);}
+.setting-row select{
+  border-radius:var(--radius-control);
+  border-color:rgba(232,242,235,.18);
+  background:linear-gradient(135deg,#263941,#1b2a31);
+}
+.keybind-button{min-width:76px;border-radius:var(--radius-control);background:linear-gradient(135deg,rgba(212,255,100,.12),rgba(212,255,100,.045));}
+.hud-profile,.speed-card,.battery-card,.weather-card,.objective-card,#minimap{
+  border-color:rgba(232,242,235,.16);
+  box-shadow:0 12px 34px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.035);
+}
+.speed-card,.battery-card,.weather-card,.objective-card{border-radius:10px;}
+.hud-button{background:linear-gradient(145deg,rgba(18,31,37,.9),rgba(9,18,23,.82));}
+.touch-controls button{
+  border-color:rgba(240,248,241,.3);
+  box-shadow:0 9px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12);
+  -webkit-tap-highlight-color:transparent;
+}
+.touch-controls .accelerate-button{
+  background:linear-gradient(145deg,#e1ff9a,#c9f45c);
+  box-shadow:0 8px 24px rgba(191,238,85,.2),inset 0 1px 0 rgba(255,255,255,.5);
+}
+.touch-controls .brake-button{background:linear-gradient(145deg,rgba(34,48,55,.94),rgba(12,22,27,.94));}
+.touch-controls button:active{transform:scale(.95);box-shadow:0 3px 12px rgba(0,0,0,.25);}
+.toast{
+  border-radius:10px;
+  background:linear-gradient(145deg,rgba(22,36,43,.96),rgba(10,19,24,.96));
+  border-color:rgba(212,255,100,.24);
+  box-shadow:0 12px 34px rgba(0,0,0,.32);
+  backdrop-filter:blur(16px);
+}
+.close-button{width:36px;height:36px;display:grid;place-items:center;border-radius:50%;transition:background .18s,color .18s;}
+.close-button:hover{background:rgba(255,255,255,.08);color:#fff;}
+.swatch{transition:transform .18s ease,outline-color .18s ease,box-shadow .18s ease;}
+.swatch.active{box-shadow:0 0 0 4px rgba(212,255,100,.12),0 0 18px rgba(212,255,100,.17);}
+@media(max-width:760px){
+  .floating-panel,.pause-card{border-radius:14px;box-shadow:0 20px 58px rgba(0,0,0,.48);}
+  .floating-panel{max-height:calc(88dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));}
+  .menu-description{line-height:1.72;}
+  .touch-controls{padding-bottom:env(safe-area-inset-bottom,0px);}
+}
+@media(hover:none){
+  .catalog-card:hover,.mission-card:hover{transform:none;}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}
