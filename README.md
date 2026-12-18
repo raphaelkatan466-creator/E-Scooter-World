@@ -4,7 +4,7 @@
 
 E-Scooter World est un projet indépendant en développement. Son ambition est de réunir une conduite agréable, un quartier urbain vivant, un garage personnalisable et, progressivement, un vaste monde ouvert. Il s'inspire des qualités générales des jeux de conduite et de simulation, tout en développant son propre univers, ses propres modèles et ses propres systèmes.
 
-> **Version actuelle : prototype jouable 0.2.0.** Cette version propose une première zone de démonstration ; le monde ouvert complet, les missions et le multijoueur sont encore en développement.
+> **Version actuelle : prototype jouable 0.3.0 (première amélioration de la simulation de conduite).** Cette version propose une première zone de démonstration ; le monde ouvert complet, les missions et le multijoueur sont encore en développement.
 
 ## Jouer en ligne
 
@@ -61,6 +61,12 @@ Le prototype prévoit des commandes tactiles pour mobile et tablette ainsi qu'un
 ## Cahier des charges maître
 
 Le document directeur qui décrit la vision complète, les fonctionnalités cibles, les règles de conservation du travail existant, les phases de développement et les critères de validation se trouve dans [docs/CAHIER-DES-CHARGES-MAITRE.md](docs/CAHIER-DES-CHARGES-MAITRE.md). Il doit être lu avant toute modification majeure du jeu.
+
+## Suivi du projet
+
+- [Cahier des charges maître](docs/CAHIER-DES-CHARGES-MAITRE.md)
+- [Journal des modifications](CHANGELOG.md)
+- [Grille de tests](docs/TESTS.md)
 
 ## Technologies
 
