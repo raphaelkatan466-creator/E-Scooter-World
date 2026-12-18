@@ -957,6 +957,8 @@ function updateDriving(dt){
   scooterRoot.position.z=THREE.MathUtils.clamp(scooterRoot.position.z,-133,133);
   scooterRoot.rotation.y=state.heading;
 
+  // Collectible exploration loop: tokens are visible map objectives and persist in the solo profile.
+  for(const token of cityTokens){if(!token.visible)continue;if(Math.hypot(scooterRoot.position.x-token.position.x,scooterRoot.position.z-token.position.z)<2.35){const result=collectToken(profile,token.userData.id);if(result.ok){profile=result.profile;token.visible=false;persistProfile();updateProgressionLabels();renderMissions();const badge=result.event.newlyUnlocked?.[0];toast(result.reason+(badge?' · Badge débloqué : '+badge.title:''));}}}
   // Solo progress is based on actual displacement after bounds and collisions.
   const riddenDistance=Math.hypot(scooterRoot.position.x-oldX,scooterRoot.position.z-oldZ);
   if(riddenDistance>0){
