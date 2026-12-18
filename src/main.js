@@ -709,7 +709,7 @@ function getSurfaceGrip(x,z){
   const onCrossStreet=[-82,-24,42,105].some(level=>Math.abs(z-level)<=6.9)&&Math.abs(x)<=90;
   if(onMainRoad||onCrossStreet)return .98;
   const onSidewalk=Math.abs(Math.abs(x)-12.8)<=2.65&&z>=-142&&z<=138;
-  return onSidewalk?.84:.58;
+  return onSidewalk ? 0.84 : 0.58;
 }
 
 function updateDriving(dt){
