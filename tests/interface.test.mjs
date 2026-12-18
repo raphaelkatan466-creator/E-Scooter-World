@@ -149,7 +149,7 @@ test('L’exploration ouverte présente 12 collectibles persistants et des badge
   assert.ok(js.includes('collectToken(profile,token.userData.id)'),'Récompense de collection manquante');
   assert.ok(js.includes('profile.collectedTokens.includes(token.userData.id)'),'Sauvegarde des jetons récupérés absente');
   assert.ok(js.includes('createChargingHub(-70,118)'),'Point d’intérêt station de recharge absent');
-  assert.ok(js.includes('createPlaza(0,-118)'),'Place urbaine exploratoire absente');
+  assert.ok(js.includes('createPlaza(70,0)'),'Place urbaine exploratoire absente');
   assert.ok(html.includes('id="hud-token-count"'),'Compteur de collection HUD absent');
   assert.ok(html.includes('id="achievement-list"'),'Liste des badges absente');
   assert.ok(html.includes('id="token-progress-fill"'),'Barre de progression des jetons absente');
