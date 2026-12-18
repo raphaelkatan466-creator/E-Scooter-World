@@ -40,7 +40,7 @@ export function normalizeControls(raw){
   return controls;
 }
 export function createDefaultProfile(){
-  return {version:PROFILE_VERSION,credits:1000,xp:0,level:1,ownedScooters:['street-x1'],activeScooterId:'street-x1',colors:{'street-x1':'#202a31'},activeMission:null,completedMissionIds:[],totalDistance:0,collectedTokens:[],achievements:[],dailyChallenge:{date:'',completed:false},settings:{quality:'high',sound:true,vibration:true,controls:{...DEFAULT_CONTROLS}}};
+  return {version:PROFILE_VERSION,credits:1000,xp:0,level:1,ownedScooters:['street-x1'],activeScooterId:'street-x1',colors:{'street-x1':'#202a31'},activeMission:null,completedMissionIds:[],totalDistance:0,collectedTokens:[],achievements:[],raceBestSeconds:0,raceWins:0,dailyChallenge:{date:'',completed:false},settings:{quality:'high',sound:true,vibration:true,controls:{...DEFAULT_CONTROLS}}};
 }
 const validColor=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value);
 export function normalizeProfile(raw){
@@ -57,7 +57,7 @@ export function normalizeProfile(raw){
   const activeMission=getMissionById(missionId)&&!completed.includes(missionId)?{id:missionId,distanceProgress:Math.max(0,Math.min(100000,Number(raw.activeMission.distanceProgress)||0))}:null;
   const settings=raw.settings&&typeof raw.settings==='object'?raw.settings:{};
   const xp=Math.max(0,Math.min(9000000,Math.floor(Number(raw.xp)||0)));
-  return {version:PROFILE_VERSION,credits:Math.max(0,Math.min(999999999,Math.floor(Number(raw.credits)||0))),xp,level:levelForXp(xp),ownedScooters:owned,activeScooterId:activeId,colors,activeMission,completedMissionIds:completed,totalDistance:Math.max(0,Math.min(100000000,Number(raw.totalDistance)||0)),collectedTokens:Array.isArray(raw.collectedTokens)?[...new Set(raw.collectedTokens.filter(id=>TOKEN_CATALOG.some(token=>token.id===id)))]:[],achievements:Array.isArray(raw.achievements)?[...new Set(raw.achievements.filter(id=>ACHIEVEMENT_CATALOG.some(item=>item.id===id)))]:[],dailyChallenge:raw.dailyChallenge&&typeof raw.dailyChallenge.date==='string'?{date:raw.dailyChallenge.date.slice(0,10),completed:raw.dailyChallenge.completed===true}:{date:'',completed:false},settings:{quality:['high','medium','low'].includes(settings.quality)?settings.quality:'high',sound:settings.sound!==false,vibration:settings.vibration!==false,controls:normalizeControls(settings.controls)}};
+  return {version:PROFILE_VERSION,credits:Math.max(0,Math.min(999999999,Math.floor(Number(raw.credits)||0))),xp,level:levelForXp(xp),ownedScooters:owned,activeScooterId:activeId,colors,activeMission,completedMissionIds:completed,totalDistance:Math.max(0,Math.min(100000000,Number(raw.totalDistance)||0)),collectedTokens:Array.isArray(raw.collectedTokens)?[...new Set(raw.collectedTokens.filter(id=>TOKEN_CATALOG.some(token=>token.id===id)))]:[],achievements:Array.isArray(raw.achievements)?[...new Set(raw.achievements.filter(id=>ACHIEVEMENT_CATALOG.some(item=>item.id===id)))]:[],raceBestSeconds:Math.max(0,Math.min(86400,Number(raw.raceBestSeconds)||0)),raceWins:Math.max(0,Math.min(1000000,Math.floor(Number(raw.raceWins)||0))),dailyChallenge:raw.dailyChallenge&&typeof raw.dailyChallenge.date==='string'?{date:raw.dailyChallenge.date.slice(0,10),completed:raw.dailyChallenge.completed===true}:{date:'',completed:false},settings:{quality:['high','medium','low'].includes(settings.quality)?settings.quality:'high',sound:settings.sound!==false,vibration:settings.vibration!==false,controls:normalizeControls(settings.controls)}};
 }
 export function loadProfile(storage){
   try{const target=storage===undefined?globalThis.localStorage:storage;const raw=target?.getItem?.(SAVE_KEY);return raw?normalizeProfile(JSON.parse(raw)):createDefaultProfile();}
@@ -133,3 +133,10 @@ export function collectToken(profile,id){
   return{ok:true,profile:next,event:{type:'token-collected',id,rewardCredits:75,rewardXp:35,levelUp:next.level>oldLevel,level:next.level,newlyUnlocked,missionCompleted},reason:'Jeton urbain récupéré : +75 crédits · +35 XP.'};
 }
 export function getTokenById(id){return TOKEN_CATALOG.find(item=>item.id===id)||null;}
+
+export function completeCityRace(profile,elapsedSeconds){
+  const next=copyProfile(profile),time=Math.max(1,Math.min(86400,Number(elapsedSeconds)||86400));
+  next.raceWins=Math.min(1000000,next.raceWins+1);const isRecord=next.raceBestSeconds===0||time<next.raceBestSeconds;if(isRecord)next.raceBestSeconds=time;
+  const oldLevel=next.level;next.credits=Math.min(999999999,next.credits+900);next.xp=Math.min(9000000,next.xp+500);next.level=levelForXp(next.xp);
+  return{profile:next,event:{type:'city-race-completed',time,bestSeconds:next.raceBestSeconds,isRecord,rewardCredits:900,rewardXp:500,levelUp:next.level>oldLevel,level:next.level}};
+}
