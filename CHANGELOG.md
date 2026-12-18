@@ -10,6 +10,7 @@ Toutes les modifications importantes du projet sont consignées ici.
 - Ajout de quatre badges de découverte : premier jeton, collectionneur, explorateur de la ville et belle balade.
 - Nouvelle mission « La chasse aux jetons » : récupérer cinq objets de collection pour un bonus supplémentaire.
 - Nouveau point d'intérêt : place urbaine avec fontaine et plantations ; nouvelle station de recharge décorative.
+- Course urbaine à checkpoints : cinq portes à travers le quartier, retour au départ, chronomètre en direct, record personnel sauvegardé, récompense de crédits et XP, portes visibles en course.
 - Interface de progression de collection et panneau de badges, adaptés aux écrans mobiles.
 - Conservation du garage, des véhicules, des missions existantes, des réglages, du profil solo et des commandes.
 - Tests automatiques de progression, collecte, récompenses, sauvegarde et interface ajoutés.
