@@ -2,6 +2,17 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.4.7 — 18 décembre 2026
+
+### Conduite plus vivante et figures en jeu
+- Réponse progressive du mouvement de wheelie, limitée à une figure virtuelle contrôlée, avec relèvement visuel de la roue avant et retour naturel à l'assiette.
+- Commande PC : maintenir Espace tout en accélérant ; la figure ne se déclenche qu'à une vitesse simulée suffisante et se relâche progressivement.
+- Ajout d'une commande tactile ÉQUILIBRE pour téléphone et tablette.
+- La simulation suit progressivement l'adhérence de surface et module le glissement latéral en virage.
+- Réactions de suspension et de tangage enrichies par l'accélération, le freinage et le wheelie ; état de conduite informatif dans le HUD.
+- Les commandes, menus, missions, garage, progression et vue cockpit existants sont conservés.
+- Tests automatiques de présence du système et des entrées ajoutés ; essais visuels et de ressenti en navigateur restent à effectuer.
+
 ## 0.4.5 — 18 décembre 2026
 
 ### Regard libre à la première personne
