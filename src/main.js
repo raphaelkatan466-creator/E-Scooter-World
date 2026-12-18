@@ -595,7 +595,7 @@ for(const side of [-1,1]){
 let vehicleTuning=getScooterById('street-x1').tuning;
 const state={
   mode:'menu',speed:0,heading:0,steer:0,steerAngle:0,yawRate:0,lateralVelocity:0,
-  longitudinalAccel:0,roll:0,frontSuspension:0,rearSuspension:0,
+  longitudinalAccel:0,roll:0,riderLean:0,riderPitch:0,cameraShake:0,wheelieAngle:0,wheelieBalance:0,traction:1,hopHeight:0,hopVelocity:0,hopInputLast:false,frontSuspension:0,rearSuspension:0,
   frontSuspensionVelocity:0,rearSuspensionVelocity:0,
   battery:98,gameMinutes:14*60+30,quality:'high',sound:true,vibration:true,
   lookEnabled:true,lookYaw:0,lookPitch:0,lookPointerId:null,lookLastX:0,lookLastY:0,
@@ -729,7 +729,7 @@ canvas.addEventListener('pointerup',endLookPointer);
 canvas.addEventListener('pointercancel',endLookPointer);
 canvas.addEventListener('lostpointercapture',event=>{if(state.lookPointerId===event.pointerId)state.lookPointerId=null;});
 function startRide(){
-  state.mode='playing';state.speed=0;state.steer=0;state.steerAngle=0;state.yawRate=0;
+  state.mode='playing';state.speed=0;state.steer=0;state.steerAngle=0;state.yawRate=0;state.wheelieAngle=0;state.wheelieBalance=0;state.hopHeight=0;state.hopVelocity=0;state.hopInputLast=false;rider.rotation.set(0,0,0);rider.position.set(0,0,0);
   state.lookYaw=0;state.lookPitch=0;releaseLookPointer();updateLookToggle();
   state.lateralVelocity=0;state.longitudinalAccel=0;state.roll=0;
   state.frontSuspension=0;state.rearSuspension=0;state.frontSuspensionVelocity=0;state.rearSuspensionVelocity=0;
@@ -799,9 +799,11 @@ window.addEventListener('keydown',e=>{
     else if(!ui.missions.classList.contains('hidden')){ui.missions.classList.add('hidden');if(state.missionsOpenedFromRide){state.missionsOpenedFromRide=false;resumeGame();}}
     e.preventDefault();return;
   }
+  if(e.code==='Space'&&state.mode==='playing'){state.keys.wheelie=true;e.preventDefault();}
+  if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&state.mode==='playing'){state.keys.hop=true;e.preventDefault();}
   if(keyMap[e.code]){state.keys[keyMap[e.code]]=true;e.preventDefault();}
 });
-window.addEventListener('keyup',e=>{if(keyMap[e.code])state.keys[keyMap[e.code]]=false;});
+window.addEventListener('keyup',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight')state.keys.hop=false;if(e.code==='Space')state.keys.wheelie=false;if(keyMap[e.code])state.keys[keyMap[e.code]]=false;});
 window.addEventListener('blur',()=>{
   releaseLookPointer();state.keys={};state.touch={};
   if(state.waitingForBinding){state.waitingForBinding=null;renderKeyBindings();}
@@ -839,7 +841,12 @@ function getSurfaceGrip(x,z){
 }
 
 function updateDriving(dt){
-  const throttle=pressed('accelerate'),brake=pressed('brake');
+  const throttle=pressed('accelerate'),brake=pressed('brake'),wheelieRequest=pressed('wheelie')&&throttle&&!brake,hopRequest=pressed('hop');
+  if(hopRequest&&!state.hopInputLast&&Math.abs(state.speed)>1.5&&state.hopHeight<.03)state.hopVelocity=2.15;
+  state.hopInputLast=hopRequest;
+  state.hopVelocity-=9.81*dt;
+  state.hopHeight=Math.max(0,state.hopHeight+state.hopVelocity*dt);
+  if(state.hopHeight===0)state.hopVelocity=0;
   const steerInput=(pressed('right')?1:0)-(pressed('left')?1:0);
   const previousSpeed=state.speed;
 
@@ -861,6 +868,12 @@ function updateDriving(dt){
     if(Math.abs(state.speed)<.035)state.speed=0;
   }
   state.speed=THREE.MathUtils.clamp(state.speed,-vehicleTuning.maxReverseSpeed,vehicleTuning.maxForwardSpeed);
+  // Wheelie is a game-only balance mechanic: it lifts the front end gradually at useful speed,
+  // and settles naturally when throttle is released, braking begins, or speed drops.
+  const wheelieTarget=wheelieRequest&&state.speed>3.2?THREE.MathUtils.clamp((state.speed-3.2)/5.5,0,1)*.19:0;
+  state.wheelieAngle=THREE.MathUtils.damp(state.wheelieAngle,wheelieTarget,wheelieTarget>state.wheelieAngle?2.8:5.2,dt);
+  state.wheelieBalance=THREE.MathUtils.damp(state.wheelieBalance,wheelieRequest?0.12:0,2.4,dt);
+  state.traction=THREE.MathUtils.damp(state.traction,getSurfaceGrip(scooterRoot.position.x,scooterRoot.position.z),4,dt);
   state.longitudinalAccel=(state.speed-previousSpeed)/Math.max(dt,.0001);
 
   // The steering angle progressively tightens at low speed and softens at high speed.
@@ -873,7 +886,7 @@ function updateDriving(dt){
 
   // Small, controlled tyre slip varies with the surface instead of being identical everywhere.
   const grip=getSurfaceGrip(scooterRoot.position.x,scooterRoot.position.z);
-  const slipTarget=Math.sin(state.steerAngle)*state.speed*(1-grip)*.2;
+  const slipTarget=Math.sin(state.steerAngle)*state.speed*(1-state.traction)*.2*(1+state.wheelieAngle*1.8);
   state.lateralVelocity=THREE.MathUtils.damp(
     state.lateralVelocity,slipTarget,vehicleTuning.lateralRecovery*grip,dt
   );
@@ -920,23 +933,32 @@ function updateDriving(dt){
   const brakingLoad=THREE.MathUtils.clamp(-state.longitudinalAccel/9,0,1);
   const accelerationLoad=THREE.MathUtils.clamp(state.longitudinalAccel/5,0,1);
   const surfaceRipple=(1-grip)*Math.sin(scooterRoot.position.x*1.7+scooterRoot.position.z*2.1)*.008;
-  const frontTarget=THREE.MathUtils.clamp(brakingLoad*.052-accelerationLoad*.018+surfaceRipple,-.02,.055);
-  const rearTarget=THREE.MathUtils.clamp(accelerationLoad*.042-brakingLoad*.012+surfaceRipple*.8,-.018,.045);
+  const frontTarget=THREE.MathUtils.clamp(brakingLoad*.052-accelerationLoad*.018+surfaceRipple-state.wheelieAngle*.22,-.02,.055);
+  const rearTarget=THREE.MathUtils.clamp(accelerationLoad*.042-brakingLoad*.012+surfaceRipple*.8+state.wheelieAngle*.035,-.018,.045);
   const springOmega=2*Math.PI*4.2,damping=2*.88*springOmega;
   state.frontSuspensionVelocity+=((frontTarget-state.frontSuspension)*springOmega*springOmega-damping*state.frontSuspensionVelocity)*dt;
   state.rearSuspensionVelocity+=((rearTarget-state.rearSuspension)*springOmega*springOmega-damping*state.rearSuspensionVelocity)*dt;
   state.frontSuspension=THREE.MathUtils.clamp(state.frontSuspension+state.frontSuspensionVelocity*dt,-.025,.06);
   state.rearSuspension=THREE.MathUtils.clamp(state.rearSuspension+state.rearSuspensionVelocity*dt,-.025,.05);
-  frontPivot.position.y=.36+state.frontSuspension;
+  frontPivot.position.y=.36+state.frontSuspension+state.wheelieAngle*.72;
   rearWheel.position.y=.36+state.rearSuspension;
-  scooterBody.position.y=.012-(state.frontSuspension+state.rearSuspension)*.3;
+  scooterBody.position.y=.012-(state.frontSuspension+state.rearSuspension)*.3+state.wheelieAngle*.08+state.hopHeight;
 
   // Chassis lean follows the simulated lateral acceleration, with a comfortable limit.
   const leanTarget=THREE.MathUtils.clamp(-Math.atan2(state.speed*state.yawRate,9.81),-.42,.42);
   state.roll=THREE.MathUtils.damp(state.roll,leanTarget,8.5,dt);
   scooterBody.rotation.z=state.roll;
-  const pitchTarget=THREE.MathUtils.clamp(-state.longitudinalAccel*.004,-.055,.055);
+  const riderLeanTarget=THREE.MathUtils.clamp(-state.roll*.58-state.steer*speedRatio*.045,-.28,.28);
+  state.riderLean=THREE.MathUtils.damp(state.riderLean,riderLeanTarget,4.8,dt);
+  const riderPitchTarget=THREE.MathUtils.clamp(-state.longitudinalAccel*.0022+state.wheelieAngle*.36,-.09,.12);
+  state.riderPitch=THREE.MathUtils.damp(state.riderPitch,riderPitchTarget,3.8,dt);
+  rider.rotation.z=state.riderLean;
+  rider.rotation.x=state.riderPitch;
+  rider.position.x=THREE.MathUtils.damp(rider.position.x,-state.steer*.025,3.2,dt);
+  state.cameraShake=THREE.MathUtils.damp(state.cameraShake,Math.min(.018,Math.abs(state.longitudinalAccel)*.0007+Math.abs(state.speed)*.00045),5,dt);
+  const pitchTarget=THREE.MathUtils.clamp(-state.longitudinalAccel*.004+state.wheelieAngle,-.055,.22);
   scooterBody.rotation.x=THREE.MathUtils.damp(scooterBody.rotation.x,pitchTarget,6.5,dt);
+  ui.state.textContent=state.wheelieAngle>.055?'ÉQUILIBRE · ROUE AVANT LEVÉE':state.speed<-.1?'MARCHE ARRIÈRE':state.speed>.8?'EN MOUVEMENT':'À L\'ARRÊT';
   frontPivot.rotation.y=state.steerAngle;
   for(const wheel of wheelMeshes)wheel.rotation.x-=state.speed/.345*dt;
 
@@ -945,7 +967,7 @@ function updateDriving(dt){
   const kmh=Math.round(Math.abs(state.speed)*3.6);
   ui.speed.textContent=String(kmh).padStart(2,'0');
   ui.speedFill.style.width=(kmh/(vehicleTuning.maxForwardSpeed*3.6)*100)+'%';
-  ui.state.textContent=state.speed<-.1?'MARCHE ARRIÈRE':state.speed>.8?'EN MOUVEMENT':'À L\'ARRÊT';
+  ui.state.textContent=state.wheelieAngle>.055?'ÉQUILIBRE · ROUE AVANT LEVÉE':state.speed<-.1?'MARCHE ARRIÈRE':state.speed>.8?'EN MOUVEMENT':'À L\'ARRÊT';
   ui.battery.textContent=Math.round(state.battery)+'%';
   brakeLampMat.emissiveIntensity=brake?2.8:1.4;
   headSpot.intensity=state.gameMinutes%1440<360||state.gameMinutes%1440>1180?3.5:0;
@@ -966,8 +988,9 @@ function updateCamera(dt){
   const bob=state.mode==='playing'
     ? Math.sin(performance.now()*.007)*Math.min(Math.abs(state.speed)*.002, .024)
     : 0;
-  const desired=scooterBody.localToWorld(new THREE.Vector3(0,1.76+bob,.12));
-  const look=desired.clone().addScaledVector(forward,18).add(new THREE.Vector3(0,-.22,0));
+  const shake=state.mode==='playing'?state.cameraShake:0;
+  const desired=scooterBody.localToWorld(new THREE.Vector3(Math.sin(performance.now()*.037)*shake,2.12+bob+Math.sin(performance.now()*.053)*shake,.42));
+  const look=desired.clone().addScaledVector(forward,27).add(new THREE.Vector3(0,-.58,0));
   camera.position.lerp(desired,1-Math.pow(.18,dt*60));
   camera.lookAt(look);
 }
@@ -1043,8 +1066,8 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // Initial menu camera points at the scooter and the avenue.
-camera.position.copy(scooterBody.localToWorld(new THREE.Vector3(0,1.76,.12)));
-camera.lookAt(camera.position.clone().add(new THREE.Vector3(0,-.22,18)));
+camera.position.copy(scooterBody.localToWorld(new THREE.Vector3(0,2.12,.42)));
+camera.lookAt(camera.position.clone().add(new THREE.Vector3(0,-.58,27)));
 renderGarage();renderMissions();renderKeyBindings();updateProgressionLabels();updateLookToggle();
 document.querySelector('#quality-select').value=state.quality;
 document.querySelector('#sound-toggle').checked=state.sound;

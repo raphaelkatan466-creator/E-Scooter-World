@@ -92,7 +92,7 @@
 
     <section id="hud" class="hud hidden" aria-live="off">
       <div class="hud-top-left"><div class="hud-brand"><span class="brand-symbol small">E</span><span>E-SCOOTER <b>WORLD</b></span></div><div class="location-chip"><i></i> QUARTIER CENTRAL</div></div>
-      <div class="speed-card"><div class="speed-top"><span>VITESSE</span><span class="speed-unit">KM/H</span></div><div class="speed-value"><span id="speed-value">0</span><small>km/h</small></div><div class="speed-meter"><span id="speed-meter-fill"></span></div><div class="speed-bottom"><span id="hud-scooter-name">STREET X1</span><span id="drive-state">À L'ARRÊT</span></div></div>
+      <div class="speed-card"><div class="speed-top"><span>VITESSE</span><span class="speed-unit">KM/H</span></div><div class="speed-value"><span id="speed-value">0</span><small>km/h</small></div><div class="speed-meter"><span id="speed-meter-fill"></span></div><div class="speed-scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><div class="speed-bottom"><span id="hud-scooter-name">STREET X1</span><span id="drive-state">À L'ARRÊT</span></div></div>
       <div class="hud-right"><div class="battery-card"><span>BATTERIE</span><div class="battery-line"><b id="battery-value">98%</b><div class="battery-icon"><i></i></div></div></div><div class="weather-card"><span id="weather-icon">☀</span><div><b id="weather-label">TEMPS CLAIR</b><small id="clock-label">14:30</small></div></div></div>
       <div class="objective-card"><span class="objective-icon">✦</span><div><b id="objective-title">EXPLOREZ LE QUARTIER</b><small id="objective-description">Acceptez une mission ou découvrez librement la ville.</small></div></div>
       <div class="hud-profile"><span>NIV. <b id="hud-level">1</b></span><span><b id="hud-credits">1 000</b> CR</span></div>
@@ -108,7 +108,7 @@
 
     <div id="touch-controls" class="touch-controls hidden">
       <div class="touch-steering"><button data-control="left" aria-label="Tourner à gauche">‹</button><button data-control="right" aria-label="Tourner à droite">›</button></div>
-      <div class="touch-driving"><button data-control="brake" class="brake-button">FREIN</button><button data-control="accelerate" class="accelerate-button">ACCÉLÉRER</button></div><div class="touch-utility"><button id="touch-pause-button" aria-label="Mettre en pause">Ⅱ</button></div>
+      <div class="touch-driving"><button data-control="brake" class="brake-button">FREIN</button><button data-control="accelerate" class="accelerate-button">ACCÉLÉRER</button><button data-control="wheelie" class="wheelie-button">ÉQUILIBRE</button><button data-control="hop" class="hop-button">SAUT</button></div><div class="touch-utility"><button id="touch-pause-button" aria-label="Mettre en pause">Ⅱ</button></div>
     </div>
 
     <div id="toast" class="toast hidden"></div>
