@@ -25,7 +25,7 @@ test('Les écrans et fonctions d’interface essentiels sont présents', () => {
     'game-canvas','main-menu','garage-panel','missions-panel','settings-panel','hud',
     'pause-panel','touch-controls','scooter-catalog','mission-list','keybind-list',
     'reset-keybinds','garage-vehicle-count','garage-mission-count','minimap','settings-button','hud-missions-button',
-    'touch-pause-button',
+    'touch-pause-button','look-toggle-button',
   ];
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
   for (const id of requiredIds) assert.ok(ids.has(id), 'Élément essentiel manquant : ' + id);
@@ -47,6 +47,17 @@ test('La capture clavier peut être annulée et se réinitialise à la perte de 
   assert.ok(js.includes("if(e.code==='Escape')"));
   assert.ok(js.includes("Modification des touches annulée."));
   assert.ok(js.includes("if(state.waitingForBinding){state.waitingForBinding=null;renderKeyBindings();}"));
+});
+
+test('Le regard libre se contrôle par glissement sans capturer définitivement la souris', () => {
+  assert.ok(html.includes('id="look-toggle-button"'), 'Bouton pour activer ou libérer le regard manquant');
+  assert.ok(js.includes("canvas.addEventListener('pointerdown'"), 'Début du glissement absent');
+  assert.ok(js.includes("canvas.addEventListener('pointermove'"), 'Mouvement de souris/doigt absent');
+  assert.ok(js.includes("canvas.addEventListener('pointerup'"), 'Fin du glissement absente');
+  assert.ok(js.includes("event.pointerType==='touch'"), 'Sensibilité tactile dédiée absente');
+  assert.ok(js.includes("ui.lookToggle?.addEventListener('click'"), 'Le bouton ne contrôle pas le regard');
+  assert.ok(js.includes('state.lookEnabled'), 'État du regard libre absent');
+  assert.ok(!js.includes('requestPointerLock'), 'Le curseur ne doit jamais être capturé par le navigateur');
 });
 
 test('La caméra reste verrouillée à la première personne', () => {
