@@ -49,6 +49,19 @@ test('La capture clavier peut être annulée et se réinitialise à la perte de 
   assert.ok(js.includes("if(state.waitingForBinding){state.waitingForBinding=null;renderKeyBindings();}"));
 });
 
+test('La boucle de rendu utilise le delta de frame existant pour la caméra', () => {
+  const animateStart = js.indexOf('function animate(){');
+  const resizeStart = js.indexOf('function onResize(){', animateStart);
+  assert.notEqual(animateStart, -1, 'Boucle animate absente');
+  assert.notEqual(resizeStart, -1, 'Fin de la zone de vérification absente');
+  const animationLoop = js.slice(animateStart, resizeStart);
+  assert.match(animationLoop, /const frameDt=/, 'Le delta de frame doit être calculé');
+  assert.ok(animationLoop.includes('updateCamera(frameDt)'), 'La caméra doit utiliser le delta de frame calculé');
+  assert.ok(animationLoop.includes('renderer.render(scene,camera)'), 'La scène 3D doit être rendue à chaque frame');
+  assert.ok(animationLoop.includes('requestAnimationFrame(animate)'), 'La boucle de rendu doit continuer');
+  assert.ok(!animationLoop.includes('updateCamera(dt)'), 'La boucle ne doit pas référencer une variable dt inexistante');
+});
+
 test('Les systèmes de jeu existants sont toujours présents', () => {
   const preserved = [
     'function startRide','function updateDriving','function updateGamepad',
