@@ -96,6 +96,7 @@ export function startMission(profile,id){
   if(next.activeMission)return{ok:false,profile:next,reason:'Terminez ou annulez d’abord votre mission actuelle.'};
   if(next.completedMissionIds.includes(id))return{ok:false,profile:next,reason:'Cette mission est déjà terminée.'};
   if(next.level<mission.requiredLevel)return{ok:false,profile:next,reason:'Atteignez le niveau '+mission.requiredLevel+' pour débloquer cette mission.'};
+  if(mission.target.type==='tokens'&&next.collectedTokens.length>=mission.target.count){next.completedMissionIds.push(id);next.credits=Math.min(999999999,next.credits+mission.rewardCredits);next.xp=Math.min(9000000,next.xp+mission.rewardXp);next.level=levelForXp(next.xp);return{ok:true,profile:next,reason:'Mission déjà accomplie : '+mission.title+' · récompenses récupérées !'};}
   next.activeMission={id,distanceProgress:0};return{ok:true,profile:next,reason:'Mission acceptée : '+mission.title+'.'};
 }
 export function cancelMission(profile){
