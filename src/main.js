@@ -391,7 +391,7 @@ function createPlaza(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.
   for(let i=0;i<4;i++){const a=i*Math.PI/2;createPlanter(x+Math.cos(a)*6,z+Math.sin(a)*6,a);}
   for(let i=0;i<4;i++){const a=i*Math.PI/2;mesh(new THREE.SphereGeometry(.14,8,6),whiteLight,g,[Math.cos(a)*2,.65,Math.sin(a)*2],false,false);}
 }
-createPlaza(0,-118);
+createPlaza(70,0);
 
 function createHydrant(x,z){
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
@@ -667,10 +667,11 @@ function updateProgressionLabels(){
   const mission=profile.activeMission?getMissionById(profile.activeMission.id):null;
   const title=document.querySelector('#objective-title'),description=document.querySelector('#objective-description');
   if(title)title.textContent=mission?mission.title:'EXPLOREZ LE QUARTIER';
-  if(description)description.textContent=mission?(mission.target.type==='distance'?Math.floor(profile.activeMission.distanceProgress)+' / '+mission.target.metres+' m parcourus':'Rejoignez le point indiqué sur votre mission.'):'Acceptez une mission ou découvrez librement la ville.';
+  if(description)description.textContent=mission?(mission.target.type==='distance'?Math.floor(profile.activeMission.distanceProgress)+' / '+mission.target.metres+' m parcourus':mission.target.type==='tokens'?profile.collectedTokens.length+' / '+mission.target.count+' jetons collectés':'Rejoignez le point indiqué sur votre mission.'):'Acceptez une mission ou découvrez librement la ville.';
   const count=document.querySelector('#garage-vehicle-count');if(count)count.textContent=String(profile.ownedScooters.length);
   const tokenCount=document.querySelector('#hud-token-count');if(tokenCount)tokenCount.textContent=profile.collectedTokens.length+'/'+TOKEN_CATALOG.length;
   const tokenProgress=document.querySelector('#token-progress-value');if(tokenProgress)tokenProgress.textContent=profile.collectedTokens.length+' / '+TOKEN_CATALOG.length+' jetons urbains';
+  const tokenFill=document.querySelector('#token-progress-fill');if(tokenFill)tokenFill.style.width=(profile.collectedTokens.length/TOKEN_CATALOG.length*100)+'%';
   const achievementCount=document.querySelector('#achievement-count');if(achievementCount)achievementCount.textContent=profile.achievements.length+'/'+ACHIEVEMENT_CATALOG.length;
   const achievementList=document.querySelector('#achievement-list');if(achievementList){achievementList.replaceChildren();for(const badge of ACHIEVEMENT_CATALOG){const row=document.createElement('div');row.className='achievement-row'+(profile.achievements.includes(badge.id)?' unlocked':'');const icon=document.createElement('span');icon.className='achievement-icon';icon.textContent=profile.achievements.includes(badge.id)?'✦':'◇';const copy=document.createElement('div');const title=document.createElement('b');title.textContent=badge.title;const desc=document.createElement('small');desc.textContent=badge.description;copy.append(title,desc);row.append(icon,copy);achievementList.append(row);}}
   const missionCount=document.querySelector('#garage-mission-count');if(missionCount)missionCount.textContent=String(profile.completedMissionIds.length);
@@ -958,7 +959,7 @@ function updateDriving(dt){
   scooterRoot.rotation.y=state.heading;
 
   // Collectible exploration loop: tokens are visible map objectives and persist in the solo profile.
-  for(const token of cityTokens){if(!token.visible)continue;if(Math.hypot(scooterRoot.position.x-token.position.x,scooterRoot.position.z-token.position.z)<2.35){const result=collectToken(profile,token.userData.id);if(result.ok){profile=result.profile;token.visible=false;persistProfile();updateProgressionLabels();renderMissions();const badge=result.event.newlyUnlocked?.[0];toast(result.reason+(badge?' · Badge débloqué : '+badge.title:''));}}}
+  for(const token of cityTokens){if(!token.visible)continue;if(Math.hypot(scooterRoot.position.x-token.position.x,scooterRoot.position.z-token.position.z)<2.35){const result=collectToken(profile,token.userData.id);if(result.ok){profile=result.profile;token.visible=false;persistProfile();updateProgressionLabels();renderMissions();const badge=result.event.newlyUnlocked?.[0];toast(result.reason+(result.event.missionCompleted?' · Mission terminée : '+result.event.missionCompleted+' · bonus obtenu !':'')+(badge?' · Badge débloqué : '+badge.title:''));}}}
   // Solo progress is based on actual displacement after bounds and collisions.
   const riddenDistance=Math.hypot(scooterRoot.position.x-oldX,scooterRoot.position.z-oldZ);
   if(riddenDistance>0){
