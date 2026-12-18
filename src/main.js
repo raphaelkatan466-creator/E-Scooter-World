@@ -670,7 +670,7 @@ function updateProgressionLabels(){
   const credits=profile.credits.toLocaleString('fr-FR');
   for(const id of ['garage-credits','mission-credits','hud-credits']){const el=document.getElementById(id);if(el)el.textContent=credits;}
   for(const id of ['garage-level','mission-level','hud-level']){const el=document.getElementById(id);if(el)el.textContent=String(profile.level);}
-  const raceRecord=document.querySelector('#race-record');if(raceRecord)raceRecord.textContent='RECORD : '+(profile.raceBestSeconds?formatRaceTime(profile.raceBestSeconds):'--:--.-');
+  const raceRecord=document.querySelector('#race-record');if(raceRecord)raceRecord.textContent='RECORD : '+(profile.raceBestSeconds?formatRaceTime(profile.raceBestSeconds):'--:--.-')+' · '+profile.raceWins+' VICT.';
   const mission=profile.activeMission?getMissionById(profile.activeMission.id):null;
   const title=document.querySelector('#objective-title'),description=document.querySelector('#objective-description');
   if(title)title.textContent=mission?mission.title:'EXPLOREZ LE QUARTIER';
@@ -975,7 +975,7 @@ function updateDriving(dt){
     const gate=raceRoute[state.raceCheckpoint];
     if(gate&&Math.hypot(scooterRoot.position.x-gate.x,scooterRoot.position.z-gate.z)<5.2){
       state.raceCheckpoint++;
-      if(state.raceCheckpoint<raceRoute.length){document.querySelector('#race-checkpoint').textContent='CHECKPOINT '+state.raceCheckpoint+' / '+raceRoute.length;toast('Checkpoint '+state.raceCheckpoint+' validé !');}
+      if(state.raceCheckpoint<raceRoute.length){document.querySelector('#race-checkpoint').textContent='CHECKPOINT '+(state.raceCheckpoint+1)+' / '+raceRoute.length;toast('Checkpoint '+state.raceCheckpoint+' validé !');}
       else document.querySelector('#race-checkpoint').textContent='RETOUR AU DÉPART';
     }
     if(state.raceCheckpoint>=raceRoute.length&&Math.hypot(scooterRoot.position.x,scooterRoot.position.z+16)<6){
