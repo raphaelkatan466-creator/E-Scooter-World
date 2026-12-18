@@ -2,10 +2,10 @@
 // Les caractéristiques sont des paramètres fictifs d'équilibrage du jeu.
 export const SAVE_KEY='esw-profile-v1';
 export const PROFILE_VERSION=1;
-export const DEFAULT_CONTROLS=Object.freeze({accelerate:'KeyW',brake:'KeyS',left:'KeyA',right:'KeyD',camera:'KeyC',pause:'Escape'});
+export const DEFAULT_CONTROLS=Object.freeze({accelerate:'KeyW',brake:'KeyS',left:'KeyA',right:'KeyD',pause:'Escape'});
 export const CONTROL_ACTIONS=Object.freeze(Object.keys(DEFAULT_CONTROLS));
 const VALID_CODES=/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|ShiftLeft|ShiftRight|ControlLeft|ControlRight|AltLeft|AltRight|Escape|F([1-9]|1[0-2]))$/;
-const FALLBACK_CODES=['KeyW','KeyS','KeyA','KeyD','KeyC','Escape','KeyQ','KeyE','KeyR','KeyF','KeyG','KeyH'];
+const FALLBACK_CODES=['KeyW','KeyS','KeyA','KeyD','Escape','KeyQ','KeyE','KeyR','KeyF','KeyG','KeyH'];
 export const SCOOTER_CATALOG=Object.freeze([
   Object.freeze({id:'street-x1',name:'Street X1',category:'Urbain polyvalent',description:'Le modèle de départ, simple et équilibré pour découvrir le quartier.',price:0,requiredLevel:1,maxSpeedKmh:45,rangeKm:72,powerW:1000,defaultColor:'#202a31',visualScale:[1,1,1],tuning:Object.freeze({maxForwardSpeed:12.5,maxReverseSpeed:2.2,acceleration:3.25,reverseAcceleration:1.55,serviceBrake:8.6,rollingResistance:.19,aerodynamicDrag:.028,wheelbase:1.48,steeringResponse:6.8,lateralRecovery:7.5,batteryDrainOnThrottle:.0018,batteryDrainAtCoast:.00035})}),
   Object.freeze({id:'city-flow',name:'City Flow',category:'Urbain agile',description:'Une réponse plus vive et une direction légère pour les rues du centre.',price:650,requiredLevel:1,maxSpeedKmh:50,rangeKm:64,powerW:1400,defaultColor:'#d9ddd9',visualScale:[.98,1,.98],tuning:Object.freeze({maxForwardSpeed:13.9,maxReverseSpeed:2.4,acceleration:3.75,reverseAcceleration:1.7,serviceBrake:9.1,rollingResistance:.2,aerodynamicDrag:.03,wheelbase:1.42,steeringResponse:7.3,lateralRecovery:7.7,batteryDrainOnThrottle:.002,batteryDrainAtCoast:.00038})}),
