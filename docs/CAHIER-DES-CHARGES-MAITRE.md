@@ -408,6 +408,8 @@ Chaque activité doit comporter :
 
 ### Caméras
 - Vue à la première personne, verrouillée et stable, depuis la position de pilotage, avec guidon et tableau de bord visibles.
+- Le joueur peut regarder autour de lui en faisant glisser la souris sur la scène 3D (PC) ou le doigt sur la scène (téléphone/tablette), sans changer de vue.
+- Un bouton « REGARD : ON / SOURIS LIBRE » désactive ou réactive le regard libre. Le curseur n'est jamais capturé : les quêtes, menus et autres boutons restent accessibles.
 - La caméra suit sobrement les mouvements du châssis et de la suspension ; aucune bascule vers une caméra extérieure pendant la conduite.
 - Option de sensibilité, inversion et distance de caméra.
 - Transitions progressives et absence de passage à travers les murs.
