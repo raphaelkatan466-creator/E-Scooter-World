@@ -143,3 +143,14 @@ test('La simulation enrichit le châssis, le pilote et le ressenti cockpit', () 
   assert.ok(html.includes('data-control="hop"'), 'Commande tactile de saut absente');
   assert.ok(js.includes("e.code==='ShiftLeft'||e.code==='ShiftRight'"), 'Commande clavier de saut absente');
 });
+
+test('L’exploration ouverte présente 12 collectibles persistants et des badges',()=>{
+  assert.ok(js.includes('TOKEN_CATALOG.forEach(token=>createCityToken(token.id,token.x,token.z))'),'Placement des jetons dans la ville manquant');
+  assert.ok(js.includes('collectToken(profile,token.userData.id)'),'Récompense de collection manquante');
+  assert.ok(js.includes('profile.collectedTokens.includes(token.userData.id)'),'Sauvegarde des jetons récupérés absente');
+  assert.ok(js.includes('createChargingHub(-70,118)'),'Point d’intérêt station de recharge absent');
+  assert.ok(js.includes('createPlaza(0,-118)'),'Place urbaine exploratoire absente');
+  assert.ok(html.includes('id="hud-token-count"'),'Compteur de collection HUD absent');
+  assert.ok(html.includes('id="achievement-list"'),'Liste des badges absente');
+  assert.ok(css.includes('.achievement-row.unlocked'),'Style de badge débloqué absent');
+});
