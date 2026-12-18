@@ -115,3 +115,14 @@ test('Le tactile prend en charge les zones sûres et le mode paysage', () => {
   assert.match(css, /orientation:\s*landscape/);
   assert.ok(css.includes('.touch-utility'));
 });
+
+
+test('La conduite gagne une physique de roue avant levée et une commande de stunt', () => {
+  assert.ok(js.includes("pressed('wheelie')&&throttle&&!brake"), 'La figure doit demander accélération et commande dédiée');
+  assert.ok(js.includes('state.wheelieAngle=THREE.MathUtils.damp'), 'L’angle de wheelie doit évoluer progressivement');
+  assert.ok(js.includes('state.wheelieAngle*.72'), 'La suspension avant doit se relever visuellement');
+  assert.ok(js.includes("if(e.code==='Space'&&state.mode==='playing')"), 'La touche Espace doit déclencher la commande en jeu');
+  assert.ok(html.includes('data-control="wheelie"'), 'Commande tactile de wheelie manquante');
+  assert.ok(css.includes('.wheelie-button'), 'La commande tactile doit avoir un style dédié et responsive');
+  assert.ok(js.includes('state.traction=THREE.MathUtils.damp'), 'La simulation doit suivre progressivement l’adhérence de surface');
+});
