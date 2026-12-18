@@ -1,41 +1,35 @@
-# E-Scooter World
+# E-Scooter World 🛴
 
 **Un jeu de conduite 3D de trottinette électrique, jouable directement dans le navigateur.**
 
-E-Scooter World est un projet indépendant en développement. Son ambition : réunir une conduite agréable, un quartier urbain vivant, un garage personnalisable et, progressivement, un vaste monde ouvert. Le jeu s'inspire des qualités générales des jeux de conduite et de simulation, tout en développant son propre univers, ses propres modèles et ses propres systèmes.
+E-Scooter World est un projet indépendant en développement. Son ambition est de réunir une conduite agréable, un quartier urbain vivant, un garage personnalisable et, progressivement, un vaste monde ouvert. Le jeu s'inspire des qualités générales des jeux de conduite et de simulation, tout en développant son propre univers, ses propres modèles et ses propres systèmes.
 
-> **Version actuelle : prototype jouable 0.2.0.** Cette version propose une première zone de démonstration ; elle ne représente pas encore le jeu final ni un monde ouvert de grande taille.
+> **Version actuelle : prototype jouable 0.2.0.** Cette version propose une première zone de démonstration ; le monde ouvert complet, les missions et le multijoueur sont encore en développement.
 
-## Télécharger et jouer
+## Jouer
 
-[**Télécharger E-Scooter World 0.2.0 (ZIP)**](https://raphaelkatan466-creator.github.io/E-Scooter-World/E-Scooter-World-0.2.0.zip)
+### Jouer en ligne
 
-1. Téléchargez l'archive ci-dessus.
-2. Décompressez-la.
-3. Ouvrez le dossier `e-scooter-world`.
-4. Sous Windows, double-cliquez sur `start.bat`.
-5. Le navigateur ouvre le jeu sur [http://localhost:8000](http://localhost:8000).
+Après le premier déploiement GitHub Pages, le jeu sera disponible à cette adresse :
 
-Python 3 est requis. Le jeu charge Three.js depuis jsDelivr et les polices depuis Google Fonts : une connexion Internet est donc nécessaire.
+**https://raphaelkatan466-creator.github.io/E-Scooter-World/**
 
-Si le navigateur ne s'ouvre pas automatiquement, rendez-vous sur `http://localhost:8000`.
+### Télécharger le projet
 
-## Jouer en ligne
+Utilisez **Code → Download ZIP** sur la page du dépôt pour récupérer le code source complet.
 
-Après activation de GitHub Pages dans les paramètres de ce dépôt, le jeu sera disponible à l'adresse :
+Sous Windows :
 
-[**Jouer à E-Scooter World**](https://raphaelkatan466-creator.github.io/E-Scooter-World/)
+1. Décompressez l'archive.
+2. Ouvrez le dossier du projet.
+3. Double-cliquez sur `start.bat`.
+4. Le navigateur ouvre le jeu sur `http://localhost:8000`.
 
-Pour activer la publication la première fois :
-1. Ouvrez **Settings** dans ce dépôt GitHub.
-2. Sélectionnez **Pages** dans le menu latéral.
-3. Dans **Build and deployment**, choisissez **GitHub Actions** comme source.
-
-Le workflow de ce dépôt reconstruit et vérifie l'archive source, puis publie automatiquement le prototype et une archive ZIP téléchargeable à chaque mise à jour de la branche `main`.
+Python 3 et une connexion Internet sont nécessaires. Three.js et les polices sont chargés depuis des CDN.
 
 ## Commandes
 
-| Action | Clavier |
+| Action | Commande |
 | --- | --- |
 | Accélérer | `W` ou `↑` |
 | Freiner / marche arrière à l'arrêt | `S` ou `↓` |
@@ -76,31 +70,28 @@ Sur téléphone et tablette, des commandes tactiles sont disponibles. Les manett
 - Modules JavaScript chargés depuis jsDelivr.
 - Hébergement web statique avec GitHub Pages.
 
-## Structure du dépôt
+## Structure du projet
 
 ```text
 E-Scooter-World/
 ├── .github/
 │   └── workflows/
 │       └── deploy-pages.yml
-├── .github/
-│   ├── payload/ (fragments source reconstitués par GitHub Actions)
-│   └── workflows/
-│       └── deploy-pages.yml
-├── payload/ (fragments source de l'archive)
-└── README.md
-```
-
-L'archive contient le code complet du prototype :
-
-```text
-e-scooter-world/
+├── src/
+│   └── main.js
 ├── index.html
 ├── styles.css
 ├── start.bat
-└── src/
-    └── main.js
+└── README.md
 ```
+
+Le workflow GitHub Actions publie automatiquement le site à chaque mise à jour de la branche `main`.
+
+### Activer GitHub Pages une première fois
+
+1. Ouvrez **Settings** dans ce dépôt.
+2. Sélectionnez **Pages** dans le menu latéral.
+3. Dans **Build and deployment**, choisissez **GitHub Actions** comme source.
 
 ## Limites actuelles
 

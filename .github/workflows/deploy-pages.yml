@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -23,41 +23,62 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Rebuild and validate the source archive
-        shell: bash
-        run: |
-          cat \
-            payload/part-01.b64 \
-            payload/part-02.b64 \
-            payload/part-03.b64 \
-            payload/part-04.b64 \
-            payload/part-05.b64 \
-            payload/tail-01.b64 \
-            payload/tail-02.b64 \
-            payload/tail-03.b64 \
-            | tr -d '\r\n' > archive.b64
-
-          test "$(wc -c < archive.b64)" -eq 33208
-          base64 --decode archive.b64 > E-Scooter-World-0.2.0.zip
-          echo "6629ae8b60117ed929930123e8b5ebc24494f26b1b4f6eb2a6f441d41929d856  E-Scooter-World-0.2.0.zip" | sha256sum --check
-          unzip -t E-Scooter-World-0.2.0.zip
+        uses: actions/checkout@v6
 
       - name: Prepare the web build
+        shell: bash
         run: |
-          rm -rf extracted public
-          mkdir -p extracted public
-          unzip -q "E-Scooter-World-0.2.0.zip" -d extracted
-          cp -a extracted/e-scooter-world/. public/
-          cp E-Scooter-World-0.2.0.zip public/
+          rm -rf public extracted archive.b64 E-Scooter-World-0.2.0.zip
+          mkdir -p public
+
+          if [[ -f index.html && -f styles.css && -f src/main.js ]]; then
+            echo "Using the editable source files from the repository."
+            cp index.html styles.css start.bat public/
+            cp -a src public/
+            (cd public && zip -q -r E-Scooter-World-0.2.0.zip index.html styles.css start.bat src)
+          else
+            echo "Rebuilding the initial source package."
+            cat \
+              payload/part-01.b64 \
+              payload/part-02.b64 \
+              payload/part-03.b64 \
+              payload/part-04.b64 \
+              payload/part-05.b64 \
+              payload/tail-01.b64 \
+              payload/tail-02.b64 \
+              payload/tail-03.b64 \
+              | tr -d '\r\n' > archive.b64
+
+            test "$(wc -c < archive.b64)" -eq 33208
+            base64 --decode archive.b64 > E-Scooter-World-0.2.0.zip
+            echo "6629ae8b60117ed929930123e8b5ebc24494f26b1b4f6eb2a6f441d41929d856  E-Scooter-World-0.2.0.zip" | sha256sum --check
+            unzip -t E-Scooter-World-0.2.0.zip
+            unzip -q E-Scooter-World-0.2.0.zip -d extracted
+            cp -a extracted/e-scooter-world/. public/
+            cp E-Scooter-World-0.2.0.zip public/
+
+            # Put the readable, editable game source at the repository root.
+            cp extracted/e-scooter-world/index.html .
+            cp extracted/e-scooter-world/styles.css .
+            cp extracted/e-scooter-world/start.bat .
+            mkdir -p src
+            cp extracted/e-scooter-world/src/main.js src/main.js
+            touch .nojekyll
+
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add index.html styles.css start.bat src/main.js .nojekyll
+            git commit -m "build: add editable E-Scooter World source [skip ci]"
+            git push origin HEAD:main
+          fi
+
           touch public/.nojekyll
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
       - name: Upload the website artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: public
 
