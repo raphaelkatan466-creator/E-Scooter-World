@@ -24,7 +24,7 @@ Cette grille distingue les vérifications automatiques réellement exécutées d
 | Virage et inclinaison | Tourner à gauche/droite à différentes vitesses et observer le châssis | À exécuter |
 | Suspensions | Accélérer et freiner ; observer l'avant et l'arrière | À exécuter |
 | Surface et obstacles | Comparer route, trottoir, terrain hors chaussée et collisions contre les obstacles | À exécuter |
-| Caméras | Utiliser C, le bouton caméra et les commandes tactiles | À exécuter |
+| Première personne | Vérifier le point de vue au niveau du pilote, la visibilité du guidon et du tableau de bord, et l'absence de bascule extérieure | À exécuter |
 | Pause et reprise | Appuyer sur Échap, le bouton pause, puis reprendre | À exécuter |
 | Perte de focus | Changer d'onglet pendant une balade ; vérifier pause et remise à zéro des entrées | À exécuter |
 | Garage et catalogue | Acheter un modèle accessible, le sélectionner, changer sa couleur et recharger | À exécuter |
@@ -62,7 +62,7 @@ Cette grille distingue les vérifications automatiques réellement exécutées d
 | --- | --- | --- |
 | PC — clavier et souris | Toutes les commandes, paramètres et redimensionnements | À exécuter |
 | PC — manette | Accélération, freinage, direction, déconnexion | À exécuter |
-| Téléphone — tactile | Quatre boutons de conduite, caméra, pause, relâchement et plusieurs doigts | À exécuter |
+| Téléphone — tactile | Quatre boutons de conduite, pause, relâchement et plusieurs doigts ; vérifier la vue première personne | À exécuter |
 | Téléphone — portrait/paysage | Zones sûres, tailles des commandes, HUD et mini-carte | À exécuter |
 | Tablette — tactile | Tailles des commandes et HUD aux deux orientations | À exécuter |
 | Petit écran tactile | Vérifier qu'aucun groupe de commandes ne déborde ou ne se chevauche | À exécuter |
