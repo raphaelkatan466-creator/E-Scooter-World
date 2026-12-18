@@ -4,7 +4,7 @@
 
 E-Scooter World est un projet indépendant en développement. Son objectif est de proposer une conduite agréable, une ville cohérente, plusieurs trottinettes, un garage fonctionnel et, progressivement, un monde ouvert plus vaste.
 
-> **Version actuelle : prototype jouable 0.4.7.** Cette version comprend une première zone urbaine, une première simulation enrichie (inertie, adhérence progressive, suspension et inclinaison) avec une figure de wheelie contrôlée en jeu, un profil solo local, un catalogue initial de véhicules, des missions, des commandes configurables, des contrôles tactiles et une caméra cockpit à la première personne relevée pour mieux voir la route, regard libre par glissement souris/tactile, compteur numérique gradué en km/h, suspension et roues animées, posture du pilote qui réagit à l'accélération et aux virages, micro-retour caméra et figures virtuelles (wheelie et petit saut). Le rendu de la scène 3D a reçu un correctif de la boucle d'animation. Le monde ouvert étendu, les améliorations mécaniques détaillées, les comptes en ligne et le multijoueur restent à développer. La direction visuelle du prototype utilise une identité sombre, urbaine et premium, avec une interface responsive et des effets mesurés. L'objectif visuel est une finition remarquable et cohérente sur tous les écrans, qui sera validée par des comparaisons réelles dans le navigateur.
+> **Version actuelle : prototype jouable 0.4.8.** Cette version comprend une première zone urbaine, une première simulation enrichie (inertie, adhérence progressive, suspension et inclinaison) avec une figure de wheelie contrôlée en jeu, un profil solo local, 12 jetons lumineux à collectionner avec récompenses persistantes, 4 badges de découverte, une mission de chasse aux jetons, une place urbaine et une station de recharge comme points d'intérêt, un catalogue initial de véhicules, des missions, des commandes configurables, des contrôles tactiles et une caméra cockpit à la première personne relevée pour mieux voir la route, regard libre par glissement souris/tactile, compteur numérique gradué en km/h, suspension et roues animées, posture du pilote qui réagit à l'accélération et aux virages, micro-retour caméra et figures virtuelles (wheelie et petit saut). Le rendu de la scène 3D a reçu un correctif de la boucle d'animation. Le monde ouvert étendu, les améliorations mécaniques détaillées, les comptes en ligne et le multijoueur restent à développer. La direction visuelle du prototype utilise une identité sombre, urbaine et premium, avec une interface responsive et des effets mesurés. L'objectif visuel est une finition remarquable et cohérente sur tous les écrans, qui sera validée par des comparaisons réelles dans le navigateur.
 
 ## Jouer en ligne
 
@@ -28,7 +28,9 @@ Python 3 et une connexion Internet sont nécessaires. Three.js et certaines ress
 | Action | Commande initiale |
 | --- | --- |
 | Accélérer | `W` ou `↑` |
-| Wheelie / équilibre en jeu | Maintenir `Espace` et accélérer (wheelie virtuel, à vitesse suffisante) |\n| Petit saut virtuel | `Maj` gauche/droite (à vitesse suffisante) |\n| Freiner / marche arrière à l'arrêt | `S` ou `↓` |
+| Wheelie / équilibre en jeu | Maintenir `Espace` et accélérer (wheelie virtuel, à vitesse suffisante) |
+| Petit saut virtuel | `Maj` gauche/droite (à vitesse suffisante) |
+| Freiner / marche arrière à l'arrêt | `S` ou `↓` |
 | Tourner à gauche | `A` ou `←` |
 | Tourner à droite | `D` ou `→` |
 | Vue de conduite | Première personne permanente |
@@ -49,7 +51,9 @@ Sur téléphone et tablette, les commandes tactiles comprennent la direction, le
 - Vue immersive à la première personne, verrouillée autour du poste de conduite.
 - Interface de vitesse, batterie de jeu, horloge et mini-carte.
 - Catalogue de quatre modèles de trottinettes, achat et sélection avec crédits et niveaux.
-- Missions de découverte et de distance, progression en XP et récompenses.
+- Missions de découverte, de distance et de chasse aux jetons, progression en XP et récompenses.
+- 12 collectibles lumineux visibles sur la mini-carte, récompenses de crédits/XP, collecte persistante et 4 badges d'exploration.
+- Nouveaux lieux d'intérêt : place urbaine et station de recharge décorative.
 - Profil solo local : crédits, niveau, véhicules, couleurs, paramètres et commandes.
 - Réglages graphiques et son moteur synthétique.
 
