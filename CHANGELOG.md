@@ -2,6 +2,28 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.4.1 — 18 décembre 2026
+
+### Corrections de contrôles
+- Échap annule désormais clairement une capture de touche en cours au lieu de laisser le remappage bloqué.
+- La capture clavier est annulée lorsque la fenêtre perd le focus ou que l'onglet est masqué.
+- Les événements de répétition clavier ne valident pas plusieurs fois une même capture.
+- Ajustement supplémentaire de la disposition tactile pour les petits téléphones et le mode paysage, sans remplacer les commandes existantes.
+
+### Tests et documentation
+- Correction des tests de progression : l'ordre attendu conserve le scooter de départ en première position.
+- Les tests des missions de niveau 2 utilisent maintenant un profil qui a réellement atteint ce niveau ; un test vérifie explicitement le verrouillage au niveau 1.
+- Ajout d'une suite de tests d'intégrité vérifiant les identifiants HTML, les commandes tactiles, les actions de remappage et la présence des systèmes clés.
+- Mise à jour du cahier des charges, de la grille de tests et du README pour refléter les fonctionnalités réellement présentes.
+
+### À vérifier manuellement
+- Annulation d'une capture de touche avec Échap et perte de focus.
+- Remappage, conflits, réinitialisation et persistance après rechargement.
+- Commandes tactiles sur petits écrans et en mode paysage.
+- Conduite et régression visuelle sur navigateurs et appareils réels.
+
+Cette version ne certifie pas encore les essais manuels sur appareils physiques ; ils restent à exécuter.
+
 ## 0.3.0 — 18 décembre 2026
 
 ### Conduite et stabilité
