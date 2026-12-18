@@ -2,6 +2,19 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.4.3 — 18 décembre 2026
+
+### Correctif critique de rendu
+- Correction de la boucle d'animation : la caméra utilisait une variable `dt` inexistante alors que le temps de frame est stocké dans `frameDt`.
+- Cette erreur interrompait l'animation avant `renderer.render(scene,camera)`, ce qui pouvait laisser le HUD visible sur une scène 3D absente.
+- La caméra utilise maintenant le delta calculé pour la frame courante ; la boucle peut poursuivre le rendu.
+- Ajout d'un test automatique qui vérifie le delta de frame, le rendu Three.js et la poursuite de l'animation.
+
+### Vérification manuelle encore nécessaire
+- Confirmer l'affichage du quartier et du scooter après « Prendre la route » dans le navigateur.
+- Vérifier le mouvement de caméra, la conduite, la mini-carte et les panneaux HUD.
+- Les tests automatiques ne remplacent pas cette vérification visuelle réelle.
+
 ## 0.4.2 — 18 décembre 2026
 
 ### Direction artistique et interface
