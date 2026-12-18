@@ -58,6 +58,10 @@ Le prototype prévoit des commandes tactiles pour mobile et tablette ainsi qu'un
 6. Ajouter météo, trafic et activités.
 7. Étudier une architecture serveur pour les comptes, les sauvegardes en ligne et le multijoueur.
 
+## Cahier des charges maître
+
+Le document directeur qui décrit la vision complète, les fonctionnalités cibles, les règles de conservation du travail existant, les phases de développement et les critères de validation se trouve dans [docs/CAHIER-DES-CHARGES-MAITRE.md](docs/CAHIER-DES-CHARGES-MAITRE.md). Il doit être lu avant toute modification majeure du jeu.
+
 ## Technologies
 
 - HTML, CSS et JavaScript
