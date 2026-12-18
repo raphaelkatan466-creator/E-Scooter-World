@@ -25,6 +25,8 @@ Cette grille distingue les vérifications automatiques réellement exécutées d
 | Suspensions | Accélérer et freiner ; observer l'avant et l'arrière | À exécuter |
 | Surface et obstacles | Comparer route, trottoir, terrain hors chaussée et collisions contre les obstacles | À exécuter |
 | Première personne | Vérifier le point de vue au niveau du pilote, la visibilité du guidon et du tableau de bord, et l'absence de bascule extérieure | À exécuter |
+| Regard PC | Faire glisser la souris sur la scène, désactiver le regard avec le bouton, puis ouvrir et sélectionner des quêtes | À exécuter |
+| Regard mobile | Faire glisser un doigt sur la scène et vérifier que les boutons tactiles de conduite restent indépendants | À exécuter |
 | Pause et reprise | Appuyer sur Échap, le bouton pause, puis reprendre | À exécuter |
 | Perte de focus | Changer d'onglet pendant une balade ; vérifier pause et remise à zéro des entrées | À exécuter |
 | Garage et catalogue | Acheter un modèle accessible, le sélectionner, changer sa couleur et recharger | À exécuter |
