@@ -8,7 +8,7 @@ E-Scooter World est un projet indépendant en développement. Son ambition : ré
 
 ## Télécharger et jouer
 
-[**Télécharger E-Scooter World 0.2.0 (ZIP)**](https://github.com/raphaelkatan466-creator/E-Scooter-World/raw/refs/heads/main/E-Scooter-World-0.2.0.zip)
+[**Télécharger E-Scooter World 0.2.0 (ZIP)**](https://raphaelkatan466-creator.github.io/E-Scooter-World/E-Scooter-World-0.2.0.zip)
 
 1. Téléchargez l'archive ci-dessus.
 2. Décompressez-la.
@@ -31,7 +31,7 @@ Pour activer la publication la première fois :
 2. Sélectionnez **Pages** dans le menu latéral.
 3. Dans **Build and deployment**, choisissez **GitHub Actions** comme source.
 
-Le workflow de ce dépôt publiera automatiquement le prototype à chaque mise à jour de la branche `main`. Il extrait le dossier du jeu depuis l'archive source versionnée.
+Le workflow de ce dépôt reconstruit et vérifie l'archive source, puis publie automatiquement le prototype et une archive ZIP téléchargeable à chaque mise à jour de la branche `main`.
 
 ## Commandes
 
@@ -83,7 +83,11 @@ E-Scooter-World/
 ├── .github/
 │   └── workflows/
 │       └── deploy-pages.yml
-├── E-Scooter-World-0.2.0.zip
+├── .github/
+│   ├── payload/ (fragments source reconstitués par GitHub Actions)
+│   └── workflows/
+│       └── deploy-pages.yml
+├── payload/ (fragments source de l'archive)
 └── README.md
 ```
 
