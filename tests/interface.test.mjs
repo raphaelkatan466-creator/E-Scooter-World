@@ -64,7 +64,7 @@ test('Les systèmes de jeu existants sont toujours présents', () => {
 });
 
 test('Le design conserve une identité cohérente et accessible', () => {
-  for (const token of ['--accent-soft','--surface-glass','--radius-panel','--radius-control']) {
+  for (const token of ['--accent-soft','--accent-glow','--surface-glass','--surface-raised','--stroke-soft','--radius-panel','--radius-control']) {
     assert.ok(css.includes(token), 'Jeton de design manquant : ' + token);
   }
   assert.ok(css.includes(':focus-visible'), 'États de focus clavier absents');
