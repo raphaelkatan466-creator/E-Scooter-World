@@ -6,22 +6,23 @@ E-Scooter World est un projet indépendant en développement. Son ambition : ré
 
 > **Version actuelle : prototype jouable 0.2.0.** Cette version propose une première zone de démonstration ; elle ne représente pas encore le jeu final ni un monde ouvert de grande taille.
 
-## Lancer le jeu
+## Télécharger et jouer
 
-### En local sur Windows
+[**Télécharger E-Scooter World 0.2.0 (ZIP)**](https://github.com/raphaelkatan466-creator/E-Scooter-World/raw/refs/heads/main/E-Scooter-World-0.2.0.zip)
 
-1. Téléchargez le dépôt (bouton **Code → Download ZIP**) ou clonez-le.
-2. Décompressez l'archive.
-3. Double-cliquez sur `start.bat`.
-4. Le navigateur ouvre le jeu sur [http://localhost:8000](http://localhost:8000).
+1. Téléchargez l'archive ci-dessus.
+2. Décompressez-la.
+3. Ouvrez le dossier `e-scooter-world`.
+4. Sous Windows, double-cliquez sur `start.bat`.
+5. Le navigateur ouvre le jeu sur [http://localhost:8000](http://localhost:8000).
 
 Python 3 est requis. Le jeu charge Three.js depuis jsDelivr et les polices depuis Google Fonts : une connexion Internet est donc nécessaire.
 
 Si le navigateur ne s'ouvre pas automatiquement, rendez-vous sur `http://localhost:8000`.
 
-### En ligne avec GitHub Pages
+## Jouer en ligne
 
-Une fois GitHub Pages activé pour ce dépôt, le jeu sera disponible à l'adresse :
+Après activation de GitHub Pages dans les paramètres de ce dépôt, le jeu sera disponible à l'adresse :
 
 [**Jouer à E-Scooter World**](https://raphaelkatan466-creator.github.io/E-Scooter-World/)
 
@@ -30,7 +31,7 @@ Pour activer la publication la première fois :
 2. Sélectionnez **Pages** dans le menu latéral.
 3. Dans **Build and deployment**, choisissez **GitHub Actions** comme source.
 
-Le workflow de ce dépôt publiera automatiquement le contenu du site à chaque mise à jour de la branche `main`.
+Le workflow de ce dépôt publiera automatiquement le prototype à chaque mise à jour de la branche `main`. Il extrait le dossier du jeu depuis l'archive source versionnée.
 
 ## Commandes
 
@@ -75,19 +76,26 @@ Sur téléphone et tablette, des commandes tactiles sont disponibles. Les manett
 - Modules JavaScript chargés depuis jsDelivr.
 - Hébergement web statique avec GitHub Pages.
 
-## Structure du projet
+## Structure du dépôt
 
 ```text
 E-Scooter-World/
 ├── .github/
 │   └── workflows/
 │       └── deploy-pages.yml
-├── src/
-│   └── main.js
+├── E-Scooter-World-0.2.0.zip
+└── README.md
+```
+
+L'archive contient le code complet du prototype :
+
+```text
+e-scooter-world/
 ├── index.html
 ├── styles.css
 ├── start.bat
-└── README.md
+└── src/
+    └── main.js
 ```
 
 ## Limites actuelles
