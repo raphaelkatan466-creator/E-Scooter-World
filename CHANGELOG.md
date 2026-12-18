@@ -24,6 +24,19 @@ Toutes les modifications importantes du projet sont consignées ici.
 
 Cette version ne certifie pas encore les essais manuels sur appareils physiques ; ils restent à exécuter.
 
+## 0.4.0 — 18 décembre 2026
+
+### Progression solo et commandes
+- Ajout d'un profil local avec crédits, expérience, niveau, véhicules possédés, couleurs et paramètres.
+- Ajout d'un catalogue initial de quatre modèles de trottinettes avec conditions de niveau, prix et réglages de conduite distincts.
+- Ajout de missions de découverte et de distance avec récompenses et annulation.
+- Ajout du remappage clavier des commandes principales, de la caméra et de la pause, avec détection des conflits et sauvegarde locale.
+- Ajout de boutons tactiles pour direction, frein, accélération, caméra et pause.
+
+### Limites
+- Le profil reste local à un appareil et ne constitue pas un compte en ligne.
+- Le catalogue et les missions représentent une première base de progression, pas le système complet prévu par le cahier des charges.
+
 ## 0.3.0 — 18 décembre 2026
 
 ### Conduite et stabilité
