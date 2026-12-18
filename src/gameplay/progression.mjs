@@ -1,7 +1,7 @@
 // E-Scooter World — progression solo locale.
 // Les caractéristiques sont des paramètres fictifs d'équilibrage du jeu.
 export const SAVE_KEY='esw-profile-v1';
-export const PROFILE_VERSION=1;
+export const PROFILE_VERSION=2;
 export const DEFAULT_CONTROLS=Object.freeze({accelerate:'KeyW',brake:'KeyS',left:'KeyA',right:'KeyD',pause:'Escape'});
 export const CONTROL_ACTIONS=Object.freeze(Object.keys(DEFAULT_CONTROLS));
 const VALID_CODES=/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|ShiftLeft|ShiftRight|ControlLeft|ControlRight|AltLeft|AltRight|Escape|F([1-9]|1[0-2]))$/;
@@ -12,11 +12,16 @@ export const SCOOTER_CATALOG=Object.freeze([
   Object.freeze({id:'urban-comfort',name:'Urban Comfort',category:'Confort longue distance',description:'Un réglage plus doux, pensé pour les longues promenades et la stabilité.',price:1350,requiredLevel:2,maxSpeedKmh:45,rangeKm:95,powerW:1200,defaultColor:'#a9b5b0',visualScale:[1.02,1.015,1.04],tuning:Object.freeze({maxForwardSpeed:12.5,maxReverseSpeed:2,acceleration:2.85,reverseAcceleration:1.35,serviceBrake:8.2,rollingResistance:.17,aerodynamicDrag:.026,wheelbase:1.55,steeringResponse:5.9,lateralRecovery:8.3,batteryDrainOnThrottle:.0015,batteryDrainAtCoast:.0003})}),
   Object.freeze({id:'trail-rover',name:'Trail Rover',category:'Tout-chemin de jeu',description:'Une configuration plus souple pour les chemins aménagés du monde fictif.',price:1900,requiredLevel:3,maxSpeedKmh:48,rangeKm:68,powerW:1800,defaultColor:'#8d3c36',visualScale:[1.04,1.02,1.02],tuning:Object.freeze({maxForwardSpeed:13.3,maxReverseSpeed:2.1,acceleration:3.4,reverseAcceleration:1.5,serviceBrake:9.4,rollingResistance:.22,aerodynamicDrag:.03,wheelbase:1.52,steeringResponse:6.2,lateralRecovery:9.1,batteryDrainOnThrottle:.0021,batteryDrainAtCoast:.00042})})
 ]);
+export const ACHIEVEMENT_CATALOG=Object.freeze([Object.freeze({id:'first-token',title:'Premier éclat',description:'Récupérer votre premier jeton.'}),Object.freeze({id:'token-hunter',title:'Collectionneur',description:'Récupérer 6 jetons urbains.'}),Object.freeze({id:'city-master',title:'Explorateur de la ville',description:'Récupérer les 12 jetons.'}),Object.freeze({id:'long-ride',title:'Belle balade',description:'Parcourir 1,5 km au total.'})]);
+export const TOKEN_CATALOG=Object.freeze([
+  Object.freeze({id:'token-plaza',x:0,z:-118}),Object.freeze({id:'token-station',x:68,z:-82}),Object.freeze({id:'token-garden',x:-68,z:105}),Object.freeze({id:'token-bridge',x:68,z:42}),Object.freeze({id:'token-cafe',x:-68,z:-24}),Object.freeze({id:'token-depot',x:0,z:132}),Object.freeze({id:'token-park',x:42,z:-108}),Object.freeze({id:'token-market',x:-42,z:-108}),Object.freeze({id:'token-boulevard',x:0,z:64}),Object.freeze({id:'token-square',x:0,z:0}),Object.freeze({id:'token-east',x:76,z:105}),Object.freeze({id:'token-west',x:-76,z:42}),
+]);
 export const MISSION_CATALOG=Object.freeze([
   Object.freeze({id:'north-market',title:'Le marché du Nord',description:'Rejoignez la place du marché et découvrez le nord du quartier.',target:Object.freeze({type:'visit',x:0,z:-108,radius:9}),requiredLevel:1,rewardCredits:260,rewardXp:140,estimatedMinutes:2}),
   Object.freeze({id:'east-crossing',title:'Les ateliers de l’Est',description:'Traversez le quartier et atteignez le carrefour des ateliers.',target:Object.freeze({type:'visit',x:68,z:42,radius:10}),requiredLevel:1,rewardCredits:320,rewardXp:180,estimatedMinutes:3}),
   Object.freeze({id:'west-gardens',title:'Les jardins de l’Ouest',description:'Parcourez les rues jusqu’aux jardins du quartier ouest.',target:Object.freeze({type:'visit',x:-68,z:105,radius:10}),requiredLevel:2,rewardCredits:420,rewardXp:240,estimatedMinutes:4}),
-  Object.freeze({id:'neighbourhood-loop',title:'La grande promenade',description:'Parcourez 320 mètres dans le quartier, à votre rythme.',target:Object.freeze({type:'distance',metres:320}),requiredLevel:2,rewardCredits:500,rewardXp:280,estimatedMinutes:5})
+  Object.freeze({id:'neighbourhood-loop',title:'La grande promenade',description:'Parcourez 320 mètres dans le quartier, à votre rythme.',target:Object.freeze({type:'distance',metres:320}),requiredLevel:2,rewardCredits:500,rewardXp:280,estimatedMinutes:5}),
+  Object.freeze({id:'city-token-hunt',title:'La chasse aux jetons',description:'Récupérez cinq jetons lumineux cachés dans les rues et les lieux du quartier.',target:Object.freeze({type:'tokens',count:5}),requiredLevel:1,rewardCredits:650,rewardXp:350,estimatedMinutes:6})
 ]);
 export function getScooterById(id){return SCOOTER_CATALOG.find(item=>item.id===id)||SCOOTER_CATALOG[0];}
 export function getMissionById(id){return MISSION_CATALOG.find(item=>item.id===id)||null;}
@@ -35,7 +40,7 @@ export function normalizeControls(raw){
   return controls;
 }
 export function createDefaultProfile(){
-  return {version:PROFILE_VERSION,credits:1000,xp:0,level:1,ownedScooters:['street-x1'],activeScooterId:'street-x1',colors:{'street-x1':'#202a31'},activeMission:null,completedMissionIds:[],totalDistance:0,settings:{quality:'high',sound:true,vibration:true,controls:{...DEFAULT_CONTROLS}}};
+  return {version:PROFILE_VERSION,credits:1000,xp:0,level:1,ownedScooters:['street-x1'],activeScooterId:'street-x1',colors:{'street-x1':'#202a31'},activeMission:null,completedMissionIds:[],totalDistance:0,collectedTokens:[],achievements:[],raceBestSeconds:0,raceWins:0,dailyChallenge:{date:'',completed:false},settings:{quality:'high',sound:true,vibration:true,controls:{...DEFAULT_CONTROLS}}};
 }
 const validColor=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value);
 export function normalizeProfile(raw){
@@ -52,7 +57,7 @@ export function normalizeProfile(raw){
   const activeMission=getMissionById(missionId)&&!completed.includes(missionId)?{id:missionId,distanceProgress:Math.max(0,Math.min(100000,Number(raw.activeMission.distanceProgress)||0))}:null;
   const settings=raw.settings&&typeof raw.settings==='object'?raw.settings:{};
   const xp=Math.max(0,Math.min(9000000,Math.floor(Number(raw.xp)||0)));
-  return {version:PROFILE_VERSION,credits:Math.max(0,Math.min(999999999,Math.floor(Number(raw.credits)||0))),xp,level:levelForXp(xp),ownedScooters:owned,activeScooterId:activeId,colors,activeMission,completedMissionIds:completed,totalDistance:Math.max(0,Math.min(100000000,Number(raw.totalDistance)||0)),settings:{quality:['high','medium','low'].includes(settings.quality)?settings.quality:'high',sound:settings.sound!==false,vibration:settings.vibration!==false,controls:normalizeControls(settings.controls)}};
+  return {version:PROFILE_VERSION,credits:Math.max(0,Math.min(999999999,Math.floor(Number(raw.credits)||0))),xp,level:levelForXp(xp),ownedScooters:owned,activeScooterId:activeId,colors,activeMission,completedMissionIds:completed,totalDistance:Math.max(0,Math.min(100000000,Number(raw.totalDistance)||0)),collectedTokens:Array.isArray(raw.collectedTokens)?[...new Set(raw.collectedTokens.filter(id=>TOKEN_CATALOG.some(token=>token.id===id)))]:[],achievements:Array.isArray(raw.achievements)?[...new Set(raw.achievements.filter(id=>ACHIEVEMENT_CATALOG.some(item=>item.id===id)))]:[],raceBestSeconds:Math.max(0,Math.min(86400,Number(raw.raceBestSeconds)||0)),raceWins:Math.max(0,Math.min(1000000,Math.floor(Number(raw.raceWins)||0))),dailyChallenge:raw.dailyChallenge&&typeof raw.dailyChallenge.date==='string'?{date:raw.dailyChallenge.date.slice(0,10),completed:raw.dailyChallenge.completed===true}:{date:'',completed:false},settings:{quality:['high','medium','low'].includes(settings.quality)?settings.quality:'high',sound:settings.sound!==false,vibration:settings.vibration!==false,controls:normalizeControls(settings.controls)}};
 }
 export function loadProfile(storage){
   try{const target=storage===undefined?globalThis.localStorage:storage;const raw=target?.getItem?.(SAVE_KEY);return raw?normalizeProfile(JSON.parse(raw)):createDefaultProfile();}
@@ -91,6 +96,7 @@ export function startMission(profile,id){
   if(next.activeMission)return{ok:false,profile:next,reason:'Terminez ou annulez d’abord votre mission actuelle.'};
   if(next.completedMissionIds.includes(id))return{ok:false,profile:next,reason:'Cette mission est déjà terminée.'};
   if(next.level<mission.requiredLevel)return{ok:false,profile:next,reason:'Atteignez le niveau '+mission.requiredLevel+' pour débloquer cette mission.'};
+  if(mission.target.type==='tokens'&&next.collectedTokens.length>=mission.target.count){next.completedMissionIds.push(id);next.credits=Math.min(999999999,next.credits+mission.rewardCredits);next.xp=Math.min(9000000,next.xp+mission.rewardXp);next.level=levelForXp(next.xp);return{ok:true,profile:next,reason:'Mission déjà accomplie : '+mission.title+' · récompenses récupérées !'};}
   next.activeMission={id,distanceProgress:0};return{ok:true,profile:next,reason:'Mission acceptée : '+mission.title+'.'};
 }
 export function cancelMission(profile){
@@ -100,6 +106,7 @@ export function cancelMission(profile){
 export function updateMissionProgress(profile,{distanceDelta=0,x=0,z=0}={}){
   const next=copyProfile(profile),delta=Math.max(0,Math.min(20,Number(distanceDelta)||0));
   next.totalDistance=Math.min(100000000,next.totalDistance+delta);
+  if(next.totalDistance>=1500&&!next.achievements.includes('long-ride'))next.achievements.push('long-ride');
   if(!next.activeMission)return{profile:next,event:null};
   const mission=getMissionById(next.activeMission.id);
   if(!mission){next.activeMission=null;return{profile:next,event:null};}
@@ -111,4 +118,26 @@ export function updateMissionProgress(profile,{distanceDelta=0,x=0,z=0}={}){
   next.credits=Math.min(999999999,next.credits+mission.rewardCredits);next.xp=Math.min(9000000,next.xp+mission.rewardXp);
   const oldLevel=next.level;next.level=levelForXp(next.xp);
   return{profile:next,event:{type:'mission-completed',missionId:mission.id,title:mission.title,rewardCredits:mission.rewardCredits,rewardXp:mission.rewardXp,levelUp:next.level>oldLevel,level:next.level}};
+}
+
+export function collectToken(profile,id){
+  const next=copyProfile(profile),token=TOKEN_CATALOG.find(item=>item.id===id);
+  if(!token)return{ok:false,profile:next,event:null,reason:'Jeton inconnu.'};
+  if(next.collectedTokens.includes(id))return{ok:false,profile:next,event:null,reason:'Jeton déjà récupéré.'};
+  next.collectedTokens.push(id);
+  let missionCompleted=null;
+  if(next.activeMission?.id==='city-token-hunt'&&next.collectedTokens.length>=5){const mission=getMissionById('city-token-hunt');next.activeMission=null;next.completedMissionIds.push(mission.id);next.credits=Math.min(999999999,next.credits+mission.rewardCredits);next.xp=Math.min(9000000,next.xp+mission.rewardXp);missionCompleted=mission.title;}
+  const newlyUnlocked=[];const award=(badge)=>{if(!next.achievements.includes(badge)){next.achievements.push(badge);newlyUnlocked.push(ACHIEVEMENT_CATALOG.find(item=>item.id===badge));}};
+  award('first-token');if(next.collectedTokens.length>=6)award('token-hunter');if(next.collectedTokens.length>=TOKEN_CATALOG.length)award('city-master');
+  next.credits=Math.min(999999999,next.credits+75);next.xp=Math.min(9000000,next.xp+35);
+  const oldLevel=next.level;next.level=levelForXp(next.xp);
+  return{ok:true,profile:next,event:{type:'token-collected',id,rewardCredits:75,rewardXp:35,levelUp:next.level>oldLevel,level:next.level,newlyUnlocked,missionCompleted},reason:'Jeton urbain récupéré : +75 crédits · +35 XP.'};
+}
+export function getTokenById(id){return TOKEN_CATALOG.find(item=>item.id===id)||null;}
+
+export function completeCityRace(profile,elapsedSeconds){
+  const next=copyProfile(profile),time=Math.max(1,Math.min(86400,Number(elapsedSeconds)||86400));
+  next.raceWins=Math.min(1000000,next.raceWins+1);const isRecord=next.raceBestSeconds===0||time<next.raceBestSeconds;if(isRecord)next.raceBestSeconds=time;
+  const oldLevel=next.level;next.credits=Math.min(999999999,next.credits+900);next.xp=Math.min(9000000,next.xp+500);next.level=levelForXp(next.xp);
+  return{profile:next,event:{type:'city-race-completed',time,bestSeconds:next.raceBestSeconds,isRecord,rewardCredits:900,rewardXp:500,levelUp:next.level>oldLevel,level:next.level}};
 }

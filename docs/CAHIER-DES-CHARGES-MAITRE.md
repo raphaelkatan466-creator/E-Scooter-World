@@ -760,3 +760,16 @@ Ne pas se contenter d'une impression ou d'une promesse. Évaluer le jeu avec une
 - statut du déploiement Pages.
 
 Ne jamais présenter une tâche comme terminée si son code a été écrit mais n'a pas été vérifié.
+
+
+## Extension 0.4.8 — boucle d'exploration type jeu d'aventure
+
+- 12 jetons de collection visibles dans la zone, animés, placés sur des points de découverte et récupérés au contact du joueur.
+- Chaque jeton donne crédits et XP ; la collecte est sauvegardée dans le profil solo et ne peut pas être payée deux fois.
+- Badges de progression : première collecte, six jetons, collection complète et distance totale parcourue.
+- Mission « La chasse aux jetons » : cinq collectes requises, bonus distinct et mission marquée terminée.
+- Course urbaine chronométrée : cinq checkpoints à travers le quartier puis retour au départ ; arches visibles durant la course, temps live, record personnel persistant, récompense crédits/XP.
+- Points d'intérêt à explorer : place urbaine et station de recharge.
+- Interface affiche collection, badges et course ; mini-carte aide à repérer les collectibles.
+- Le profil reste local, aucun faux multijoueur ni classement en ligne n'est affiché.
+- Critères de test : collecte sans doublon, sauvegarde/rechargement, seuils de badges, mission de collection, départ/annulation/fin de course, temps et record, récompense unique, tactile/PC et mini-carte.

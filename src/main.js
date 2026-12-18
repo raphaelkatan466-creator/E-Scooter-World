@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import {SCOOTER_CATALOG,MISSION_CATALOG,getScooterById,getMissionById,DEFAULT_CONTROLS,CONTROL_ACTIONS,normalizeControls,loadProfile,saveProfile,purchaseScooter,selectScooter,setScooterColor as updateScooterColor,startMission as acceptMission,cancelMission,updateMissionProgress,assignControl} from './gameplay/progression.mjs';
+import {SCOOTER_CATALOG,MISSION_CATALOG,TOKEN_CATALOG,ACHIEVEMENT_CATALOG,getScooterById,getMissionById,DEFAULT_CONTROLS,CONTROL_ACTIONS,normalizeControls,loadProfile,saveProfile,purchaseScooter,selectScooter,setScooterColor as updateScooterColor,startMission as acceptMission,cancelMission,updateMissionProgress,collectToken,completeCityRace,assignControl} from './gameplay/progression.mjs';
 
 const canvas = document.querySelector('#game-canvas');
 const shell = document.querySelector('#game-shell');
@@ -373,6 +373,26 @@ function createPlanter(x,z,rotation=0){
 }
 createPlanter(-14,-66);createPlanter(14,24,Math.PI/2);createPlanter(-14,91);
 
+// New explorable landmarks: an illuminated urban plaza and a public game charging hub.
+function createChargingHub(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  box(g,[2.8,.22,1.25],[0,.11,0],mat('hubBase',0x65736d,.8),false,true);
+  box(g,[1.15,1.9,.62],[0,1.05,0],mat('hubBody',0x35434a,.48,.28),true,true);
+  box(g,[.82,.48,.04],[0,1.48,.33],new THREE.MeshStandardMaterial({color:0x233d43,emissive:0x2a8790,emissiveIntensity:.75,roughness:.25}),false,false);
+  box(g,[.14,.65,.1],[-.42,.45,.36],mat('hubSocket',0x8fa59b,.5,.3),false,false);
+  cylinderBetween(g,[.62,.24,.18],[.62,1.3,.18],.035,metal,8);
+  const sign=mesh(new THREE.PlaneGeometry(1.6,.48),new THREE.MeshStandardMaterial({map:makeLabelTexture('CHARGE / CITY','#30454a','#d4ff64'),transparent:true}),g,[0,2.18,.34],false,false);
+  const glow=new THREE.PointLight(0x9fe5ba,.45,8,2);glow.position.set(0,1.8,0);g.add(glow);
+}
+createChargingHub(-70,118);
+function createPlaza(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+  const base=mesh(new THREE.CircleGeometry(8,32),sidewalkMat,g,[0,.018,0],false,true);base.rotation.x=-Math.PI/2;
+  const center=mesh(new THREE.CylinderGeometry(1.45,1.65,.45,20),curbMat,g,[0,.23,0],false,true);
+  const water=mesh(new THREE.CylinderGeometry(1.1,1.1,.12,20),new THREE.MeshStandardMaterial({color:0x65a6b0,metalness:.45,roughness:.22,emissive:0x1b5158,emissiveIntensity:.18}),g,[0,.5,0],false,false);
+  for(let i=0;i<4;i++){const a=i*Math.PI/2;createPlanter(x+Math.cos(a)*6,z+Math.sin(a)*6,a);}
+  for(let i=0;i<4;i++){const a=i*Math.PI/2;mesh(new THREE.SphereGeometry(.14,8,6),whiteLight,g,[Math.cos(a)*2,.65,Math.sin(a)*2],false,false);}
+}
+createPlaza(70,0);
+
 function createHydrant(x,z){
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
   const red=mat('hydrantRed',0xa94e3d,.55,.12);
@@ -404,6 +424,23 @@ createBikeRack(14,-37);
 
 // A few pedestrians give the neighbourhood scale and life without crowding the road.
 const pedestrians=[];
+const cityTokens=[];
+const raceRoute=[{x:0,z:42},{x:68,z:42},{x:68,z:105},{x:-68,z:105},{x:-68,z:-24}];
+const raceGates=[];
+const raceGateMaterial=new THREE.MeshStandardMaterial({color:0x65e5ff,emissive:0x1d8bce,emissiveIntensity:1.2,metalness:.45,roughness:.22});
+function createRaceGate(x,z,index){const g=new THREE.Group();g.position.set(x,2.1,z);scene.add(g);const ring=mesh(new THREE.TorusGeometry(1.7,.1,12,32),raceGateMaterial,g,[0,0,0],false,false);const base=mesh(new THREE.TorusGeometry(2.1,.035,8,36),mat('raceGateBase',0x2d8195,.4,.35),g,[0,-1.7,0],false,false);base.rotation.x=Math.PI/2;g.visible=false;g.userData={index,ring};raceGates.push(g);}
+raceRoute.forEach((point,index)=>createRaceGate(point.x,point.z,index));
+
+const tokenMaterial=new THREE.MeshStandardMaterial({color:0xd4ff64,emissive:0x9fda32,emissiveIntensity:1.55,metalness:.62,roughness:.22});
+function createCityToken(id,x,z){
+  const g=new THREE.Group();g.position.set(x,1.35,z);scene.add(g);
+  const ring=mesh(new THREE.TorusGeometry(.42,.075,12,28),tokenMaterial,g,[0,0,0],false,false);
+  const core=mesh(new THREE.IcosahedronGeometry(.2,1),tokenMaterial,g,[0,0,0],false,false);
+  const halo=mesh(new THREE.TorusGeometry(.62,.018,6,36),mat('tokenHalo',0x8eaa57,.4,.25),g,[0,0,0],false,false);
+  halo.rotation.x=Math.PI/2;g.userData={id,ring,core,halo,phase:cityTokens.length*.8};cityTokens.push(g);
+}
+TOKEN_CATALOG.forEach(token=>createCityToken(token.id,token.x,token.z));
+
 function createPedestrian(x,z,rotation=0,shirt=0x536d70,trousers=0x343b3c,phase=0){
   const g=new THREE.Group();g.position.set(x,0,z);g.rotation.y=rotation;scene.add(g);
   const shirtMat=mat('npcShirt'+shirt,shirt,.84),trouserMat=mat('npcTrousers'+trousers,trousers,.9);
@@ -598,10 +635,11 @@ const state={
   longitudinalAccel:0,roll:0,riderLean:0,riderPitch:0,cameraShake:0,wheelieAngle:0,wheelieBalance:0,traction:1,hopHeight:0,hopVelocity:0,hopInputLast:false,frontSuspension:0,rearSuspension:0,
   frontSuspensionVelocity:0,rearSuspensionVelocity:0,
   battery:98,gameMinutes:14*60+30,quality:'high',sound:true,vibration:true,
-  lookEnabled:true,lookYaw:0,lookPitch:0,lookPointerId:null,lookLastX:0,lookLastY:0,
+  lookEnabled:true,lookYaw:0,lookPitch:0,lookPointerId:null,lookLastX:0,lookLastY:0,raceActive:false,raceCheckpoint:0,raceElapsed:0,
   keys:{},touch:{},pad:{},lastToast:0,profileSaveTimer:0,waitingForBinding:null,missionsOpenedFromRide:false,
 };
 let profile=loadProfile();
+for(const token of cityTokens)if(profile.collectedTokens.includes(token.userData.id))token.visible=false;
 state.quality=profile.settings.quality;state.sound=profile.settings.sound;state.vibration=profile.settings.vibration;
 state.controls=normalizeControls(profile.settings.controls);
 let keyMap={};
@@ -632,11 +670,17 @@ function updateProgressionLabels(){
   const credits=profile.credits.toLocaleString('fr-FR');
   for(const id of ['garage-credits','mission-credits','hud-credits']){const el=document.getElementById(id);if(el)el.textContent=credits;}
   for(const id of ['garage-level','mission-level','hud-level']){const el=document.getElementById(id);if(el)el.textContent=String(profile.level);}
+  const raceRecord=document.querySelector('#race-record');if(raceRecord)raceRecord.textContent='RECORD : '+(profile.raceBestSeconds?formatRaceTime(profile.raceBestSeconds):'--:--.-')+' · '+profile.raceWins+' VICT.';
   const mission=profile.activeMission?getMissionById(profile.activeMission.id):null;
   const title=document.querySelector('#objective-title'),description=document.querySelector('#objective-description');
   if(title)title.textContent=mission?mission.title:'EXPLOREZ LE QUARTIER';
-  if(description)description.textContent=mission?(mission.target.type==='distance'?Math.floor(profile.activeMission.distanceProgress)+' / '+mission.target.metres+' m parcourus':'Rejoignez le point indiqué sur votre mission.'):'Acceptez une mission ou découvrez librement la ville.';
+  if(description)description.textContent=mission?(mission.target.type==='distance'?Math.floor(profile.activeMission.distanceProgress)+' / '+mission.target.metres+' m parcourus':mission.target.type==='tokens'?profile.collectedTokens.length+' / '+mission.target.count+' jetons collectés':'Rejoignez le point indiqué sur votre mission.'):'Acceptez une mission ou découvrez librement la ville.';
   const count=document.querySelector('#garage-vehicle-count');if(count)count.textContent=String(profile.ownedScooters.length);
+  const tokenCount=document.querySelector('#hud-token-count');if(tokenCount)tokenCount.textContent=profile.collectedTokens.length+'/'+TOKEN_CATALOG.length;
+  const tokenProgress=document.querySelector('#token-progress-value');if(tokenProgress)tokenProgress.textContent=profile.collectedTokens.length+' / '+TOKEN_CATALOG.length+' jetons urbains';
+  const tokenFill=document.querySelector('#token-progress-fill');if(tokenFill)tokenFill.style.width=(profile.collectedTokens.length/TOKEN_CATALOG.length*100)+'%';
+  const achievementCount=document.querySelector('#achievement-count');if(achievementCount)achievementCount.textContent=profile.achievements.length+'/'+ACHIEVEMENT_CATALOG.length;
+  const achievementList=document.querySelector('#achievement-list');if(achievementList){achievementList.replaceChildren();for(const badge of ACHIEVEMENT_CATALOG){const row=document.createElement('div');row.className='achievement-row'+(profile.achievements.includes(badge.id)?' unlocked':'');const icon=document.createElement('span');icon.className='achievement-icon';icon.textContent=profile.achievements.includes(badge.id)?'✦':'◇';const copy=document.createElement('div');const title=document.createElement('b');title.textContent=badge.title;const desc=document.createElement('small');desc.textContent=badge.description;copy.append(title,desc);row.append(icon,copy);achievementList.append(row);}}
   const missionCount=document.querySelector('#garage-mission-count');if(missionCount)missionCount.textContent=String(profile.completedMissionIds.length);
 }
 function setScooterColor(hex){profile=updateScooterColor(profile,profile.activeScooterId,hex);scooterPaint.color.set(hex);persistProfile();document.querySelectorAll('.swatch').forEach(button=>button.classList.toggle('active',button.dataset.color.toLowerCase()===hex.toLowerCase()));}
@@ -657,6 +701,7 @@ function renderGarage(){
   updateProgressionLabels();
 }
 function renderMissions(){
+  updateProgressionLabels();
   if(!ui.missionList)return;ui.missionList.replaceChildren();
   if(profile.activeMission){const cancel=document.createElement('button');cancel.type='button';cancel.className='catalog-action mission-cancel';cancel.textContent='ANNULER LA MISSION EN COURS';cancel.addEventListener('click',()=>{const result=cancelMission(profile);profile=result.profile;persistProfile();renderMissions();toast(result.reason);});ui.missionList.append(cancel);}
   for(const mission of MISSION_CATALOG){
@@ -690,6 +735,7 @@ function initAudio(){
 }
 function updateAudio(){if(!audioContext||!engineOsc||!engineGain)return;const v=Math.abs(state.speed);engineOsc.frequency.setTargetAtTime(42+v*5,audioContext.currentTime,.12);engineGain.gain.setTargetAtTime(state.sound&&state.mode==='playing'?.012+v*.0008:.0001,audioContext.currentTime,.16);}
 
+function formatRaceTime(seconds){const minutes=Math.floor(seconds/60),remaining=seconds-minutes*60;return String(minutes).padStart(2,'0')+':'+remaining.toFixed(1).padStart(4,'0');}
 function toast(message){ui.toast.textContent=message;ui.toast.classList.remove('hidden');ui.toast.classList.remove('show');void ui.toast.offsetWidth;ui.toast.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>ui.toast.classList.add('hidden'),2400);}
 function releaseLookPointer(){
   const pointerId=state.lookPointerId;state.lookPointerId=null;
@@ -729,6 +775,7 @@ canvas.addEventListener('pointerup',endLookPointer);
 canvas.addEventListener('pointercancel',endLookPointer);
 canvas.addEventListener('lostpointercapture',event=>{if(state.lookPointerId===event.pointerId)state.lookPointerId=null;});
 function startRide(){
+  state.raceActive=false;raceGates.forEach(g=>g.visible=false);document.querySelector('#race-status').classList.add('hidden');document.querySelector('#race-button').textContent='◷ COURSE';
   state.mode='playing';state.speed=0;state.steer=0;state.steerAngle=0;state.yawRate=0;state.wheelieAngle=0;state.wheelieBalance=0;state.hopHeight=0;state.hopVelocity=0;state.hopInputLast=false;rider.rotation.set(0,0,0);rider.position.set(0,0,0);
   state.lookYaw=0;state.lookPitch=0;releaseLookPointer();updateLookToggle();
   state.lateralVelocity=0;state.longitudinalAccel=0;state.roll=0;
@@ -746,6 +793,7 @@ function resumeGame(){if(state.mode!=='paused')return;state.mode='playing';ui.pa
 function showMenu(){persistProfile();releaseLookPointer();state.lookYaw=0;state.lookPitch=0;state.mode='menu';state.speed=0;ui.pause.classList.add('hidden');ui.hud.classList.add('hidden');ui.pauseButton.classList.add('hidden');ui.touch.classList.add('hidden');ui.settings.classList.add('hidden');ui.garage.classList.add('hidden');ui.missions.classList.add('hidden');ui.menu.classList.remove('hidden');}
 
 document.querySelector('#play-button').addEventListener('click',startRide);
+document.querySelector('#race-button').addEventListener('click',()=>{if(state.mode!=='playing'){toast('Lancez une balade pour démarrer la course.');return;}if(state.raceActive){state.raceActive=false;raceGates.forEach(g=>g.visible=false);document.querySelector('#race-status').classList.add('hidden');document.querySelector('#race-button').textContent='◷ COURSE';toast('Course annulée.');return;}state.raceActive=true;state.raceCheckpoint=0;state.raceElapsed=0;raceGates.forEach(g=>g.visible=true);document.querySelector('#race-status').classList.remove('hidden');document.querySelector('#race-checkpoint').textContent='CHECKPOINT 1 / '+raceRoute.length;document.querySelector('#race-time').textContent='00:00.0';document.querySelector('#race-button').textContent='ANNULER';toast('Course urbaine lancée ! Suivez les arches bleues.');});
 document.querySelector('#garage-ride-button').addEventListener('click',startRide);
 document.querySelector('#garage-button').addEventListener('click',()=>{renderGarage();ui.garage.classList.remove('hidden');});
 document.querySelector('#missions-button').addEventListener('click',()=>{renderMissions();ui.missions.classList.remove('hidden');});
@@ -920,6 +968,20 @@ function updateDriving(dt){
   scooterRoot.position.z=THREE.MathUtils.clamp(scooterRoot.position.z,-133,133);
   scooterRoot.rotation.y=state.heading;
 
+  // Collectible exploration loop: tokens are visible map objectives and persist in the solo profile.
+  for(const token of cityTokens){if(!token.visible)continue;if(Math.hypot(scooterRoot.position.x-token.position.x,scooterRoot.position.z-token.position.z)<2.35){const result=collectToken(profile,token.userData.id);if(result.ok){profile=result.profile;token.visible=false;persistProfile();updateProgressionLabels();renderMissions();const badge=result.event.newlyUnlocked?.[0];toast(result.reason+(result.event.missionCompleted?' · Mission terminée : '+result.event.missionCompleted+' · bonus obtenu !':'')+(badge?' · Badge débloqué : '+badge.title:''));}}}
+  // Checkpoint time-trial: ride a complete route around the district, then return to the start.
+  if(state.raceActive){
+    const gate=raceRoute[state.raceCheckpoint];
+    if(gate&&Math.hypot(scooterRoot.position.x-gate.x,scooterRoot.position.z-gate.z)<5.2){
+      state.raceCheckpoint++;
+      if(state.raceCheckpoint<raceRoute.length){document.querySelector('#race-checkpoint').textContent='CHECKPOINT '+(state.raceCheckpoint+1)+' / '+raceRoute.length;toast('Checkpoint '+state.raceCheckpoint+' validé !');}
+      else document.querySelector('#race-checkpoint').textContent='RETOUR AU DÉPART';
+    }
+    if(state.raceCheckpoint>=raceRoute.length&&Math.hypot(scooterRoot.position.x,scooterRoot.position.z+16)<6){
+      const result=completeCityRace(profile,state.raceElapsed);profile=result.profile;persistProfile();state.raceActive=false;raceGates.forEach(g=>g.visible=false);document.querySelector('#race-status').classList.add('hidden');document.querySelector('#race-button').textContent='◷ COURSE';updateProgressionLabels();renderMissions();toast('Course terminée en '+formatRaceTime(result.event.time)+' · +900 crédits · +500 XP'+(result.event.isRecord?' · NOUVEAU RECORD !':''));
+    }
+  }
   // Solo progress is based on actual displacement after bounds and collisions.
   const riddenDistance=Math.hypot(scooterRoot.position.x-oldX,scooterRoot.position.z-oldZ);
   if(riddenDistance>0){
@@ -1003,6 +1065,8 @@ function drawMinimap(){
   ctx.beginPath();ctx.moveTo(cx-45,cy);ctx.lineTo(cx+45,cy);ctx.moveTo(cx,cy-68);ctx.lineTo(cx,cy+68);ctx.moveTo(cx-45,cy-33);ctx.lineTo(cx+45,cy-33);ctx.moveTo(cx-45,cy+34);ctx.lineTo(cx+45,cy+34);ctx.stroke();
   ctx.fillStyle='rgba(182,194,175,.22)';
   for(const bx of [-25,25,-52,52])for(const bz of [-108,-57,-1,66,119]){const xx=cx+(bx-scooterRoot.position.x)*scale,yy=cy-(bz-scooterRoot.position.z)*scale;ctx.fillRect(xx-4,yy-5,8,10);}
+  for(const gate of raceGates){if(!gate.visible)continue;const gx=cx+(gate.position.x-scooterRoot.position.x)*scale,gy=cy-(gate.position.z-scooterRoot.position.z)*scale;ctx.fillStyle='#65e5ff';ctx.beginPath();ctx.arc(gx,gy,4,0,Math.PI*2);ctx.fill();}
+  for(const token of cityTokens){if(!token.visible)continue;const tx=cx+(token.position.x-scooterRoot.position.x)*scale,ty=cy-(token.position.z-scooterRoot.position.z)*scale;ctx.fillStyle='#d4ff64';ctx.beginPath();ctx.arc(tx,ty,3,0,Math.PI*2);ctx.fill();}
   const px=cx,py=cy;ctx.save();ctx.translate(px,py);ctx.rotate(-state.heading);ctx.fillStyle='#d4ff64';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
   ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.strokeRect(.5,.5,c.width-1,c.height-1);
 }
@@ -1028,6 +1092,7 @@ function animate(){
   const frameDt=Math.min(clock.getDelta(),.1);
   updateGamepad();
   if(state.mode==='playing'){
+    if(state.raceActive){state.raceElapsed+=frameDt;document.querySelector('#race-time').textContent=formatRaceTime(state.raceElapsed);}
     physicsAccumulator=Math.min(physicsAccumulator+frameDt,PHYSICS_STEP*8);
     while(physicsAccumulator>=PHYSICS_STEP){updateDriving(PHYSICS_STEP);physicsAccumulator-=PHYSICS_STEP;}
     updateClock(frameDt);
@@ -1038,6 +1103,7 @@ function animate(){
     physicsAccumulator=0;
   }
   const walkTime=performance.now()*.001;
+  for(const token of cityTokens){if(!token.visible)continue;const phase=walkTime*1.35+token.userData.phase;token.rotation.y=phase;token.position.y=1.28+Math.sin(phase*1.7)*.16;token.userData.core.rotation.x=phase*.6;token.userData.halo.rotation.z=phase*.4;}
   for(const npc of pedestrians){
     const phase=npc.userData.phase,step=Math.sin(walkTime*npc.userData.walkSpeed*3+phase);
     npc.userData.legs[0].rotation.x=step*.28;
