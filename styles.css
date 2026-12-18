@@ -267,3 +267,21 @@ button:focus-visible,select:focus-visible,input:focus-visible{
 @media(pointer:coarse) and (max-width:420px){.speed-scale{font-size:6px;margin:-3px 0 7px}.touch-controls .hop-button{width:52px;height:50px;padding:3px;font-size:7px;letter-spacing:.02em;}}
 @media(pointer:coarse) and (max-width:360px){.touch-controls .hop-button{width:48px;height:48px;font-size:7px;}}
 @media(pointer:coarse) and (orientation:landscape) and (max-width:420px){.touch-controls .hop-button{width:46px;height:44px;padding:2px;font-size:7px;}}
+
+/* 0.4.8 — open-world exploration loop, collectibles and achievement cards. */
+.exploration-progress{margin:16px 0 20px;padding:15px 16px;border:1px solid rgba(212,255,100,.2);border-radius:16px;background:linear-gradient(135deg,rgba(212,255,100,.07),rgba(22,34,38,.22));}
+.exploration-progress-top{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:10px;letter-spacing:.07em;color:#d4ff64;}
+.exploration-progress-top span{font-size:10px;color:var(--text-muted);letter-spacing:0;font-variant-numeric:tabular-nums;}
+.exploration-progress-track{height:6px;margin:12px 0 9px;border-radius:8px;background:rgba(255,255,255,.09);overflow:hidden;}
+.exploration-progress-track i{display:block;width:0;height:100%;border-radius:8px;background:linear-gradient(90deg,#91b83d,#d4ff64);box-shadow:0 0 12px rgba(212,255,100,.3);transition:width .3s ease;}
+.exploration-progress p{margin:0;font-size:11px;line-height:1.55;color:var(--text-muted);}
+.subpanel-heading{margin:0 0 10px;font-size:10px;letter-spacing:.11em;color:var(--text-muted);}
+.achievement-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:18px;}
+.achievement-row{display:flex;align-items:center;gap:10px;min-height:62px;padding:10px;border:1px solid var(--stroke-soft);border-radius:12px;background:rgba(255,255,255,.025);opacity:.64;}
+.achievement-row.unlocked{opacity:1;border-color:rgba(212,255,100,.32);background:rgba(212,255,100,.055);}
+.achievement-icon{display:grid;place-items:center;flex:0 0 28px;width:28px;height:28px;border-radius:9px;background:rgba(255,255,255,.07);font-size:15px;color:var(--text-muted);}
+.achievement-row.unlocked .achievement-icon{background:rgba(212,255,100,.12);color:#d4ff64;}
+.achievement-row b{display:block;font-size:11px;line-height:1.35;color:var(--text-main);}
+.achievement-row small{display:block;margin-top:3px;font-size:9px;line-height:1.35;color:var(--text-muted);}
+.hud-token-chip{color:#d4ff64!important;border:1px solid rgba(212,255,100,.18);background:rgba(212,255,100,.06);border-radius:20px;padding:5px 8px;}
+@media(max-width:620px){.achievement-list{grid-template-columns:1fr}.exploration-progress{padding:12px}.exploration-progress-top{font-size:9px}.exploration-progress-top span{font-size:9px}.achievement-row{min-height:54px}}
