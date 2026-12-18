@@ -25,6 +25,7 @@ Toutes les modifications importantes du projet sont consignées ici.
 
 ### Tests et documentation
 - Correction des tests de progression : l'ordre attendu conserve le scooter de départ en première position.
+- Correction du repli des raccourcis : une touche invalide ou en conflit restaure d'abord la touche par défaut de l'action concernée.
 - Les tests des missions de niveau 2 utilisent maintenant un profil qui a réellement atteint ce niveau ; un test vérifie explicitement le verrouillage au niveau 1.
 - Ajout d'une suite de tests d'intégrité vérifiant les identifiants HTML, les commandes tactiles, les actions de remappage et la présence des systèmes clés.
 - Mise à jour du cahier des charges, de la grille de tests et du README pour refléter les fonctionnalités réellement présentes.
