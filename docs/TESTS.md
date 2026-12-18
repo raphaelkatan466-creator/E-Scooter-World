@@ -32,6 +32,16 @@ Cette grille distingue les vérifications automatiques réellement exécutées d
 | Paramètres | Modifier qualité, son, vibration et vérifier leur persistance | À exécuter |
 | Mini-carte et HUD | Rouler et vérifier position, orientation, horloge, batterie et vitesse | À exécuter |
 
+## Contrôle visuel du design
+
+| Test | Procédure | État |
+| --- | --- | --- |
+| Cohérence graphique | Comparer menu, garage, catalogue, missions, paramètres, HUD et pause : palette, rayons, bordures, ombres et typographie | À exécuter |
+| Hiérarchie et lisibilité | Vérifier que vitesse, batterie, mission, crédits et boutons restent immédiatement lisibles | À exécuter |
+| États des commandes | Vérifier focus clavier, survol souris, appui tactile, sélection et désactivation | À exécuter |
+| Réduction des animations | Activer « réduire les animations » dans le système et vérifier l'interface | À exécuter |
+| Mobile et tablette | Vérifier que le design reste cohérent sans éléments coupés ou qui se chevauchent | À exécuter |
+
 ## Remappage clavier
 
 | Test | Procédure | État |
