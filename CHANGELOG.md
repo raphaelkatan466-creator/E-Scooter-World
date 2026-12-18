@@ -2,6 +2,18 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.4.4 — 18 décembre 2026
+
+### Vue immersive à la première personne
+- La caméra est désormais verrouillée au poste de pilotage, à hauteur du conducteur, avec le guidon et le tableau de bord dans le champ de vision.
+- La vue reste à la première personne dans le menu, pendant la conduite et lors des pauses ; aucune caméra extérieure ne peut être sélectionnée.
+- Suppression du changement de caméra par touche, bouton HUD et bouton tactile. Les commandes de conduite et de pause restent configurables.
+- La caméra accompagne légèrement l'inclinaison et les mouvements de suspension du scooter pour renforcer l'immersion.
+- Les anciennes sauvegardes locales sont normalisées : l'ancienne touche de caméra est ignorée sans supprimer la progression.
+
+### Vérification manuelle encore nécessaire
+- Vérifier le cadrage du guidon et du tableau de bord, la visibilité de la route et les mouvements de caméra sur PC, téléphone et tablette.
+
 ## 0.4.3 — 18 décembre 2026
 
 ### Correctif critique de rendu
