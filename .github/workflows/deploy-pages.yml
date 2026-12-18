@@ -48,14 +48,14 @@ jobs:
       - name: Prepare the web build
         shell: bash
         run: |
-          rm -rf public extracted archive.b64 E-Scooter-World-0.2.0.zip E-Scooter-World-0.4.3.zip
+          rm -rf public extracted archive.b64 E-Scooter-World-0.2.0.zip E-Scooter-World-0.4.4.zip
           mkdir -p public
 
           if [[ -f index.html && -f styles.css && -f src/main.js ]]; then
             echo "Using the editable source files from the repository."
             cp index.html styles.css start.bat public/
             cp -a src public/
-            (cd public && zip -q -r E-Scooter-World-0.4.3.zip index.html styles.css start.bat src)
+            (cd public && zip -q -r E-Scooter-World-0.4.4.zip index.html styles.css start.bat src)
           else
             echo "Rebuilding the initial source package."
             cat \
