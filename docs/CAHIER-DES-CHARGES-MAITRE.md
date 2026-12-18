@@ -252,6 +252,21 @@ Ajouter progressivement un entretien ludique et non punitif : état visuel, usur
 
 ## 7. Monde ouvert et direction artistique
 
+### 7.0 Direction artistique globale et design de l'interface
+
+- Définir une identité visuelle immédiatement reconnaissable : moderne, premium, sportive et urbaine, sans surcharge.
+- Conserver la palette sombre bleu-ardoise et l'accent citron lumineux du prototype comme base ; ajouter des couleurs secondaires uniquement lorsqu'elles ont une fonction lisible.
+- Utiliser une échelle typographique cohérente, des titres expressifs, des libellés lisibles et une hiérarchie claire.
+- Harmoniser les espacements, les rayons, les bordures, les ombres, les panneaux vitrés et les états de boutons dans tout le jeu.
+- Soigner chaque écran : démarrage, menu, garage, catalogue, missions, paramètres, pause et HUD ; aucune page ne doit sembler provisoire par rapport aux autres.
+- Prévoir des micro-animations élégantes et rapides, uniquement lorsqu'elles donnent un retour utile ; respecter la préférence de réduction des animations.
+- Faire ressortir les informations importantes (vitesse, batterie, mission, argent, niveau) sans encombrer la vue de conduite.
+- Prévoir des états visuels explicites : normal, survol, appuyé, sélectionné, désactivé, chargement, erreur et confirmation.
+- Garantir une lisibilité élevée sur fonds clairs comme sombres, avec contraste, focus clavier visible et tailles adaptées au tactile.
+- La 3D et l'interface doivent partager la même direction artistique : éclairage, matériaux, enseignes, couleurs, icônes et ambiance doivent sembler appartenir au même jeu.
+- Comparer régulièrement des captures du même écran et du même cadrage ; toute amélioration doit être cohérente avec l'identité déjà validée.
+- Ne pas sacrifier la fluidité, la lisibilité ou la simplicité des commandes pour ajouter des effets décoratifs.
+
 ### 7.1 Première zone de production
 Terminer une zone pilote de grande qualité avant toute extension massive. Elle doit inclure :
 - une avenue principale et plusieurs rues secondaires ;
@@ -557,7 +572,7 @@ Une fonctionnalité est « terminée » uniquement si :
 - Aucun chargement de ressource essentiel ne reste silencieux ou sans message.
 
 ### Validation visuelle
-Prendre des captures du même emplacement et du même cadrage pour comparer les versions : menu, garage, vue pilote, vue troisième personne, intersection, bâtiments de près, quartier au loin, pluie et nuit. Vérifier les proportions, les ombres, l'absence de scintillement, les collisions et les défauts de géométrie.
+Prendre des captures du même emplacement et du même cadrage pour comparer les versions : menu, garage, catalogue, missions, paramètres, vue pilote, vue troisième personne, intersection, bâtiments de près, quartier au loin, pluie et nuit. Vérifier la cohérence de la palette, la hiérarchie visuelle, les contrastes, la lisibilité, les animations, les proportions, les ombres, l'absence de scintillement, les collisions et les défauts de géométrie.
 
 ## 20. Plan de développement obligatoire
 
