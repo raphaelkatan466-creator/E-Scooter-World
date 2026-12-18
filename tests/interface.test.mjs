@@ -33,7 +33,7 @@ test('Les écrans et fonctions d’interface essentiels sont présents', () => {
 
 test('Les commandes tactiles principales existent une fois chacune', () => {
   const controls = [...html.matchAll(/data-control="([^"]+)"/g)].map(match => match[1]).sort();
-  assert.deepEqual(controls, ['accelerate','brake','left','right','wheelie']);
+  assert.deepEqual(controls, ['accelerate','brake','hop','left','right','wheelie']);
 });
 
 test('Le remappage couvre toutes les actions configurées', () => {
@@ -125,4 +125,21 @@ test('La conduite gagne une physique de roue avant levée et une commande de stu
   assert.ok(html.includes('data-control="wheelie"'), 'Commande tactile de wheelie manquante');
   assert.ok(css.includes('.wheelie-button'), 'La commande tactile doit avoir un style dédié et responsive');
   assert.ok(js.includes('state.traction=THREE.MathUtils.damp'), 'La simulation doit suivre progressivement l’adhérence de surface');
+});
+
+
+test('La simulation enrichit le châssis, le pilote et le ressenti cockpit', () => {
+  assert.ok(js.includes('state.riderLean=THREE.MathUtils.damp'), 'Inclinaison progressive du pilote manquante');
+  assert.ok(js.includes('state.riderPitch=THREE.MathUtils.damp'), 'Posture du pilote liée à accélération/wheelie manquante');
+  assert.ok(js.includes('rider.rotation.z=state.riderLean'), 'Le pilote doit suivre la dynamique de conduite');
+  assert.ok(js.includes('state.cameraShake=THREE.MathUtils.damp'), 'Retour caméra doux selon les accélérations manquant');
+  assert.ok(js.includes('state.hopHeight=Math.max(0,state.hopHeight+state.hopVelocity*dt)'), 'Saut virtuel avec gravité manquant');
+  assert.ok(js.includes('state.hopHeight<.03'), 'Le saut doit être relancé seulement après retour au sol');
+  assert.ok(js.includes('frontPivot.rotation.y=state.steerAngle'), 'La fourche avant doit suivre l’angle de direction');
+  assert.ok(js.includes('wheel.rotation.x-=state.speed/.345*dt'), 'Rotation des roues liée à la vitesse manquante');
+  assert.ok(js.includes('2.12+bob'), 'La vue cockpit doit être relevée pour mieux voir la route');
+  assert.ok(js.includes('addScaledVector(forward,27)'), 'Le regard doit porter plus loin sur la route');
+  assert.ok(html.includes('class="speed-scale"'), 'Graduations de vitesse absentes');
+  assert.ok(html.includes('data-control="hop"'), 'Commande tactile de saut absente');
+  assert.ok(js.includes("e.code==='ShiftLeft'||e.code==='ShiftRight'"), 'Commande clavier de saut absente');
 });
