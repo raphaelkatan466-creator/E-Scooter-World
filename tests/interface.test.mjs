@@ -43,6 +43,12 @@ test('Le remappage couvre toutes les actions configurées', () => {
   assert.ok(js.includes('rebuildKeyMap()'));
 });
 
+test('La capture clavier peut être annulée et se réinitialise à la perte de focus', () => {
+  assert.ok(js.includes("if(e.code==='Escape')"));
+  assert.ok(js.includes("Modification des touches annulée."));
+  assert.ok(js.includes("if(state.waitingForBinding){state.waitingForBinding=null;renderKeyBindings();}"));
+});
+
 test('Les systèmes de jeu existants sont toujours présents', () => {
   const preserved = [
     'function startRide','function updateDriving','function updateGamepad',
