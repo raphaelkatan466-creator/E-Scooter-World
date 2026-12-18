@@ -115,3 +115,13 @@ test('Le tactile prend en charge les zones sûres et le mode paysage', () => {
   assert.match(css, /orientation:\s*landscape/);
   assert.ok(css.includes('.touch-utility'));
 });
+
+
+test('La vue cockpit est plus haute et orientée vers la route, avec un compteur km/h gradué', () => {
+  assert.ok(js.includes('new THREE.Vector3(0,2.12+bob,.42)'), 'La caméra doit être surélevée et avancée');
+  assert.ok(js.includes('addScaledVector(forward,27)'), 'La caméra doit regarder plus loin sur la route');
+  assert.ok(js.includes('Math.round(Math.abs(state.speed)*3.6)'), 'La vitesse en m/s doit être convertie en km/h');
+  assert.ok(html.includes('class="speed-scale"'), 'Graduations du compteur manquantes');
+  assert.match(html, /<span>0<\\/span><span>25<\\/span><span>50<\\/span><span>75<\\/span><span>100<\\/span>/);
+  assert.ok(css.includes('.speed-scale'), 'Le compteur doit avoir un style instrument lisible');
+});
