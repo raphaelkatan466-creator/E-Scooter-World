@@ -249,3 +249,12 @@ button:focus-visible,select:focus-visible,input:focus-visible{
 @media(max-width:760px){
   .look-toggle-button{bottom:calc(96px + env(safe-area-inset-bottom,0px));min-height:36px;padding:8px 13px;font-size:8px;}
 }
+
+/* More immersive elevated first-person view and a clearer instrument-style km/h readout. */
+.speed-card{background:linear-gradient(155deg,rgba(17,29,35,.88),rgba(7,15,20,.82));border-color:rgba(212,255,100,.22);}
+.speed-value span{font-variant-numeric:tabular-nums;text-shadow:0 0 22px rgba(212,255,100,.12);}
+.speed-meter{height:5px;border-radius:4px;background:linear-gradient(90deg,#34413d,#59645b);overflow:hidden;}
+.speed-meter span{border-radius:4px;box-shadow:0 0 10px rgba(212,255,100,.42);}
+.speed-scale{display:flex;justify-content:space-between;margin:-5px 0 10px;font:700 7px 'Space Grotesk',sans-serif;color:#788680;letter-spacing:.04em;font-variant-numeric:tabular-nums;}
+.speed-scale span:first-child{color:#aab7b0;}
+@media(max-width:760px){.speed-scale{font-size:6px;margin:-3px 0 7px;}}
