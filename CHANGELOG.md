@@ -2,6 +2,16 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.4.6 — 18 décembre 2026
+
+### Cockpit plus haut et compteur de vitesse gradué
+- Caméra de première personne légèrement surélevée et avancée pour dégager davantage la route devant le scooter, sans quitter le poste de conduite.
+- Cadrage orienté plus loin sur la chaussée pour mieux anticiper le trajet.
+- HUD de vitesse renforcé avec une échelle 0–100 km/h et un affichage numérique lisible.
+- La valeur affichée reste calculée à partir de la vitesse simulée en mètres par seconde, convertie en km/h ; ce n'est pas une mesure d'un scooter réel.
+- Tests automatiques ajoutés pour contrôler le nouveau cadrage et les graduations.
+- Vérification visuelle et du ressenti de conduite encore nécessaire dans le navigateur, sur PC et mobile.
+
 ## 0.4.5 — 18 décembre 2026
 
 ### Regard libre à la première personne
