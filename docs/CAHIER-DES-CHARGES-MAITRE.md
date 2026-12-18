@@ -42,6 +42,7 @@ Le réalisme doit servir le plaisir et la lisibilité. Le jeu doit être visuell
 6. **Performance mesurée.** Les beaux graphismes ne doivent pas rendre le jeu inutilisable sur les appareils modestes.
 7. **Stabilité.** Chaque livraison conserve une version jouable.
 8. **Transparence.** Les éléments prévus, en cours, testés et terminés sont distingués.
+9. **Design remarquable.** L'ensemble doit être élégant, très soigné et immédiatement reconnaissable ; aucune interface ou zone du monde ne doit donner une impression générique, bâclée ou laissée à l'état de brouillon.
 
 ## 2. Références et idées retenues
 
@@ -255,15 +256,19 @@ Ajouter progressivement un entretien ludique et non punitif : état visuel, usur
 ### 7.0 Direction artistique globale et design de l'interface
 
 - Définir une identité visuelle immédiatement reconnaissable : moderne, premium, sportive et urbaine, sans surcharge.
+- Le résultat doit être visuellement séduisant dès le premier écran : composition équilibrée, finitions nettes, détails graphiques intentionnels et aucun aspect de maquette générique ou de panneau administratif.
 - Conserver la palette sombre bleu-ardoise et l'accent citron lumineux du prototype comme base ; ajouter des couleurs secondaires uniquement lorsqu'elles ont une fonction lisible.
 - Utiliser une échelle typographique cohérente, des titres expressifs, des libellés lisibles et une hiérarchie claire.
 - Harmoniser les espacements, les rayons, les bordures, les ombres, les panneaux vitrés et les états de boutons dans tout le jeu.
 - Soigner chaque écran : démarrage, menu, garage, catalogue, missions, paramètres, pause et HUD ; aucune page ne doit sembler provisoire par rapport aux autres.
+- Soigner les détails qui font la qualité perçue : icônes homogènes, boutons bien proportionnés, cartes structurées, retours d'interaction précis, états vides et chargements élégants, textures et reflets maîtrisés.
+- Donner aux menus, au garage, aux cartes de catalogue et de missions, ainsi qu'au HUD, une finition comparable ; éviter les mélanges de styles, les alignements approximatifs et les textes trop petits.
 - Prévoir des micro-animations élégantes et rapides, uniquement lorsqu'elles donnent un retour utile ; respecter la préférence de réduction des animations.
 - Faire ressortir les informations importantes (vitesse, batterie, mission, argent, niveau) sans encombrer la vue de conduite.
 - Prévoir des états visuels explicites : normal, survol, appuyé, sélectionné, désactivé, chargement, erreur et confirmation.
 - Garantir une lisibilité élevée sur fonds clairs comme sombres, avec contraste, focus clavier visible et tailles adaptées au tactile.
 - La 3D et l'interface doivent partager la même direction artistique : éclairage, matériaux, enseignes, couleurs, icônes et ambiance doivent sembler appartenir au même jeu.
+- Chaque nouvelle fonction doit être dessinée dans le système visuel existant dès sa conception, pas simplement ajoutée avec un style par défaut.
 - Comparer régulièrement des captures du même écran et du même cadrage ; toute amélioration doit être cohérente avec l'identité déjà validée.
 - Ne pas sacrifier la fluidité, la lisibilité ou la simplicité des commandes pour ajouter des effets décoratifs.
 
@@ -573,6 +578,7 @@ Une fonctionnalité est « terminée » uniquement si :
 
 ### Validation visuelle
 Prendre des captures du même emplacement et du même cadrage pour comparer les versions : menu, garage, catalogue, missions, paramètres, vue pilote, vue troisième personne, intersection, bâtiments de près, quartier au loin, pluie et nuit. Vérifier la cohérence de la palette, la hiérarchie visuelle, les contrastes, la lisibilité, les animations, les proportions, les ombres, l'absence de scintillement, les collisions et les défauts de géométrie.
+Le design ne peut être considéré comme terminé sur la seule base de tests CSS : il doit aussi être évalué visuellement dans le navigateur, sur grand écran, téléphone et tablette. Les captures doivent confirmer une finition homogène, une composition équilibrée, des textes lisibles, des composants bien alignés et une intégration harmonieuse du HUD avec la scène 3D.
 
 ## 20. Plan de développement obligatoire
 

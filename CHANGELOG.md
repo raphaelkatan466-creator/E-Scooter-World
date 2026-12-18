@@ -11,8 +11,13 @@ Toutes les modifications importantes du projet sont consignées ici.
 - Prise en compte de la préférence système de réduction des animations.
 - Ajustements de lisibilité et de taille des panneaux sur mobile, sans réécriture des écrans existants.
 
+### Exigence de qualité visuelle
+- Le design haut de gamme devient un critère non négociable : identité forte, finitions nettes, cohérence entre tous les écrans et harmonie entre la scène 3D et l'interface.
+- Les améliorations graphiques doivent rester élégantes, utiles et lisibles, sans décoration excessive ni perte de performances.
+
 ### Validation
 - Ajout de contrôles automatiques vérifiant la présence des jetons de design et des styles d'accessibilité.
+- Ajout de critères manuels pour évaluer la finition premium, la cohérence 3D/interface et la qualité sur PC, téléphone et tablette.
 - Les comparaisons visuelles dans les navigateurs et sur appareils réels restent à effectuer.
 
 ## 0.4.1 — 18 décembre 2026
