@@ -37,6 +37,8 @@ Cette grille distingue les vérifications automatiques réellement exécutées d
 | Test | Procédure | État |
 | --- | --- | --- |
 | Cohérence graphique | Comparer menu, garage, catalogue, missions, paramètres, HUD et pause : palette, rayons, bordures, ombres et typographie | À exécuter |
+| Finition premium | Vérifier que chaque écran semble abouti, élégant et cohérent, sans élément générique, provisoire ou mal aligné | À exécuter |
+| Cohésion 3D / interface | Comparer couleurs, matériaux, éclairage, enseignes, HUD et ambiance générale dans la même scène | À exécuter |
 | Hiérarchie et lisibilité | Vérifier que vitesse, batterie, mission, crédits et boutons restent immédiatement lisibles | À exécuter |
 | États des commandes | Vérifier focus clavier, survol souris, appui tactile, sélection et désactivation | À exécuter |
 | Réduction des animations | Activer « réduire les animations » dans le système et vérifier l'interface | À exécuter |
@@ -71,7 +73,7 @@ Avant chaque livraison, comparer la liste des fonctions et éléments visuels ex
 
 Toute suppression doit être justifiée, annoncée et compensée. Si une fonction existante échoue après modification, corriger la régression avant de poursuivre.
 
-Les tests structurels et unitaires ne remplacent pas les essais réels dans un navigateur. Les essais PC, manette, téléphone et tablette restent marqués « À exécuter » tant qu'ils n'ont pas été observés.
+Les tests structurels et unitaires ne remplacent pas les essais réels dans un navigateur. Une présence correcte des jetons CSS prouve uniquement que le système de style existe ; elle ne prouve pas à elle seule que le résultat est beau ou bien composé. Les essais visuels comparatifs sur PC, téléphone et tablette restent marqués « À exécuter » tant qu'ils n'ont pas été observés.
 
 ## Règles de validation
 
