@@ -249,3 +249,10 @@ button:focus-visible,select:focus-visible,input:focus-visible{
 @media(max-width:760px){
   .look-toggle-button{bottom:calc(96px + env(safe-area-inset-bottom,0px));min-height:36px;padding:8px 13px;font-size:8px;}
 }
+
+/* Game-only stunt button: clear affordance, matching the premium touch-control system. */
+.touch-controls .wheelie-button{width:clamp(70px,8vw,92px);height:clamp(62px,7.5vw,82px);border-radius:18px;font-size:9px;font-weight:800;letter-spacing:.045em;background:linear-gradient(145deg,rgba(49,67,73,.96),rgba(17,29,35,.96));border-color:rgba(212,255,100,.42);color:var(--accent);}
+.touch-controls .wheelie-button:active{background:linear-gradient(145deg,rgba(212,255,100,.3),rgba(17,29,35,.96));}
+@media(pointer:coarse) and (max-width:420px){.touch-controls .wheelie-button{width:58px;height:54px;padding:3px;font-size:7px;letter-spacing:.02em;}}
+@media(pointer:coarse) and (max-width:360px){.touch-controls .wheelie-button{width:54px;height:52px;font-size:7px;}}
+@media(pointer:coarse) and (orientation:landscape) and (max-width:420px){.touch-controls .wheelie-button{width:50px;height:46px;padding:2px;font-size:7px;}}
