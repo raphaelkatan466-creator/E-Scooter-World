@@ -33,7 +33,7 @@ test('Les écrans et fonctions d’interface essentiels sont présents', () => {
 
 test('Les commandes tactiles principales existent une fois chacune', () => {
   const controls = [...html.matchAll(/data-control="([^"]+)"/g)].map(match => match[1]).sort();
-  assert.deepEqual(controls, ['accelerate','brake','left','right']);
+  assert.deepEqual(controls, ['accelerate','brake','left','right','wheelie']);
 });
 
 test('Le remappage couvre toutes les actions configurées', () => {
