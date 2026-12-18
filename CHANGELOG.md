@@ -2,6 +2,19 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.4.8 — 18 décembre 2026
+
+### Exploration façon jeu d'aventure
+- Ajout de 12 jetons urbains lumineux répartis dans les rues et lieux du quartier, avec animation, collecte en roulant et marqueurs sur la mini-carte.
+- Récompenses persistantes par jeton : crédits et XP, sauvegarde dans le profil solo.
+- Ajout de quatre badges de découverte : premier jeton, collectionneur, explorateur de la ville et belle balade.
+- Nouvelle mission « La chasse aux jetons » : récupérer cinq objets de collection pour un bonus supplémentaire.
+- Nouveau point d'intérêt : place urbaine avec fontaine et plantations ; nouvelle station de recharge décorative.
+- Interface de progression de collection et panneau de badges, adaptés aux écrans mobiles.
+- Conservation du garage, des véhicules, des missions existantes, des réglages, du profil solo et des commandes.
+- Tests automatiques de progression, collecte, récompenses, sauvegarde et interface ajoutés.
+- Aucun compte en ligne ou multijoueur réel n'est introduit : cette version garde la progression locale.
+
 ## 0.4.7 — 18 décembre 2026
 
 ### Physique, posture et immersion renforcées
