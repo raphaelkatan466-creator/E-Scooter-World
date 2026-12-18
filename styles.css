@@ -233,3 +233,19 @@ button:focus-visible,select:focus-visible,input:focus-visible{
   .garage-profile-line{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px;column-gap:8px;}
   .garage-profile-line span{min-width:0;}
 }
+
+/* Free-look control: drag the 3D scene with a mouse or a finger. */
+.look-toggle-button{
+  position:absolute;left:50%;bottom:22px;transform:translateX(-50%);z-index:7;
+  min-height:40px;padding:10px 16px;border:1px solid rgba(212,255,100,.42);
+  border-radius:999px;background:rgba(13,23,29,.84);color:var(--accent);
+  box-shadow:0 8px 26px rgba(0,0,0,.28);backdrop-filter:blur(14px);
+  font-size:9px;font-weight:800;letter-spacing:.13em;white-space:nowrap;pointer-events:auto;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease;
+}
+.look-toggle-button[aria-pressed="false"]{color:#f3f5f2;border-color:rgba(255,255,255,.32);background:rgba(13,23,29,.72);}
+.look-toggle-button:hover{background:rgba(31,48,53,.96);transform:translateX(-50%) translateY(-2px);}
+.look-toggle-button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;}
+@media(max-width:760px){
+  .look-toggle-button{bottom:calc(96px + env(safe-area-inset-bottom,0px));min-height:36px;padding:8px 13px;font-size:8px;}
+}
