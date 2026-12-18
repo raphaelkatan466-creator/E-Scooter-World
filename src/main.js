@@ -775,6 +775,7 @@ canvas.addEventListener('pointerup',endLookPointer);
 canvas.addEventListener('pointercancel',endLookPointer);
 canvas.addEventListener('lostpointercapture',event=>{if(state.lookPointerId===event.pointerId)state.lookPointerId=null;});
 function startRide(){
+  state.raceActive=false;raceGates.forEach(g=>g.visible=false);document.querySelector('#race-status').classList.add('hidden');document.querySelector('#race-button').textContent='◷ COURSE';
   state.mode='playing';state.speed=0;state.steer=0;state.steerAngle=0;state.yawRate=0;state.wheelieAngle=0;state.wheelieBalance=0;state.hopHeight=0;state.hopVelocity=0;state.hopInputLast=false;rider.rotation.set(0,0,0);rider.position.set(0,0,0);
   state.lookYaw=0;state.lookPitch=0;releaseLookPointer();updateLookToggle();
   state.lateralVelocity=0;state.longitudinalAccel=0;state.roll=0;
@@ -969,8 +970,18 @@ function updateDriving(dt){
 
   // Collectible exploration loop: tokens are visible map objectives and persist in the solo profile.
   for(const token of cityTokens){if(!token.visible)continue;if(Math.hypot(scooterRoot.position.x-token.position.x,scooterRoot.position.z-token.position.z)<2.35){const result=collectToken(profile,token.userData.id);if(result.ok){profile=result.profile;token.visible=false;persistProfile();updateProgressionLabels();renderMissions();const badge=result.event.newlyUnlocked?.[0];toast(result.reason+(result.event.missionCompleted?' · Mission terminée : '+result.event.missionCompleted+' · bonus obtenu !':'')+(badge?' · Badge débloqué : '+badge.title:''));}}}
-  // Checkpoint time-trial: a complete route around the district with a persistent best time and reward.
-  if(state.raceActive){const gate=raceRoute[state.raceCheckpoint];if(gate&&Math.hypot(scooterRoot.position.x-gate.x,scooterRoot.position.z-gate.z)<5.2){state.raceCheckpoint++;if(state.raceCheckpoint<raceRoute.length){document.querySelector('#race-checkpoint').textContent='CHECKPOINT '+state.raceCheckpoint+' / '+raceRoute.length;toast('Checkpoint '+state.raceCheckpoint+' validé !');}else if(Math.hypot(scooterRoot.position.x,scooterRoot.position.z+16)<6){const result=completeCityRace(profile,state.raceElapsed);profile=result.profile;persistProfile();state.raceActive=false;raceGates.forEach(g=>g.visible=false);document.querySelector('#race-status').classList.add('hidden');document.querySelector('#race-button').textContent='◷ COURSE';updateProgressionLabels();renderMissions();toast('Course terminée en '+formatRaceTime(result.event.time)+' · +900 crédits · +500 XP'+(result.event.isRecord?' · NOUVEAU RECORD !':''));}}}
+  // Checkpoint time-trial: ride a complete route around the district, then return to the start.
+  if(state.raceActive){
+    const gate=raceRoute[state.raceCheckpoint];
+    if(gate&&Math.hypot(scooterRoot.position.x-gate.x,scooterRoot.position.z-gate.z)<5.2){
+      state.raceCheckpoint++;
+      if(state.raceCheckpoint<raceRoute.length){document.querySelector('#race-checkpoint').textContent='CHECKPOINT '+state.raceCheckpoint+' / '+raceRoute.length;toast('Checkpoint '+state.raceCheckpoint+' validé !');}
+      else document.querySelector('#race-checkpoint').textContent='RETOUR AU DÉPART';
+    }
+    if(state.raceCheckpoint>=raceRoute.length&&Math.hypot(scooterRoot.position.x,scooterRoot.position.z+16)<6){
+      const result=completeCityRace(profile,state.raceElapsed);profile=result.profile;persistProfile();state.raceActive=false;raceGates.forEach(g=>g.visible=false);document.querySelector('#race-status').classList.add('hidden');document.querySelector('#race-button').textContent='◷ COURSE';updateProgressionLabels();renderMissions();toast('Course terminée en '+formatRaceTime(result.event.time)+' · +900 crédits · +500 XP'+(result.event.isRecord?' · NOUVEAU RECORD !':''));
+    }
+  }
   // Solo progress is based on actual displacement after bounds and collisions.
   const riddenDistance=Math.hypot(scooterRoot.position.x-oldX,scooterRoot.position.z-oldZ);
   if(riddenDistance>0){
@@ -1081,6 +1092,7 @@ function animate(){
   const frameDt=Math.min(clock.getDelta(),.1);
   updateGamepad();
   if(state.mode==='playing'){
+    if(state.raceActive){state.raceElapsed+=frameDt;document.querySelector('#race-time').textContent=formatRaceTime(state.raceElapsed);}
     physicsAccumulator=Math.min(physicsAccumulator+frameDt,PHYSICS_STEP*8);
     while(physicsAccumulator>=PHYSICS_STEP){updateDriving(PHYSICS_STEP);physicsAccumulator-=PHYSICS_STEP;}
     updateClock(frameDt);
