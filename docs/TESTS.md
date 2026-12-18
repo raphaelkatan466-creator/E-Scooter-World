@@ -8,6 +8,7 @@ Cette grille distingue les vérifications automatiques réellement exécutées d
 | --- | --- | --- |
 | Syntaxe du moteur | `node --input-type=module --check < src/main.js` | Présent dans GitHub Actions |
 | Syntaxe du module de progression | `node --check src/gameplay/progression.mjs` | Présent dans GitHub Actions |
+| Boucle de rendu 3D | Test d'intégrité vérifiant le delta de frame transmis à la caméra, l'appel renderer.render et la continuation de requestAnimationFrame | Ajouté pour prévenir le bug d'écran 3D invisible |
 | Profil, sauvegarde et normalisation | `node --test tests/*.test.mjs` | Suite de tests présente ; résultat à vérifier après le prochain workflow |
 | Achats, missions, progression et remappage | Tests unitaires Node.js | Suite de tests présente ; résultat à vérifier après le prochain workflow |
 | Intégrité de l'interface et des entrées | `tests/interface.test.mjs` | Ajouté ; résultat à vérifier après le prochain workflow |
