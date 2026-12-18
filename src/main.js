@@ -966,8 +966,8 @@ function updateCamera(dt){
   const bob=state.mode==='playing'
     ? Math.sin(performance.now()*.007)*Math.min(Math.abs(state.speed)*.002, .024)
     : 0;
-  const desired=scooterBody.localToWorld(new THREE.Vector3(0,1.76+bob,.12));
-  const look=desired.clone().addScaledVector(forward,18).add(new THREE.Vector3(0,-.22,0));
+  const desired=scooterBody.localToWorld(new THREE.Vector3(0,2.12+bob,.42));
+  const look=desired.clone().addScaledVector(forward,27).add(new THREE.Vector3(0,-.58,0));
   camera.position.lerp(desired,1-Math.pow(.18,dt*60));
   camera.lookAt(look);
 }
@@ -1043,8 +1043,8 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // Initial menu camera points at the scooter and the avenue.
-camera.position.copy(scooterBody.localToWorld(new THREE.Vector3(0,1.76,.12)));
-camera.lookAt(camera.position.clone().add(new THREE.Vector3(0,-.22,18)));
+camera.position.copy(scooterBody.localToWorld(new THREE.Vector3(0,2.12,.42)));
+camera.lookAt(camera.position.clone().add(new THREE.Vector3(0,-.58,27)));
 renderGarage();renderMissions();renderKeyBindings();updateProgressionLabels();updateLookToggle();
 document.querySelector('#quality-select').value=state.quality;
 document.querySelector('#sound-toggle').checked=state.sound;
