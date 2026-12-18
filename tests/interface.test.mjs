@@ -24,7 +24,7 @@ test('Les écrans et fonctions d’interface essentiels sont présents', () => {
   const requiredIds = [
     'game-canvas','main-menu','garage-panel','missions-panel','settings-panel','hud',
     'pause-panel','touch-controls','scooter-catalog','mission-list','keybind-list',
-    'reset-keybinds','minimap','camera-button','settings-button','hud-missions-button',
+    'reset-keybinds','garage-vehicle-count','garage-mission-count','minimap','camera-button','settings-button','hud-missions-button',
     'touch-camera-button','touch-pause-button',
   ];
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
