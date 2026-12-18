@@ -21,3 +21,54 @@
   .menu-description{max-width:300px;}
   #game-shell::after{background:linear-gradient(180deg,rgba(5,12,15,.12),transparent 24%,transparent 70%,rgba(5,12,15,.18));}
 }
+
+
+/* v0.4 — catalogue, progression et commandes accessibles. Styles historiques conservés. */
+.garage-profile-line,.mission-profile-line{display:flex;justify-content:space-between;align-items:center;padding:11px 0;margin:6px 0 14px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:9px;letter-spacing:.12em;color:#aab6b1}
+.garage-profile-line b,.mission-profile-line b{color:var(--accent);font-family:'Space Grotesk';font-size:16px}
+.catalog-list,.mission-list{display:grid;gap:10px;max-height:min(34vh,300px);overflow:auto;padding:2px 4px 5px 0;overscroll-behavior:contain}
+.catalog-card,.mission-card{padding:13px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.11);border-radius:3px}
+.catalog-card.is-selected{border-color:rgba(212,255,100,.62);background:rgba(212,255,100,.055)}
+.catalog-card-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.catalog-card h3,.mission-card h3{margin:0;font-family:'Space Grotesk';font-size:14px;letter-spacing:.02em}
+.catalog-card-heading span{font-size:8px;color:var(--accent);text-align:right}
+.catalog-card p,.mission-card p{margin:7px 0;color:#aab6b1;font-size:10px;line-height:1.5}
+.catalog-card-stats,.mission-rewards{margin:8px 0;color:#e0e8e1;font-size:9px;letter-spacing:.04em}
+.catalog-action{width:100%;margin-top:8px;padding:11px 12px;border:1px solid rgba(212,255,100,.35);background:rgba(212,255,100,.08);color:#eaf1eb;font-size:9px;font-weight:800;letter-spacing:.1em;cursor:pointer;min-height:40px}
+.catalog-action:disabled{opacity:.55;cursor:default;border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.035)}
+.catalog-card small{display:block;margin-top:7px;color:#97a59d;font-size:8px}
+.hud-profile{position:absolute;right:28px;top:82px;display:flex;gap:12px;padding:8px 11px;background:rgba(12,22,27,.68);border:1px solid rgba(255,255,255,.15);font-size:8px;letter-spacing:.1em;color:#aab7b0}
+.hud-profile b{color:var(--accent);font-family:'Space Grotesk'}
+.missions-panel{max-height:min(82vh,760px);overflow:auto}
+.missions-panel .mission-list{max-height:48vh}
+.controls-heading{display:flex;flex-direction:column;gap:5px;margin:20px 0 9px;padding-top:14px;border-top:1px solid var(--line)}
+.controls-heading b{font-size:9px;letter-spacing:.16em;color:var(--accent)}
+.controls-heading span{font-size:10px;line-height:1.5;color:#aab6b1}
+.keybind-list{display:grid;gap:6px}
+.keybind-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:11px}
+.keybind-button{min-width:82px;min-height:38px;padding:8px 12px;border:1px solid rgba(212,255,100,.35);background:rgba(212,255,100,.08);color:#eaf1eb;font:700 10px 'DM Sans';letter-spacing:.1em;cursor:pointer}
+.keybind-button:focus-visible,.catalog-action:focus-visible,.touch-controls button:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.reset-keybinds{margin-top:12px;min-height:42px}
+.touch-controls{display:flex;bottom:calc(18px + env(safe-area-inset-bottom,0px));padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));user-select:none;-webkit-user-select:none}
+.touch-controls button{width:clamp(58px,7vw,76px);height:clamp(58px,7vw,76px);font-size:clamp(24px,3vw,32px);border-radius:22px;box-shadow:0 6px 24px rgba(0,0,0,.24);touch-action:none}
+.touch-steering,.touch-driving{gap:clamp(10px,2vw,18px)}
+.touch-driving .brake-button,.touch-driving .accelerate-button{width:clamp(70px,8vw,92px);height:clamp(62px,7.5vw,82px);border-radius:18px;font-size:10px}
+.touch-utility{display:flex;gap:8px;align-items:flex-end;pointer-events:auto}
+.touch-utility button{width:52px;height:52px;border-radius:16px;font-size:10px;font-weight:800;background:rgba(13,23,29,.8)}
+@media(max-width:760px){
+  .menu-actions{gap:7px;flex-wrap:wrap}
+  .menu-actions .secondary-button{flex:1 1 43%}
+  .floating-panel{max-height:88vh;overflow:auto}
+  .catalog-list{max-height:27vh}
+  .missions-panel .mission-list{max-height:42vh}
+  .hud-profile{right:12px;top:166px;gap:8px;padding:6px 8px;font-size:7px}
+  .hud-bottom-left{bottom:calc(88px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px);flex-wrap:wrap}
+  .touch-controls{bottom:calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px));gap:7px}
+  .touch-controls button{width:56px;height:56px;border-radius:18px}
+  .touch-driving .brake-button,.touch-driving .accelerate-button{width:clamp(62px,17vw,74px);height:60px;font-size:8px}
+  .touch-steering,.touch-driving{gap:7px}
+  .touch-utility button{width:46px;height:46px}
+  .catalog-list{max-height:25vh}
+}
+@media(pointer:coarse){.touch-controls{display:flex}.hud-bottom-right{display:none}.hud-bottom-left{bottom:calc(94px + env(safe-area-inset-bottom,0px))}}
+@media(min-width:761px) and (pointer:coarse){.touch-controls button{width:72px;height:72px}.touch-driving .brake-button,.touch-driving .accelerate-button{width:92px;height:76px}}

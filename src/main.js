@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {SCOOTER_CATALOG,MISSION_CATALOG,getScooterById,getMissionById,DEFAULT_CONTROLS,CONTROL_ACTIONS,normalizeControls,loadProfile,saveProfile,purchaseScooter,selectScooter,setScooterColor as updateScooterColor,startMission as acceptMission,cancelMission,updateMissionProgress,assignControl} from './gameplay/progression.mjs';
 
 const canvas = document.querySelector('#game-canvas');
 const shell = document.querySelector('#game-shell');
@@ -6,6 +7,7 @@ const ui = {
   boot: document.querySelector('#boot-screen'), menu: document.querySelector('#main-menu'), garage: document.querySelector('#garage-panel'),
   settings: document.querySelector('#settings-panel'), hud: document.querySelector('#hud'), pause: document.querySelector('#pause-panel'),
   touch: document.querySelector('#touch-controls'), pauseButton: document.querySelector('#pause-button'), speed: document.querySelector('#speed-value'),
+  missions: document.querySelector('#missions-panel'), catalog: document.querySelector('#scooter-catalog'), missionList: document.querySelector('#mission-list'), keybindList: document.querySelector('#keybind-list'),
   speedFill: document.querySelector('#speed-meter-fill'), state: document.querySelector('#drive-state'), battery: document.querySelector('#battery-value'),
   clock: document.querySelector('#clock-label'), minimap: document.querySelector('#minimap'), toast: document.querySelector('#toast'),
 };
@@ -590,30 +592,88 @@ for(const side of [-1,1]){
   mesh(new THREE.SphereGeometry(.07,12,10),skinMat,rider,hand);
 }
 
-const vehicleTuning = Object.freeze({
-  maxForwardSpeed: 12.5,
-  maxReverseSpeed: 2.2,
-  acceleration: 3.25,
-  reverseAcceleration: 1.55,
-  serviceBrake: 8.6,
-  rollingResistance: 0.19,
-  aerodynamicDrag: 0.028,
-  wheelbase: 1.48,
-  steeringResponse: 6.8,
-  lateralRecovery: 7.5,
-  batteryDrainOnThrottle: 0.0018,
-  batteryDrainAtCoast: 0.00035,
-});
+let vehicleTuning=getScooterById('street-x1').tuning;
 const state={
   mode:'menu',speed:0,heading:0,steer:0,steerAngle:0,yawRate:0,lateralVelocity:0,
   longitudinalAccel:0,roll:0,frontSuspension:0,rearSuspension:0,
   frontSuspensionVelocity:0,rearSuspensionVelocity:0,
   battery:98,gameMinutes:14*60+30,cameraMode:0,quality:'high',sound:true,vibration:true,
-  keys:{},touch:{},pad:{},lastToast:0,
+  keys:{},touch:{},pad:{},lastToast:0,profileSaveTimer:0,waitingForBinding:null,missionsOpenedFromRide:false,
 };
-const savedColor=localStorage.getItem('esw-scooter-color');
-function setScooterColor(hex){scooterPaint.color.set(hex);localStorage.setItem('esw-scooter-color',hex);document.querySelectorAll('.swatch').forEach(b=>b.classList.toggle('active',b.dataset.color.toLowerCase()===hex.toLowerCase()));}
-setScooterColor(savedColor||'#202a31');
+let profile=loadProfile();
+state.quality=profile.settings.quality;state.sound=profile.settings.sound;state.vibration=profile.settings.vibration;
+state.controls=normalizeControls(profile.settings.controls);
+let keyMap={};
+function rebuildKeyMap(){keyMap={};for(const action of ['accelerate','brake','left','right'])keyMap[state.controls[action]]=action;for(const [code,action] of [['ArrowUp','accelerate'],['ArrowDown','brake'],['ArrowLeft','left'],['ArrowRight','right']])if(!keyMap[code])keyMap[code]=action;}
+function persistProfile(){profile.settings={quality:state.quality,sound:state.sound,vibration:state.vibration,controls:{...state.controls}};saveProfile(profile);}
+function formatKey(code){const labels={ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Espace',Escape:'Échap',ShiftLeft:'Maj gauche',ShiftRight:'Maj droite',ControlLeft:'Ctrl gauche',ControlRight:'Ctrl droite',AltLeft:'Alt gauche',AltRight:'Alt droite'};if(labels[code])return labels[code];return code.startsWith('Key')?code.slice(3):code.startsWith('Digit')?code.slice(5):code;}
+const controlNames={accelerate:'Accélérer',brake:'Freiner',left:'Tourner à gauche',right:'Tourner à droite',camera:'Changer de caméra',pause:'Pause'};
+function renderKeyBindings(){
+  if(!ui.keybindList)return;ui.keybindList.replaceChildren();
+  for(const action of CONTROL_ACTIONS){
+    const row=document.createElement('div');row.className='keybind-row';
+    const label=document.createElement('span');label.textContent=controlNames[action];
+    const button=document.createElement('button');button.type='button';button.className='keybind-button';button.dataset.bindAction=action;
+    button.textContent=state.waitingForBinding===action?'APPUYEZ SUR UNE TOUCHE':formatKey(state.controls[action]);
+    button.setAttribute('aria-label','Modifier : '+controlNames[action]);row.append(label,button);ui.keybindList.append(row);
+  }
+  ui.keybindList.querySelectorAll('[data-bind-action]').forEach(button=>button.addEventListener('click',()=>{state.waitingForBinding=button.dataset.bindAction;renderKeyBindings();toast('Appuyez sur la nouvelle touche du clavier.');}));
+}
+function applyActiveScooter(){
+  const scooter=getScooterById(profile.activeScooterId);vehicleTuning=scooter.tuning;
+  scooterPaint.color.set(profile.colors[scooter.id]||scooter.defaultColor);scooterBody.scale.set(...scooter.visualScale);state.battery=98;
+  document.querySelectorAll('.swatch').forEach(button=>button.classList.toggle('active',button.dataset.color.toLowerCase()===String(profile.colors[scooter.id]||scooter.defaultColor).toLowerCase()));
+  const name=document.querySelector('#hud-scooter-name');if(name)name.textContent=scooter.name;
+  for(const [id,value] of [['garage-speed',scooter.maxSpeedKmh+' KM/H'],['garage-range',scooter.rangeKm+' KM'],['garage-power',scooter.powerW.toLocaleString('fr-FR')+' W']]){const el=document.getElementById(id);if(el)el.textContent=value;}
+  const activeName=document.querySelector('#garage-active-name');if(activeName)activeName.textContent=scooter.name+' · '+scooter.category;
+}
+function updateProgressionLabels(){
+  const credits=profile.credits.toLocaleString('fr-FR');
+  for(const id of ['garage-credits','mission-credits','hud-credits']){const el=document.getElementById(id);if(el)el.textContent=credits;}
+  for(const id of ['garage-level','mission-level','hud-level']){const el=document.getElementById(id);if(el)el.textContent=String(profile.level);}
+  const mission=profile.activeMission?getMissionById(profile.activeMission.id):null;
+  const title=document.querySelector('#objective-title'),description=document.querySelector('#objective-description');
+  if(title)title.textContent=mission?mission.title:'EXPLOREZ LE QUARTIER';
+  if(description)description.textContent=mission?(mission.target.type==='distance'?Math.floor(profile.activeMission.distanceProgress)+' / '+mission.target.metres+' m parcourus':'Rejoignez le point indiqué sur votre mission.'):'Acceptez une mission ou découvrez librement la ville.';
+  const count=document.querySelector('#garage-vehicle-count');if(count)count.textContent=String(profile.ownedScooters.length);
+  const missionCount=document.querySelector('#garage-mission-count');if(missionCount)missionCount.textContent=String(profile.completedMissionIds.length);
+}
+function setScooterColor(hex){profile=updateScooterColor(profile,profile.activeScooterId,hex);scooterPaint.color.set(hex);persistProfile();document.querySelectorAll('.swatch').forEach(button=>button.classList.toggle('active',button.dataset.color.toLowerCase()===hex.toLowerCase()));}
+function renderGarage(){
+  if(!ui.catalog)return;ui.catalog.replaceChildren();
+  for(const scooter of SCOOTER_CATALOG){
+    const card=document.createElement('article');card.className='catalog-card';if(profile.activeScooterId===scooter.id)card.classList.add('is-selected');
+    const heading=document.createElement('div');heading.className='catalog-card-heading';
+    const title=document.createElement('h3');title.textContent=scooter.name;const category=document.createElement('span');category.textContent=scooter.category;heading.append(title,category);
+    const description=document.createElement('p');description.textContent=scooter.description;
+    const stats=document.createElement('div');stats.className='catalog-card-stats';stats.textContent=scooter.maxSpeedKmh+' km/h de jeu · '+scooter.rangeKm+' km de jeu · '+scooter.powerW.toLocaleString('fr-FR')+' W';
+    const action=document.createElement('button');action.type='button';action.className='catalog-action';
+    const owned=profile.ownedScooters.includes(scooter.id);
+    if(owned){action.textContent=profile.activeScooterId===scooter.id?'VÉHICULE ACTIF':'CHOISIR CE MODÈLE';action.disabled=profile.activeScooterId===scooter.id;action.addEventListener('click',()=>{const result=selectScooter(profile,scooter.id);if(!result.ok){toast(result.reason);return;}profile=result.profile;applyActiveScooter();persistProfile();renderGarage();toast(result.reason);});}
+    else{action.textContent='ACHETER · '+scooter.price.toLocaleString('fr-FR')+' CR';action.disabled=profile.level<scooter.requiredLevel||profile.credits<scooter.price;action.addEventListener('click',()=>{const result=purchaseScooter(profile,scooter.id);if(!result.ok){toast(result.reason);return;}profile=result.profile;persistProfile();renderGarage();toast(result.reason);});}
+    const note=document.createElement('small');note.textContent=owned?'Possédé':'Niveau '+scooter.requiredLevel+' requis';card.append(heading,description,stats,action,note);ui.catalog.append(card);
+  }
+  updateProgressionLabels();
+}
+function renderMissions(){
+  if(!ui.missionList)return;ui.missionList.replaceChildren();
+  if(profile.activeMission){const cancel=document.createElement('button');cancel.type='button';cancel.className='catalog-action mission-cancel';cancel.textContent='ANNULER LA MISSION EN COURS';cancel.addEventListener('click',()=>{const result=cancelMission(profile);profile=result.profile;persistProfile();renderMissions();toast(result.reason);});ui.missionList.append(cancel);}
+  for(const mission of MISSION_CATALOG){
+    const card=document.createElement('article');card.className='mission-card';
+    const title=document.createElement('h3');title.textContent=mission.title;const description=document.createElement('p');description.textContent=mission.description;
+    const reward=document.createElement('div');reward.className='mission-rewards';reward.textContent='+'+mission.rewardCredits+' crédits · +'+mission.rewardXp+' XP · env. '+mission.estimatedMinutes+' min';
+    const action=document.createElement('button');action.type='button';action.className='catalog-action';
+    if(profile.completedMissionIds.includes(mission.id)){action.textContent='MISSION TERMINÉE';action.disabled=true;}
+    else if(profile.activeMission){action.textContent=profile.activeMission.id===mission.id?'MISSION EN COURS':'UNE AUTRE MISSION EST ACTIVE';action.disabled=true;}
+    else if(profile.level<mission.requiredLevel){action.textContent='NIVEAU '+mission.requiredLevel+' REQUIS';action.disabled=true;}
+    else{action.textContent='ACCEPTER LA MISSION';action.addEventListener('click',()=>{const result=acceptMission(profile,mission.id);if(!result.ok){toast(result.reason);return;}profile=result.profile;persistProfile();renderMissions();updateProgressionLabels();toast(result.reason);});}
+    card.append(title,description,reward,action);ui.missionList.append(card);
+  }
+  updateProgressionLabels();
+}
+rebuildKeyMap();
+try{const legacyColor=localStorage.getItem('esw-scooter-color');if(legacyColor&&/^#[0-9a-f]{6}$/i.test(legacyColor)&&!localStorage.getItem('esw-profile-v1')){profile.colors['street-x1']=legacyColor.toLowerCase();saveProfile(profile);}}catch{}
+applyActiveScooter();
 
 // Simple procedural motor tone, only activated after the player starts the ride.
 let audioContext=null,engineOsc=null,engineGain=null;
@@ -635,21 +695,23 @@ function startRide(){
   state.lateralVelocity=0;state.longitudinalAccel=0;state.roll=0;
   state.frontSuspension=0;state.rearSuspension=0;state.frontSuspensionVelocity=0;state.rearSuspensionVelocity=0;
   frontPivot.position.y=.36;rearWheel.position.y=.36;scooterBody.position.set(0,0,0);scooterBody.rotation.set(0,0,0);
-  ui.menu.classList.add('hidden');ui.garage.classList.add('hidden');ui.pause.classList.add('hidden');ui.settings.classList.add('hidden');
+  persistProfile();ui.menu.classList.add('hidden');ui.garage.classList.add('hidden');ui.missions.classList.add('hidden');ui.pause.classList.add('hidden');ui.settings.classList.add('hidden');
   ui.hud.classList.remove('hidden');ui.pauseButton.classList.remove('hidden');
   if(matchMedia('(pointer:coarse)').matches)ui.touch.classList.remove('hidden');
   scooterRoot.position.set(0,0,-16);state.heading=0;state.cameraMode=0;
   initAudio();if(audioContext?.state==='suspended')audioContext.resume();
-  toast('Bonne route ! Explorez librement le quartier.');
+  toast(profile.activeMission?'Mission active : '+getMissionById(profile.activeMission.id).title+'.':'Bonne route ! Explorez librement le quartier.');
 }
 function pauseGame(){if(state.mode!=='playing')return;state.mode='paused';ui.pause.classList.remove('hidden');ui.touch.classList.add('hidden');}
 function resumeGame(){if(state.mode!=='paused')return;state.mode='playing';ui.pause.classList.add('hidden');if(matchMedia('(pointer:coarse)').matches)ui.touch.classList.remove('hidden');}
-function showMenu(){state.mode='menu';state.speed=0;ui.pause.classList.add('hidden');ui.hud.classList.add('hidden');ui.pauseButton.classList.add('hidden');ui.touch.classList.add('hidden');ui.settings.classList.add('hidden');ui.garage.classList.add('hidden');ui.menu.classList.remove('hidden');}
+function showMenu(){persistProfile();state.mode='menu';state.speed=0;ui.pause.classList.add('hidden');ui.hud.classList.add('hidden');ui.pauseButton.classList.add('hidden');ui.touch.classList.add('hidden');ui.settings.classList.add('hidden');ui.garage.classList.add('hidden');ui.missions.classList.add('hidden');ui.menu.classList.remove('hidden');}
 
 document.querySelector('#play-button').addEventListener('click',startRide);
 document.querySelector('#garage-ride-button').addEventListener('click',startRide);
-document.querySelector('#garage-button').addEventListener('click',()=>ui.garage.classList.remove('hidden'));
-document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>document.getElementById(b.dataset.close).classList.add('hidden')));
+document.querySelector('#garage-button').addEventListener('click',()=>{renderGarage();ui.garage.classList.remove('hidden');});
+document.querySelector('#missions-button').addEventListener('click',()=>{renderMissions();ui.missions.classList.remove('hidden');});
+document.querySelector('#hud-missions-button').addEventListener('click',()=>{state.missionsOpenedFromRide=state.mode==='playing';if(state.missionsOpenedFromRide){state.mode='paused';ui.pause.classList.add('hidden');ui.touch.classList.add('hidden');}renderMissions();ui.missions.classList.remove('hidden');});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{document.getElementById(b.dataset.close).classList.add('hidden');if(b.dataset.close==='missions-panel'&&state.missionsOpenedFromRide){state.missionsOpenedFromRide=false;resumeGame();}else if(state.mode==='paused'&&b.dataset.close==='garage-panel'){ui.pause.classList.remove('hidden');}}));
 document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>setScooterColor(b.dataset.color)));
 document.querySelector('#pause-button').addEventListener('click',pauseGame);
 document.querySelector('#resume-button').addEventListener('click',resumeGame);
@@ -657,33 +719,53 @@ document.querySelector('#pause-garage-button').addEventListener('click',()=>{ui.
 document.querySelector('#quit-button').addEventListener('click',showMenu);
 document.querySelector('#settings-button').addEventListener('click',()=>{ui.settings.classList.remove('hidden');});
 document.querySelector('#camera-button').addEventListener('click',()=>{state.cameraMode=(state.cameraMode+1)%2;toast(state.cameraMode?'Vue pilote':'Vue troisième personne');});
-document.querySelector('#quality-select').addEventListener('change',e=>setQuality(e.target.value));
-document.querySelector('#sound-toggle').addEventListener('change',e=>{state.sound=e.target.checked;if(!state.sound&&engineGain)engineGain.gain.setTargetAtTime(.0001,audioContext.currentTime,.1);if(state.sound)initAudio();});
-document.querySelector('#vibration-toggle').addEventListener('change',e=>state.vibration=e.target.checked);
+document.querySelector('#quality-select').addEventListener('change',e=>{setQuality(e.target.value);persistProfile();});
+document.querySelector('#sound-toggle').addEventListener('change',e=>{state.sound=e.target.checked;if(!state.sound&&engineGain&&audioContext)engineGain.gain.setTargetAtTime(.0001,audioContext.currentTime,.1);if(state.sound)initAudio();persistProfile();});
+document.querySelector('#vibration-toggle').addEventListener('change',e=>{state.vibration=e.target.checked;persistProfile();});
 function applyRenderScale(){
   const touchDevice=window.matchMedia('(pointer:coarse)').matches;
   const cap=touchDevice?(state.quality==='high'?1.25:state.quality==='medium'?1:.8):(state.quality==='high'?1.7:state.quality==='medium'?1.25:1);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,cap));
   renderer.setSize(window.innerWidth,window.innerHeight);
 }
-function setQuality(q){
+function setQuality(q,announce=true){
   state.quality=['high','medium','low'].includes(q)?q:'medium';
   renderer.shadowMap.enabled=state.quality!=='low';
   renderer.shadowMap.type=state.quality==='high'?THREE.PCFSoftShadowMap:THREE.BasicShadowMap;
   sun.shadow.mapSize.setScalar(state.quality==='high'?2048:state.quality==='medium'?1024:512);
   applyRenderScale();
-  toast('Qualité graphique : '+({high:'élevée',medium:'moyenne',low:'économique'}[state.quality]));
+  if(announce)toast('Qualité graphique : '+({high:'élevée',medium:'moyenne',low:'économique'}[state.quality]));
 }
 applyRenderScale();
 
-const keyMap={ArrowUp:'accelerate',KeyW:'accelerate',ArrowDown:'brake',KeyS:'brake',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right'};
+
 window.addEventListener('keydown',e=>{
-  if(e.code==='Escape'){if(state.mode==='playing')pauseGame();else if(state.mode==='paused')resumeGame();else if(!ui.garage.classList.contains('hidden'))ui.garage.classList.add('hidden');else if(!ui.settings.classList.contains('hidden'))ui.settings.classList.add('hidden');return;}
-  if(e.code==='KeyC'&&state.mode==='playing'){state.cameraMode=(state.cameraMode+1)%2;toast(state.cameraMode?'Vue pilote':'Vue troisième personne');}
+  if(state.waitingForBinding){
+    const binding=state.waitingForBinding;
+    const result=assignControl(profile,binding,e.code);
+    if(!result.ok){toast(result.reason);e.preventDefault();return;}
+    profile=result.profile;state.controls={...profile.settings.controls};rebuildKeyMap();persistProfile();
+    state.waitingForBinding=null;renderKeyBindings();toast('Touche enregistrée : '+formatKey(e.code));e.preventDefault();return;
+  }
+  if(e.target instanceof HTMLElement&&['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
+  const action=CONTROL_ACTIONS.find(name=>state.controls[name]===e.code);
+  if(action==='pause'){
+    if(state.mode==='playing')pauseGame();
+    else if(state.mode==='paused')resumeGame();
+    else if(!ui.garage.classList.contains('hidden'))ui.garage.classList.add('hidden');
+    else if(!ui.settings.classList.contains('hidden'))ui.settings.classList.add('hidden');
+    else if(!ui.missions.classList.contains('hidden')){ui.missions.classList.add('hidden');if(state.missionsOpenedFromRide){state.missionsOpenedFromRide=false;resumeGame();}}
+    e.preventDefault();return;
+  }
+  if(action==='camera'&&state.mode==='playing'){state.cameraMode=(state.cameraMode+1)%2;toast(state.cameraMode?'Vue pilote':'Vue troisième personne');e.preventDefault();return;}
   if(keyMap[e.code]){state.keys[keyMap[e.code]]=true;e.preventDefault();}
 });
 window.addEventListener('keyup',e=>{if(keyMap[e.code])state.keys[keyMap[e.code]]=false;});
 window.addEventListener('blur',()=>{state.keys={};state.touch={};if(state.mode==='playing')pauseGame();});
+document.querySelector('#reset-keybinds').addEventListener('click',()=>{profile.settings.controls={...DEFAULT_CONTROLS};state.controls={...DEFAULT_CONTROLS};rebuildKeyMap();persistProfile();state.waitingForBinding=null;renderKeyBindings();toast('Touches par défaut restaurées.');});
+document.querySelector('#settings-button').addEventListener('click',renderKeyBindings);
+document.querySelector('#touch-camera-button').addEventListener('click',()=>{state.cameraMode=(state.cameraMode+1)%2;toast(state.cameraMode?'Vue pilote':'Vue troisième personne');});
+document.querySelector('#touch-pause-button').addEventListener('click',pauseGame);
 for(const btn of document.querySelectorAll('[data-control]')){
   const control=btn.dataset.control;
   const down=e=>{e.preventDefault();state.touch[control]=true;btn.setPointerCapture?.(e.pointerId);};
@@ -780,6 +862,15 @@ function updateDriving(dt){
   scooterRoot.position.x=THREE.MathUtils.clamp(scooterRoot.position.x,-88,88);
   scooterRoot.position.z=THREE.MathUtils.clamp(scooterRoot.position.z,-133,133);
   scooterRoot.rotation.y=state.heading;
+
+  // Solo progress is based on actual displacement after bounds and collisions.
+  const riddenDistance=Math.hypot(scooterRoot.position.x-oldX,scooterRoot.position.z-oldZ);
+  if(riddenDistance>0){
+    const progress=updateMissionProgress(profile,{distanceDelta:riddenDistance,x:scooterRoot.position.x,z:scooterRoot.position.z});
+    profile=progress.profile;state.profileSaveTimer+=dt;
+    if(progress.event){persistProfile();renderMissions();toast('Mission terminée : +'+progress.event.rewardCredits+' crédits et +'+progress.event.rewardXp+' XP'+(progress.event.levelUp?' · Niveau '+progress.event.level+' !':''));}
+    else if(state.profileSaveTimer>=1){state.profileSaveTimer=0;saveProfile(profile);updateProgressionLabels();}
+  }
 
   // Spring-damper suspension reacts to braking, acceleration and subtle surface variation.
   const brakingLoad=THREE.MathUtils.clamp(-state.longitudinalAccel/9,0,1);
@@ -902,6 +993,11 @@ document.addEventListener('visibilitychange',()=>{
 
 // Initial menu camera points at the scooter and the avenue.
 camera.position.set(7,4.6,-24);camera.lookAt(0,1,-16);
+renderGarage();renderMissions();renderKeyBindings();updateProgressionLabels();
+document.querySelector('#quality-select').value=state.quality;
+document.querySelector('#sound-toggle').checked=state.sound;
+document.querySelector('#vibration-toggle').checked=state.vibration;
+setQuality(state.quality,false);
 setTimeout(()=>ui.boot.classList.add('done'),650);
 setTimeout(()=>ui.boot.classList.add('hidden'),1250);
 if(matchMedia('(pointer:coarse)').matches){ui.touch.classList.add('hidden');}

@@ -1,0 +1,111 @@
+// E-Scooter World — progression solo locale.
+// Les caractéristiques sont des paramètres fictifs d'équilibrage du jeu.
+export const SAVE_KEY='esw-profile-v1';
+export const PROFILE_VERSION=1;
+export const DEFAULT_CONTROLS=Object.freeze({accelerate:'KeyW',brake:'KeyS',left:'KeyA',right:'KeyD',camera:'KeyC',pause:'Escape'});
+export const CONTROL_ACTIONS=Object.freeze(Object.keys(DEFAULT_CONTROLS));
+const VALID_CODES=/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|ShiftLeft|ShiftRight|ControlLeft|ControlRight|AltLeft|AltRight|Escape|F([1-9]|1[0-2]))$/;
+const FALLBACK_CODES=['KeyW','KeyS','KeyA','KeyD','KeyC','Escape','KeyQ','KeyE','KeyR','KeyF','KeyG','KeyH'];
+export const SCOOTER_CATALOG=Object.freeze([
+  Object.freeze({id:'street-x1',name:'Street X1',category:'Urbain polyvalent',description:'Le modèle de départ, simple et équilibré pour découvrir le quartier.',price:0,requiredLevel:1,maxSpeedKmh:45,rangeKm:72,powerW:1000,defaultColor:'#202a31',visualScale:[1,1,1],tuning:Object.freeze({maxForwardSpeed:12.5,maxReverseSpeed:2.2,acceleration:3.25,reverseAcceleration:1.55,serviceBrake:8.6,rollingResistance:.19,aerodynamicDrag:.028,wheelbase:1.48,steeringResponse:6.8,lateralRecovery:7.5,batteryDrainOnThrottle:.0018,batteryDrainAtCoast:.00035})}),
+  Object.freeze({id:'city-flow',name:'City Flow',category:'Urbain agile',description:'Une réponse plus vive et une direction légère pour les rues du centre.',price:650,requiredLevel:1,maxSpeedKmh:50,rangeKm:64,powerW:1400,defaultColor:'#d9ddd9',visualScale:[.98,1,.98],tuning:Object.freeze({maxForwardSpeed:13.9,maxReverseSpeed:2.4,acceleration:3.75,reverseAcceleration:1.7,serviceBrake:9.1,rollingResistance:.2,aerodynamicDrag:.03,wheelbase:1.42,steeringResponse:7.3,lateralRecovery:7.7,batteryDrainOnThrottle:.002,batteryDrainAtCoast:.00038})}),
+  Object.freeze({id:'urban-comfort',name:'Urban Comfort',category:'Confort longue distance',description:'Un réglage plus doux, pensé pour les longues promenades et la stabilité.',price:1350,requiredLevel:2,maxSpeedKmh:45,rangeKm:95,powerW:1200,defaultColor:'#a9b5b0',visualScale:[1.02,1.015,1.04],tuning:Object.freeze({maxForwardSpeed:12.5,maxReverseSpeed:2,acceleration:2.85,reverseAcceleration:1.35,serviceBrake:8.2,rollingResistance:.17,aerodynamicDrag:.026,wheelbase:1.55,steeringResponse:5.9,lateralRecovery:8.3,batteryDrainOnThrottle:.0015,batteryDrainAtCoast:.0003})}),
+  Object.freeze({id:'trail-rover',name:'Trail Rover',category:'Tout-chemin de jeu',description:'Une configuration plus souple pour les chemins aménagés du monde fictif.',price:1900,requiredLevel:3,maxSpeedKmh:48,rangeKm:68,powerW:1800,defaultColor:'#8d3c36',visualScale:[1.04,1.02,1.02],tuning:Object.freeze({maxForwardSpeed:13.3,maxReverseSpeed:2.1,acceleration:3.4,reverseAcceleration:1.5,serviceBrake:9.4,rollingResistance:.22,aerodynamicDrag:.03,wheelbase:1.52,steeringResponse:6.2,lateralRecovery:9.1,batteryDrainOnThrottle:.0021,batteryDrainAtCoast:.00042})})
+]);
+export const MISSION_CATALOG=Object.freeze([
+  Object.freeze({id:'north-market',title:'Le marché du Nord',description:'Rejoignez la place du marché et découvrez le nord du quartier.',target:Object.freeze({type:'visit',x:0,z:-108,radius:9}),requiredLevel:1,rewardCredits:260,rewardXp:140,estimatedMinutes:2}),
+  Object.freeze({id:'east-crossing',title:'Les ateliers de l’Est',description:'Traversez le quartier et atteignez le carrefour des ateliers.',target:Object.freeze({type:'visit',x:68,z:42,radius:10}),requiredLevel:1,rewardCredits:320,rewardXp:180,estimatedMinutes:3}),
+  Object.freeze({id:'west-gardens',title:'Les jardins de l’Ouest',description:'Parcourez les rues jusqu’aux jardins du quartier ouest.',target:Object.freeze({type:'visit',x:-68,z:105,radius:10}),requiredLevel:2,rewardCredits:420,rewardXp:240,estimatedMinutes:4}),
+  Object.freeze({id:'neighbourhood-loop',title:'La grande promenade',description:'Parcourez 320 mètres dans le quartier, à votre rythme.',target:Object.freeze({type:'distance',metres:320}),requiredLevel:2,rewardCredits:500,rewardXp:280,estimatedMinutes:5})
+]);
+export function getScooterById(id){return SCOOTER_CATALOG.find(item=>item.id===id)||SCOOTER_CATALOG[0];}
+export function getMissionById(id){return MISSION_CATALOG.find(item=>item.id===id)||null;}
+export function levelForXp(xp){return Math.min(30,1+Math.floor(Math.max(0,Math.floor(Number(xp)||0))/300));}
+export function normalizeControls(raw){
+  const controls={},used=new Set();
+  for(let i=0;i<CONTROL_ACTIONS.length;i++){
+    const action=CONTROL_ACTIONS[i],candidate=raw&&typeof raw[action]==='string'?raw[action]:'';
+    let selected=VALID_CODES.test(candidate)&&!used.has(candidate)?candidate:'';
+    if(!selected)selected=FALLBACK_CODES.find(code=>!used.has(code));
+    controls[action]=selected;used.add(selected);
+  }
+  return controls;
+}
+export function createDefaultProfile(){
+  return {version:PROFILE_VERSION,credits:1000,xp:0,level:1,ownedScooters:['street-x1'],activeScooterId:'street-x1',colors:{'street-x1':'#202a31'},activeMission:null,completedMissionIds:[],totalDistance:0,settings:{quality:'high',sound:true,vibration:true,controls:{...DEFAULT_CONTROLS}}};
+}
+const validColor=value=>typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value);
+export function normalizeProfile(raw){
+  if(!raw||typeof raw!=='object'||Array.isArray(raw))return createDefaultProfile();
+  const known=new Set(SCOOTER_CATALOG.map(s=>s.id));
+  const owned=Array.isArray(raw.ownedScooters)?[...new Set(raw.ownedScooters.filter(id=>known.has(id)))]:[];
+  if(!owned.includes('street-x1'))owned.unshift('street-x1');
+  const completed=Array.isArray(raw.completedMissionIds)?[...new Set(raw.completedMissionIds.filter(id=>getMissionById(id)))]:[];
+  const colors={};
+  if(raw.colors&&typeof raw.colors==='object'&&!Array.isArray(raw.colors))for(const id of owned)if(validColor(raw.colors[id]))colors[id]=raw.colors[id].toLowerCase();
+  for(const id of owned)if(!colors[id])colors[id]=getScooterById(id).defaultColor;
+  const activeId=owned.includes(raw.activeScooterId)?raw.activeScooterId:'street-x1';
+  const missionId=raw.activeMission?.id;
+  const activeMission=getMissionById(missionId)&&!completed.includes(missionId)?{id:missionId,distanceProgress:Math.max(0,Math.min(100000,Number(raw.activeMission.distanceProgress)||0))}:null;
+  const settings=raw.settings&&typeof raw.settings==='object'?raw.settings:{};
+  const xp=Math.max(0,Math.min(9000000,Math.floor(Number(raw.xp)||0)));
+  return {version:PROFILE_VERSION,credits:Math.max(0,Math.min(999999999,Math.floor(Number(raw.credits)||0))),xp,level:levelForXp(xp),ownedScooters:owned,activeScooterId:activeId,colors,activeMission,completedMissionIds:completed,totalDistance:Math.max(0,Math.min(100000000,Number(raw.totalDistance)||0)),settings:{quality:['high','medium','low'].includes(settings.quality)?settings.quality:'high',sound:settings.sound!==false,vibration:settings.vibration!==false,controls:normalizeControls(settings.controls)}};
+}
+export function loadProfile(storage){
+  try{const target=storage===undefined?globalThis.localStorage:storage;const raw=target?.getItem?.(SAVE_KEY);return raw?normalizeProfile(JSON.parse(raw)):createDefaultProfile();}
+  catch{return createDefaultProfile();}
+}
+export function saveProfile(profile,storage){
+  try{const target=storage===undefined?globalThis.localStorage:storage;if(!target?.setItem)return false;target.setItem(SAVE_KEY,JSON.stringify(normalizeProfile(profile)));return true;}
+  catch{return false;}
+}
+const copyProfile=profile=>normalizeProfile(profile);
+export function assignControl(profile,action,code){
+  const next=copyProfile(profile);
+  if(!CONTROL_ACTIONS.includes(action)||!VALID_CODES.test(String(code||'')))return{ok:false,profile:next,reason:'Touche non valide.'};
+  if(CONTROL_ACTIONS.some(name=>name!==action&&next.settings.controls[name]===code))return{ok:false,profile:next,reason:'Cette touche est déjà utilisée pour une autre commande.'};
+  next.settings.controls[action]=code;return{ok:true,profile:next,reason:'Commande modifiée.'};
+}
+export function purchaseScooter(profile,id){
+  const next=copyProfile(profile),scooter=SCOOTER_CATALOG.find(item=>item.id===id);
+  if(!scooter)return{ok:false,profile:next,reason:'Modèle inconnu.'};
+  if(next.ownedScooters.includes(id))return{ok:false,profile:next,reason:'Ce modèle est déjà dans votre garage.'};
+  if(next.level<scooter.requiredLevel)return{ok:false,profile:next,reason:'Niveau insuffisant pour ce modèle.'};
+  if(next.credits<scooter.price)return{ok:false,profile:next,reason:'Crédits insuffisants.'};
+  next.credits-=scooter.price;next.ownedScooters.push(id);next.colors[id]=scooter.defaultColor;
+  return{ok:true,profile:next,reason:scooter.name+' ajouté au garage.'};
+}
+export function selectScooter(profile,id){
+  const next=copyProfile(profile);if(!next.ownedScooters.includes(id))return{ok:false,profile:next,reason:'Ce modèle ne vous appartient pas encore.'};
+  next.activeScooterId=id;return{ok:true,profile:next,reason:getScooterById(id).name+' sélectionné.'};
+}
+export function setScooterColor(profile,id,color){
+  const next=copyProfile(profile);if(next.ownedScooters.includes(id)&&validColor(color))next.colors[id]=color.toLowerCase();return next;
+}
+export function startMission(profile,id){
+  const next=copyProfile(profile),mission=getMissionById(id);
+  if(!mission)return{ok:false,profile:next,reason:'Mission inconnue.'};
+  if(next.activeMission)return{ok:false,profile:next,reason:'Terminez ou annulez d’abord votre mission actuelle.'};
+  if(next.completedMissionIds.includes(id))return{ok:false,profile:next,reason:'Cette mission est déjà terminée.'};
+  if(next.level<mission.requiredLevel)return{ok:false,profile:next,reason:'Atteignez le niveau '+mission.requiredLevel+' pour débloquer cette mission.'};
+  next.activeMission={id,distanceProgress:0};return{ok:true,profile:next,reason:'Mission acceptée : '+mission.title+'.'};
+}
+export function cancelMission(profile){
+  const next=copyProfile(profile);if(!next.activeMission)return{ok:false,profile:next,reason:'Aucune mission en cours.'};
+  next.activeMission=null;return{ok:true,profile:next,reason:'Mission annulée. Votre progression générale est conservée.'};
+}
+export function updateMissionProgress(profile,{distanceDelta=0,x=0,z=0}={}){
+  const next=copyProfile(profile),delta=Math.max(0,Math.min(20,Number(distanceDelta)||0));
+  next.totalDistance=Math.min(100000000,next.totalDistance+delta);
+  if(!next.activeMission)return{profile:next,event:null};
+  const mission=getMissionById(next.activeMission.id);
+  if(!mission){next.activeMission=null;return{profile:next,event:null};}
+  let complete=false;
+  if(mission.target.type==='distance'){next.activeMission.distanceProgress=Math.min(mission.target.metres,next.activeMission.distanceProgress+delta);complete=next.activeMission.distanceProgress>=mission.target.metres;}
+  else complete=Math.hypot((Number(x)||0)-mission.target.x,(Number(z)||0)-mission.target.z)<=mission.target.radius;
+  if(!complete)return{profile:next,event:null};
+  next.activeMission=null;next.completedMissionIds.push(mission.id);
+  next.credits=Math.min(999999999,next.credits+mission.rewardCredits);next.xp=Math.min(9000000,next.xp+mission.rewardXp);
+  const oldLevel=next.level;next.level=levelForXp(next.xp);
+  return{profile:next,event:{type:'mission-completed',missionId:mission.id,title:mission.title,rewardCredits:mission.rewardCredits,rewardXp:mission.rewardXp,levelUp:next.level>oldLevel,level:next.level}};
+}
