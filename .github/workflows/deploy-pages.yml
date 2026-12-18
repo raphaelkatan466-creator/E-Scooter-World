@@ -1,0 +1,46 @@
+name: Deploy E-Scooter World to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare the web build
+        run: |
+          rm -rf extracted public
+          mkdir -p extracted public
+          unzip -q "E-Scooter-World-0.2.0.zip" -d extracted
+          cp -a extracted/e-scooter-world/. public/
+          touch public/.nojekyll
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload the website artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Publish the website
+        id: deployment
+        uses: actions/deploy-pages@v4
