@@ -157,3 +157,13 @@ test('L’exploration ouverte présente 12 collectibles persistants et des badge
   assert.ok(js.includes("mission.target.type==='tokens'"),'Mission de collecte affichée sans progression');
   assert.ok(css.includes('.achievement-row.unlocked'),'Style de badge débloqué absent');
 });
+
+test('La course urbaine possède ses checkpoints, son chronomètre et ses récompenses',()=>{
+  assert.ok(js.includes('raceRoute.forEach((point,index)=>createRaceGate(point.x,point.z,index))'),'Portes de course absentes');
+  assert.ok(js.includes('state.raceElapsed+=frameDt'),'Chronomètre de course absent');
+  assert.ok(js.includes('completeCityRace(profile,state.raceElapsed)'),'Récompense de course absente');
+  assert.ok(html.includes('id="race-button"'),'Bouton pour lancer la course absent');
+  assert.ok(html.includes('id="race-status"'),'HUD de course absent');
+  assert.ok(html.includes('id="race-time"'),'Chronomètre visible absent');
+  assert.ok(css.includes('.race-status'),'Style du HUD de course absent');
+});
