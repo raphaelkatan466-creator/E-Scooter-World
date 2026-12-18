@@ -873,7 +873,7 @@ function updateDriving(dt){
 
   // Small, controlled tyre slip varies with the surface instead of being identical everywhere.
   const grip=getSurfaceGrip(scooterRoot.position.x,scooterRoot.position.z);
-  const slipTarget=Math.sin(state.steerAngle)*state.speed*(1-grip)*.2*(1+state.wheelieAngle*1.8);
+  const slipTarget=Math.sin(state.steerAngle)*state.speed*(1-state.traction)*.2*(1+state.wheelieAngle*1.8);
   state.lateralVelocity=THREE.MathUtils.damp(
     state.lateralVelocity,slipTarget,vehicleTuning.lateralRecovery*grip,dt
   );
