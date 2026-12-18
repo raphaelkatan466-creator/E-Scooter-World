@@ -983,7 +983,7 @@ function animate(){
     npc.userData.arms[0].rotation.x=-step*.2;
     npc.userData.arms[1].rotation.x=step*.2;
   }
-  updateCamera(dt);
+  updateCamera(frameDt);
   if(state.mode==='playing')drawMinimap();
   renderer.render(scene,camera);
   requestAnimationFrame(animate);
