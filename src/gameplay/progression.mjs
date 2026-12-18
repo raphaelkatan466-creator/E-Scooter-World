@@ -20,7 +20,8 @@ export const MISSION_CATALOG=Object.freeze([
   Object.freeze({id:'north-market',title:'Le marché du Nord',description:'Rejoignez la place du marché et découvrez le nord du quartier.',target:Object.freeze({type:'visit',x:0,z:-108,radius:9}),requiredLevel:1,rewardCredits:260,rewardXp:140,estimatedMinutes:2}),
   Object.freeze({id:'east-crossing',title:'Les ateliers de l’Est',description:'Traversez le quartier et atteignez le carrefour des ateliers.',target:Object.freeze({type:'visit',x:68,z:42,radius:10}),requiredLevel:1,rewardCredits:320,rewardXp:180,estimatedMinutes:3}),
   Object.freeze({id:'west-gardens',title:'Les jardins de l’Ouest',description:'Parcourez les rues jusqu’aux jardins du quartier ouest.',target:Object.freeze({type:'visit',x:-68,z:105,radius:10}),requiredLevel:2,rewardCredits:420,rewardXp:240,estimatedMinutes:4}),
-  Object.freeze({id:'neighbourhood-loop',title:'La grande promenade',description:'Parcourez 320 mètres dans le quartier, à votre rythme.',target:Object.freeze({type:'distance',metres:320}),requiredLevel:2,rewardCredits:500,rewardXp:280,estimatedMinutes:5})
+  Object.freeze({id:'neighbourhood-loop',title:'La grande promenade',description:'Parcourez 320 mètres dans le quartier, à votre rythme.',target:Object.freeze({type:'distance',metres:320}),requiredLevel:2,rewardCredits:500,rewardXp:280,estimatedMinutes:5}),
+  Object.freeze({id:'city-token-hunt',title:'La chasse aux jetons',description:'Récupérez cinq jetons lumineux cachés dans les rues et les lieux du quartier.',target:Object.freeze({type:'tokens',count:5}),requiredLevel:1,rewardCredits:650,rewardXp:350,estimatedMinutes:6})
 ]);
 export function getScooterById(id){return SCOOTER_CATALOG.find(item=>item.id===id)||SCOOTER_CATALOG[0];}
 export function getMissionById(id){return MISSION_CATALOG.find(item=>item.id===id)||null;}
