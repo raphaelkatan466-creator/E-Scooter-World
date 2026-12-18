@@ -152,5 +152,8 @@ test('L’exploration ouverte présente 12 collectibles persistants et des badge
   assert.ok(js.includes('createPlaza(0,-118)'),'Place urbaine exploratoire absente');
   assert.ok(html.includes('id="hud-token-count"'),'Compteur de collection HUD absent');
   assert.ok(html.includes('id="achievement-list"'),'Liste des badges absente');
+  assert.ok(html.includes('id="token-progress-fill"'),'Barre de progression des jetons absente');
+  assert.ok(js.includes("createPlaza(70,0)"),'Place hors des voies de circulation absente');
+  assert.ok(js.includes("mission.target.type==='tokens'"),'Mission de collecte affichée sans progression');
   assert.ok(css.includes('.achievement-row.unlocked'),'Style de badge débloqué absent');
 });
