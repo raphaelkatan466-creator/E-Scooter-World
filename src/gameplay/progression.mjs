@@ -124,6 +124,8 @@ export function collectToken(profile,id){
   if(!token)return{ok:false,profile:next,event:null,reason:'Jeton inconnu.'};
   if(next.collectedTokens.includes(id))return{ok:false,profile:next,event:null,reason:'Jeton déjà récupéré.'};
   next.collectedTokens.push(id);
+  let missionCompleted=null;
+  if(next.activeMission?.id==='city-token-hunt'&&next.collectedTokens.length>=5){const mission=getMissionById('city-token-hunt');next.activeMission=null;next.completedMissionIds.push(mission.id);next.credits=Math.min(999999999,next.credits+mission.rewardCredits);next.xp=Math.min(9000000,next.xp+mission.rewardXp);missionCompleted=mission.title;}
   const newlyUnlocked=[];const award=(badge)=>{if(!next.achievements.includes(badge)){next.achievements.push(badge);newlyUnlocked.push(ACHIEVEMENT_CATALOG.find(item=>item.id===badge));}};
   award('first-token');if(next.collectedTokens.length>=6)award('token-hunter');if(next.collectedTokens.length>=TOKEN_CATALOG.length)award('city-master');
   next.credits=Math.min(999999999,next.credits+75);next.xp=Math.min(9000000,next.xp+35);
