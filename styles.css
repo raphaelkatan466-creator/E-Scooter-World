@@ -228,3 +228,8 @@ button:focus-visible,select:focus-visible,input:focus-visible{
     transition-duration:.01ms!important;
   }
 }
+
+@media(max-width:760px){
+  .garage-profile-line{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));row-gap:10px;column-gap:8px;}
+  .garage-profile-line span{min-width:0;}
+}
