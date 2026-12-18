@@ -2,6 +2,30 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.4.5 — 18 décembre 2026
+
+### Regard libre à la première personne
+- Ajout du regard libre en faisant glisser la souris sur la scène 3D sur ordinateur et le doigt sur mobile/tablette.
+- Le bouton « REGARD : ON / SOURIS LIBRE » permet de désactiver ou réactiver ce mouvement à tout moment.
+- Aucun verrouillage/capture du pointeur par le navigateur : les menus, les missions et les boutons restent cliquables.
+- La vue reste en permanence à la première personne ; seul l'orientation du regard change, sans modifier la direction de déplacement du scooter.
+- Ajout de tests de non-régression sur les événements de glissement, le bouton d'activation et l'absence de Pointer Lock.
+
+### Vérification manuelle encore nécessaire
+- Tester la rotation au glissement sur PC, téléphone et tablette, puis vérifier l'ouverture des missions et des réglages avec le regard activé et désactivé.
+
+## 0.4.4 — 18 décembre 2026
+
+### Vue immersive à la première personne
+- La caméra est désormais verrouillée au poste de pilotage, à hauteur du conducteur, avec le guidon et le tableau de bord dans le champ de vision.
+- La vue reste à la première personne dans le menu, pendant la conduite et lors des pauses ; aucune caméra extérieure ne peut être sélectionnée.
+- Suppression du changement de caméra par touche, bouton HUD et bouton tactile. Les commandes de conduite et de pause restent configurables.
+- La caméra accompagne légèrement l'inclinaison et les mouvements de suspension du scooter pour renforcer l'immersion.
+- Les anciennes sauvegardes locales sont normalisées : l'ancienne touche de caméra est ignorée sans supprimer la progression.
+
+### Vérification manuelle encore nécessaire
+- Vérifier le cadrage du guidon et du tableau de bord, la visibilité de la route et les mouvements de caméra sur PC, téléphone et tablette.
+
 ## 0.4.3 — 18 décembre 2026
 
 ### Correctif critique de rendu

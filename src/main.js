@@ -6,7 +6,7 @@ const shell = document.querySelector('#game-shell');
 const ui = {
   boot: document.querySelector('#boot-screen'), menu: document.querySelector('#main-menu'), garage: document.querySelector('#garage-panel'),
   settings: document.querySelector('#settings-panel'), hud: document.querySelector('#hud'), pause: document.querySelector('#pause-panel'),
-  touch: document.querySelector('#touch-controls'), pauseButton: document.querySelector('#pause-button'), speed: document.querySelector('#speed-value'),
+  touch: document.querySelector('#touch-controls'), pauseButton: document.querySelector('#pause-button'), lookToggle: document.querySelector('#look-toggle-button'), speed: document.querySelector('#speed-value'),
   missions: document.querySelector('#missions-panel'), catalog: document.querySelector('#scooter-catalog'), missionList: document.querySelector('#mission-list'), keybindList: document.querySelector('#keybind-list'),
   speedFill: document.querySelector('#speed-meter-fill'), state: document.querySelector('#drive-state'), battery: document.querySelector('#battery-value'),
   clock: document.querySelector('#clock-label'), minimap: document.querySelector('#minimap'), toast: document.querySelector('#toast'),
@@ -597,7 +597,8 @@ const state={
   mode:'menu',speed:0,heading:0,steer:0,steerAngle:0,yawRate:0,lateralVelocity:0,
   longitudinalAccel:0,roll:0,frontSuspension:0,rearSuspension:0,
   frontSuspensionVelocity:0,rearSuspensionVelocity:0,
-  battery:98,gameMinutes:14*60+30,cameraMode:0,quality:'high',sound:true,vibration:true,
+  battery:98,gameMinutes:14*60+30,quality:'high',sound:true,vibration:true,
+  lookEnabled:true,lookYaw:0,lookPitch:0,lookPointerId:null,lookLastX:0,lookLastY:0,
   keys:{},touch:{},pad:{},lastToast:0,profileSaveTimer:0,waitingForBinding:null,missionsOpenedFromRide:false,
 };
 let profile=loadProfile();
@@ -607,7 +608,7 @@ let keyMap={};
 function rebuildKeyMap(){keyMap={};for(const action of ['accelerate','brake','left','right'])keyMap[state.controls[action]]=action;for(const [code,action] of [['ArrowUp','accelerate'],['ArrowDown','brake'],['ArrowLeft','left'],['ArrowRight','right']])if(!keyMap[code])keyMap[code]=action;}
 function persistProfile(){profile.settings={quality:state.quality,sound:state.sound,vibration:state.vibration,controls:{...state.controls}};saveProfile(profile);}
 function formatKey(code){const labels={ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Espace',Escape:'Échap',ShiftLeft:'Maj gauche',ShiftRight:'Maj droite',ControlLeft:'Ctrl gauche',ControlRight:'Ctrl droite',AltLeft:'Alt gauche',AltRight:'Alt droite'};if(labels[code])return labels[code];return code.startsWith('Key')?code.slice(3):code.startsWith('Digit')?code.slice(5):code;}
-const controlNames={accelerate:'Accélérer',brake:'Freiner',left:'Tourner à gauche',right:'Tourner à droite',camera:'Changer de caméra',pause:'Pause'};
+const controlNames={accelerate:'Accélérer',brake:'Freiner',left:'Tourner à gauche',right:'Tourner à droite',pause:'Pause'};
 function renderKeyBindings(){
   if(!ui.keybindList)return;ui.keybindList.replaceChildren();
   for(const action of CONTROL_ACTIONS){
@@ -690,27 +691,65 @@ function initAudio(){
 function updateAudio(){if(!audioContext||!engineOsc||!engineGain)return;const v=Math.abs(state.speed);engineOsc.frequency.setTargetAtTime(42+v*5,audioContext.currentTime,.12);engineGain.gain.setTargetAtTime(state.sound&&state.mode==='playing'?.012+v*.0008:.0001,audioContext.currentTime,.16);}
 
 function toast(message){ui.toast.textContent=message;ui.toast.classList.remove('hidden');ui.toast.classList.remove('show');void ui.toast.offsetWidth;ui.toast.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>ui.toast.classList.add('hidden'),2400);}
+function releaseLookPointer(){
+  const pointerId=state.lookPointerId;state.lookPointerId=null;
+  if(pointerId!==null&&canvas.hasPointerCapture?.(pointerId))canvas.releasePointerCapture(pointerId);
+}
+function updateLookToggle(){
+  if(!ui.lookToggle)return;
+  ui.lookToggle.textContent=state.lookEnabled?'REGARD : ON':'SOURIS LIBRE';
+  ui.lookToggle.setAttribute('aria-pressed',String(state.lookEnabled));
+  ui.lookToggle.setAttribute('aria-label',state.lookEnabled?'Désactiver le regard à la souris ou au toucher':'Réactiver le regard à la souris ou au toucher');
+}
+ui.lookToggle?.addEventListener('click',()=>{
+  state.lookEnabled=!state.lookEnabled;releaseLookPointer();updateLookToggle();
+  toast(state.lookEnabled?'Regard libre activé : faites glisser sur la scène.':'Souris libre : les mouvements ne changent plus la vue.');
+});
+canvas.addEventListener('pointerdown',event=>{
+  if(state.mode!=='playing'||!state.lookEnabled||state.lookPointerId!==null)return;
+  if(event.pointerType==='mouse'&&event.button!==0)return;
+  state.lookPointerId=event.pointerId;state.lookLastX=event.clientX;state.lookLastY=event.clientY;
+  canvas.setPointerCapture?.(event.pointerId);
+  if(event.pointerType==='touch')event.preventDefault();
+});
+canvas.addEventListener('pointermove',event=>{
+  if(state.mode!=='playing'||!state.lookEnabled||state.lookPointerId!==event.pointerId)return;
+  const deltaX=event.clientX-state.lookLastX,deltaY=event.clientY-state.lookLastY;
+  state.lookLastX=event.clientX;state.lookLastY=event.clientY;
+  const sensitivity=event.pointerType==='touch' ? 0.0048 : 0.0032;
+  state.lookYaw+=deltaX*sensitivity;
+  state.lookPitch=THREE.MathUtils.clamp(state.lookPitch-deltaY*sensitivity,-.62,.48);
+});
+function endLookPointer(event){
+  if(state.lookPointerId!==event.pointerId)return;
+  state.lookPointerId=null;
+  if(canvas.hasPointerCapture?.(event.pointerId))canvas.releasePointerCapture(event.pointerId);
+}
+canvas.addEventListener('pointerup',endLookPointer);
+canvas.addEventListener('pointercancel',endLookPointer);
+canvas.addEventListener('lostpointercapture',event=>{if(state.lookPointerId===event.pointerId)state.lookPointerId=null;});
 function startRide(){
   state.mode='playing';state.speed=0;state.steer=0;state.steerAngle=0;state.yawRate=0;
+  state.lookYaw=0;state.lookPitch=0;releaseLookPointer();updateLookToggle();
   state.lateralVelocity=0;state.longitudinalAccel=0;state.roll=0;
   state.frontSuspension=0;state.rearSuspension=0;state.frontSuspensionVelocity=0;state.rearSuspensionVelocity=0;
   frontPivot.position.y=.36;rearWheel.position.y=.36;scooterBody.position.set(0,0,0);scooterBody.rotation.set(0,0,0);
   persistProfile();ui.menu.classList.add('hidden');ui.garage.classList.add('hidden');ui.missions.classList.add('hidden');ui.pause.classList.add('hidden');ui.settings.classList.add('hidden');
   ui.hud.classList.remove('hidden');ui.pauseButton.classList.remove('hidden');
   if(matchMedia('(pointer:coarse)').matches)ui.touch.classList.remove('hidden');
-  scooterRoot.position.set(0,0,-16);state.heading=0;state.cameraMode=0;
+  scooterRoot.position.set(0,0,-16);state.heading=0;
   initAudio();if(audioContext?.state==='suspended')audioContext.resume();
   toast(profile.activeMission?'Mission active : '+getMissionById(profile.activeMission.id).title+'.':'Bonne route ! Explorez librement le quartier.');
 }
-function pauseGame(){if(state.mode!=='playing')return;state.mode='paused';ui.pause.classList.remove('hidden');ui.touch.classList.add('hidden');}
+function pauseGame(){if(state.mode!=='playing')return;releaseLookPointer();state.mode='paused';ui.pause.classList.remove('hidden');ui.touch.classList.add('hidden');}
 function resumeGame(){if(state.mode!=='paused')return;state.mode='playing';ui.pause.classList.add('hidden');if(matchMedia('(pointer:coarse)').matches)ui.touch.classList.remove('hidden');}
-function showMenu(){persistProfile();state.mode='menu';state.speed=0;ui.pause.classList.add('hidden');ui.hud.classList.add('hidden');ui.pauseButton.classList.add('hidden');ui.touch.classList.add('hidden');ui.settings.classList.add('hidden');ui.garage.classList.add('hidden');ui.missions.classList.add('hidden');ui.menu.classList.remove('hidden');}
+function showMenu(){persistProfile();releaseLookPointer();state.lookYaw=0;state.lookPitch=0;state.mode='menu';state.speed=0;ui.pause.classList.add('hidden');ui.hud.classList.add('hidden');ui.pauseButton.classList.add('hidden');ui.touch.classList.add('hidden');ui.settings.classList.add('hidden');ui.garage.classList.add('hidden');ui.missions.classList.add('hidden');ui.menu.classList.remove('hidden');}
 
 document.querySelector('#play-button').addEventListener('click',startRide);
 document.querySelector('#garage-ride-button').addEventListener('click',startRide);
 document.querySelector('#garage-button').addEventListener('click',()=>{renderGarage();ui.garage.classList.remove('hidden');});
 document.querySelector('#missions-button').addEventListener('click',()=>{renderMissions();ui.missions.classList.remove('hidden');});
-document.querySelector('#hud-missions-button').addEventListener('click',()=>{state.missionsOpenedFromRide=state.mode==='playing';if(state.missionsOpenedFromRide){state.mode='paused';ui.pause.classList.add('hidden');ui.touch.classList.add('hidden');}renderMissions();ui.missions.classList.remove('hidden');});
+document.querySelector('#hud-missions-button').addEventListener('click',()=>{state.missionsOpenedFromRide=state.mode==='playing';if(state.missionsOpenedFromRide){releaseLookPointer();state.mode='paused';ui.pause.classList.add('hidden');ui.touch.classList.add('hidden');}renderMissions();ui.missions.classList.remove('hidden');});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{document.getElementById(b.dataset.close).classList.add('hidden');if(b.dataset.close==='missions-panel'&&state.missionsOpenedFromRide){state.missionsOpenedFromRide=false;resumeGame();}else if(state.mode==='paused'&&b.dataset.close==='garage-panel'){ui.pause.classList.remove('hidden');}}));
 document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>setScooterColor(b.dataset.color)));
 document.querySelector('#pause-button').addEventListener('click',pauseGame);
@@ -718,7 +757,6 @@ document.querySelector('#resume-button').addEventListener('click',resumeGame);
 document.querySelector('#pause-garage-button').addEventListener('click',()=>{ui.pause.classList.add('hidden');ui.garage.classList.remove('hidden');});
 document.querySelector('#quit-button').addEventListener('click',showMenu);
 document.querySelector('#settings-button').addEventListener('click',()=>{ui.settings.classList.remove('hidden');});
-document.querySelector('#camera-button').addEventListener('click',()=>{state.cameraMode=(state.cameraMode+1)%2;toast(state.cameraMode?'Vue pilote':'Vue troisième personne');});
 document.querySelector('#quality-select').addEventListener('change',e=>{setQuality(e.target.value);persistProfile();});
 document.querySelector('#sound-toggle').addEventListener('change',e=>{state.sound=e.target.checked;if(!state.sound&&engineGain&&audioContext)engineGain.gain.setTargetAtTime(.0001,audioContext.currentTime,.1);if(state.sound)initAudio();persistProfile();});
 document.querySelector('#vibration-toggle').addEventListener('change',e=>{state.vibration=e.target.checked;persistProfile();});
@@ -761,18 +799,16 @@ window.addEventListener('keydown',e=>{
     else if(!ui.missions.classList.contains('hidden')){ui.missions.classList.add('hidden');if(state.missionsOpenedFromRide){state.missionsOpenedFromRide=false;resumeGame();}}
     e.preventDefault();return;
   }
-  if(action==='camera'&&state.mode==='playing'){state.cameraMode=(state.cameraMode+1)%2;toast(state.cameraMode?'Vue pilote':'Vue troisième personne');e.preventDefault();return;}
   if(keyMap[e.code]){state.keys[keyMap[e.code]]=true;e.preventDefault();}
 });
 window.addEventListener('keyup',e=>{if(keyMap[e.code])state.keys[keyMap[e.code]]=false;});
 window.addEventListener('blur',()=>{
-  state.keys={};state.touch={};
+  releaseLookPointer();state.keys={};state.touch={};
   if(state.waitingForBinding){state.waitingForBinding=null;renderKeyBindings();}
   if(state.mode==='playing')pauseGame();
 });
 document.querySelector('#reset-keybinds').addEventListener('click',()=>{profile.settings.controls={...DEFAULT_CONTROLS};state.controls={...DEFAULT_CONTROLS};rebuildKeyMap();persistProfile();state.waitingForBinding=null;renderKeyBindings();toast('Touches par défaut restaurées.');});
 document.querySelector('#settings-button').addEventListener('click',renderKeyBindings);
-document.querySelector('#touch-camera-button').addEventListener('click',()=>{state.cameraMode=(state.cameraMode+1)%2;toast(state.cameraMode?'Vue pilote':'Vue troisième personne');});
 document.querySelector('#touch-pause-button').addEventListener('click',pauseGame);
 for(const btn of document.querySelectorAll('[data-control]')){
   const control=btn.dataset.control;
@@ -922,14 +958,17 @@ function updateDriving(dt){
 }
 
 function updateCamera(dt){
-  const p=scooterRoot.position;
-  const forward=new THREE.Vector3(Math.sin(state.heading),0,Math.cos(state.heading));
-  let desired,look;
-  if(state.cameraMode===0){desired=p.clone().addScaledVector(forward,-6.8).add(new THREE.Vector3(0,3.25,0));look=p.clone().add(new THREE.Vector3(0,1.25,0)).addScaledVector(forward,2.2);}
-  else {desired=p.clone().add(new THREE.Vector3(0,1.75,0)).addScaledVector(forward,.48);look=desired.clone().addScaledVector(forward,15).add(new THREE.Vector3(0,-.25,0));}
-  if(state.mode==='menu'||state.mode==='paused'){desired=p.clone().add(new THREE.Vector3(7,4.6,-8));look=p.clone().add(new THREE.Vector3(0,1.0,0));}
-  const smooth=state.cameraMode===1?.22:.09;
-  camera.position.lerp(desired,1-Math.pow(smooth,dt*60));
+  // Permanent first-person cockpit view. The camera follows the scooter body,
+  // including its suspension and lean, while the rider can look around independently.
+  const heading=scooterRoot.rotation.y+state.lookYaw;
+  const pitch=state.lookPitch,horizontal=Math.cos(pitch);
+  const forward=new THREE.Vector3(Math.sin(heading)*horizontal,Math.sin(pitch),Math.cos(heading)*horizontal);
+  const bob=state.mode==='playing'
+    ? Math.sin(performance.now()*.007)*Math.min(Math.abs(state.speed)*.002, .024)
+    : 0;
+  const desired=scooterBody.localToWorld(new THREE.Vector3(0,1.76+bob,.12));
+  const look=desired.clone().addScaledVector(forward,18).add(new THREE.Vector3(0,-.22,0));
+  camera.position.lerp(desired,1-Math.pow(.18,dt*60));
   camera.lookAt(look);
 }
 function drawMinimap(){
@@ -1004,8 +1043,9 @@ document.addEventListener('visibilitychange',()=>{
 });
 
 // Initial menu camera points at the scooter and the avenue.
-camera.position.set(7,4.6,-24);camera.lookAt(0,1,-16);
-renderGarage();renderMissions();renderKeyBindings();updateProgressionLabels();
+camera.position.copy(scooterBody.localToWorld(new THREE.Vector3(0,1.76,.12)));
+camera.lookAt(camera.position.clone().add(new THREE.Vector3(0,-.22,18)));
+renderGarage();renderMissions();renderKeyBindings();updateProgressionLabels();updateLookToggle();
 document.querySelector('#quality-select').value=state.quality;
 document.querySelector('#sound-toggle').checked=state.sound;
 document.querySelector('#vibration-toggle').checked=state.vibration;

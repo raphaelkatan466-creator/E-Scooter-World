@@ -1,9 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createDefaultProfile,normalizeProfile,loadProfile,saveProfile,purchaseScooter,selectScooter,startMission,cancelMission,updateMissionProgress,levelForXp,SAVE_KEY,assignControl,DEFAULT_CONTROLS} from '../src/gameplay/progression.mjs';
+import {createDefaultProfile,normalizeProfile,loadProfile,saveProfile,purchaseScooter,selectScooter,startMission,cancelMission,updateMissionProgress,levelForXp,SAVE_KEY,assignControl,DEFAULT_CONTROLS,normalizeControls} from '../src/gameplay/progression.mjs';
 function memoryStorage(initial=null){const data=new Map(initial===null?[]:[[SAVE_KEY,initial]]);return{getItem:key=>data.has(key)?data.get(key):null,setItem:(key,value)=>data.set(key,value)};}
 test('profil neuf : véhicule, crédits, niveau et touches par défaut',()=>{const p=createDefaultProfile();assert.equal(p.credits,1000);assert.deepEqual(p.ownedScooters,['street-x1']);assert.equal(p.level,1);assert.deepEqual(p.settings.controls,DEFAULT_CONTROLS);});
 test('normalisation : données inconnues, valeurs négatives, doublons et touches en conflit',()=>{const p=normalizeProfile({credits:-2,xp:900,activeScooterId:'fake',ownedScooters:['fake','city-flow','city-flow'],colors:{'city-flow':'xyz'},completedMissionIds:['fake'],settings:{controls:{accelerate:'KeyQ',brake:'KeyQ',left:'bad'}}});assert.equal(p.credits,0);assert.equal(p.level,4);assert.deepEqual(p.ownedScooters,['street-x1','city-flow']);assert.equal(p.colors['city-flow'],'#d9ddd9');assert.deepEqual(p.completedMissionIds,[]);assert.equal(p.settings.controls.accelerate,'KeyQ');assert.equal(p.settings.controls.brake,DEFAULT_CONTROLS.brake);assert.equal(p.settings.controls.left,DEFAULT_CONTROLS.left);assert.equal(p.settings.controls.right,DEFAULT_CONTROLS.right);});
+test('les anciennes sauvegardes sans caméra reconfigurable restent compatibles',()=>{
+  const legacy=normalizeControls({...DEFAULT_CONTROLS,camera:'KeyC'});
+  assert.deepEqual(legacy,DEFAULT_CONTROLS);
+  assert.equal(Object.hasOwn(legacy,'camera'),false);
+});
 test('sauvegarde locale puis rechargement du profil',()=>{const store=memoryStorage(),p=createDefaultProfile();p.credits=777;assert.equal(saveProfile(p,store),true);assert.equal(loadProfile(store).credits,777);});
 test('sauvegarde corrompue et stockage indisponible ne font pas planter le jeu',()=>{assert.equal(loadProfile(memoryStorage('{broken')).credits,1000);assert.equal(saveProfile(createDefaultProfile(),{setItem(){throw Error('quota');}}),false);});
 test('achat débite une seule fois et refuse les achats non finançables',()=>{const a=purchaseScooter(createDefaultProfile(),'city-flow');assert.equal(a.ok,true);assert.equal(a.profile.credits,350);assert.equal(purchaseScooter(a.profile,'city-flow').ok,false);assert.equal(purchaseScooter(createDefaultProfile(),'urban-comfort').ok,false);assert.equal(purchaseScooter(createDefaultProfile(),'fake').ok,false);});

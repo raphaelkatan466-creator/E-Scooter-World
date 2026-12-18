@@ -42,7 +42,7 @@
         </div>
         <div class="menu-footnote"><span class="pulse-dot"></span> MONDE OUVERT · SIMULATION 3D</div>
       </div>
-      <div class="menu-bottom"><span>VERSION 0.4.3 · PROGRESSION SOLO</span><span>UN JEU EN CONSTRUCTION</span></div>
+      <div class="menu-bottom"><span>VERSION 0.4.5 · PROGRESSION SOLO</span><span>UN JEU EN CONSTRUCTION</span></div>
     </section>
 
     <section id="garage-panel" class="floating-panel hidden">
@@ -97,8 +97,9 @@
       <div class="objective-card"><span class="objective-icon">✦</span><div><b id="objective-title">EXPLOREZ LE QUARTIER</b><small id="objective-description">Acceptez une mission ou découvrez librement la ville.</small></div></div>
       <div class="hud-profile"><span>NIV. <b id="hud-level">1</b></span><span><b id="hud-credits">1 000</b> CR</span></div>
       <canvas id="minimap" width="180" height="180" aria-label="Mini-carte"></canvas>
-      <div class="hud-bottom-left"><button id="camera-button" class="hud-button"><span>◉</span> CAMÉRA <kbd>C</kbd></button><button id="settings-button" class="hud-button"><span>⚙</span> OPTIONS</button><button id="hud-missions-button" class="hud-button"><span>✦</span> MISSIONS</button></div>
+      <div class="hud-bottom-left"><button id="settings-button" class="hud-button"><span>⚙</span> OPTIONS</button><button id="hud-missions-button" class="hud-button"><span>✦</span> MISSIONS</button></div>
       <div class="hud-bottom-right"><div class="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>POUR CONDUIRE</span></div><div class="pause-indicator"><span></span> EXPLORATION LIBRE</div></div>
+      <button id="look-toggle-button" class="look-toggle-button" type="button" aria-pressed="true" aria-label="Désactiver le regard à la souris ou au toucher">REGARD : ON</button>
     </section>
 
     <section id="pause-panel" class="screen-panel pause-screen hidden">
@@ -107,7 +108,7 @@
 
     <div id="touch-controls" class="touch-controls hidden">
       <div class="touch-steering"><button data-control="left" aria-label="Tourner à gauche">‹</button><button data-control="right" aria-label="Tourner à droite">›</button></div>
-      <div class="touch-driving"><button data-control="brake" class="brake-button">FREIN</button><button data-control="accelerate" class="accelerate-button">ACCÉLÉRER</button></div><div class="touch-utility"><button id="touch-camera-button" aria-label="Changer de caméra">CAM</button><button id="touch-pause-button" aria-label="Mettre en pause">Ⅱ</button></div>
+      <div class="touch-driving"><button data-control="brake" class="brake-button">FREIN</button><button data-control="accelerate" class="accelerate-button">ACCÉLÉRER</button></div><div class="touch-utility"><button id="touch-pause-button" aria-label="Mettre en pause">Ⅱ</button></div>
     </div>
 
     <div id="toast" class="toast hidden"></div>

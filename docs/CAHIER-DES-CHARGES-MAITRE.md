@@ -109,7 +109,7 @@ Le jeu ne doit pas intégrer ni valoriser des manœuvres ou défis de conduite r
 - changement de couleur enregistré dans le profil ;
 - accélération, freinage, marche arrière, direction, inclinaison simplifiée, rotation des roues et collisions simplifiées ;
 - paramètres de conduite différents pour les modèles du catalogue ;
-- vue troisième personne et vue pilote ;
+- vue immersive à la première personne, permanente et cadrée sur le poste de conduite ;
 - affichage de vitesse, batterie de jeu, horloge et mini-carte ;
 - son moteur synthétique simple.
 
@@ -407,8 +407,10 @@ Chaque activité doit comporter :
 - Éviter la mini-carte décorative fausse : les routes affichées doivent correspondre à la géométrie du monde.
 
 ### Caméras
-- Troisième personne réglable avec caméra fluide et collision contre les obstacles.
-- Vue pilote/avant avec cadrage stable et tableau de bord lisible.
+- Vue à la première personne, verrouillée et stable, depuis la position de pilotage, avec guidon et tableau de bord visibles.
+- Le joueur peut regarder autour de lui en faisant glisser la souris sur la scène 3D (PC) ou le doigt sur la scène (téléphone/tablette), sans changer de vue.
+- Un bouton « REGARD : ON / SOURIS LIBRE » désactive ou réactive le regard libre. Le curseur n'est jamais capturé : les quêtes, menus et autres boutons restent accessibles.
+- La caméra suit sobrement les mouvements du châssis et de la suspension ; aucune bascule vers une caméra extérieure pendant la conduite.
 - Option de sensibilité, inversion et distance de caméra.
 - Transitions progressives et absence de passage à travers les murs.
 
@@ -577,7 +579,7 @@ Une fonctionnalité est « terminée » uniquement si :
 - Aucun chargement de ressource essentiel ne reste silencieux ou sans message.
 
 ### Validation visuelle
-Prendre des captures du même emplacement et du même cadrage pour comparer les versions : menu, garage, catalogue, missions, paramètres, vue pilote, vue troisième personne, intersection, bâtiments de près, quartier au loin, pluie et nuit. Vérifier la cohérence de la palette, la hiérarchie visuelle, les contrastes, la lisibilité, les animations, les proportions, les ombres, l'absence de scintillement, les collisions et les défauts de géométrie.
+Prendre des captures du même emplacement et du même cadrage pour comparer les versions : menu, garage, catalogue, missions, paramètres, vue pilote à la première personne, cadrage du guidon et du tableau de bord, intersection, bâtiments de près, quartier au loin, pluie et nuit. Vérifier la cohérence de la palette, la hiérarchie visuelle, les contrastes, la lisibilité, les animations, les proportions, les ombres, l'absence de scintillement, les collisions et les défauts de géométrie.
 Le design ne peut être considéré comme terminé sur la seule base de tests CSS : il doit aussi être évalué visuellement dans le navigateur, sur grand écran, téléphone et tablette. Les captures doivent confirmer une finition homogène, une composition équilibrée, des textes lisibles, des composants bien alignés et une intégration harmonieuse du HUD avec la scène 3D.
 
 ## 20. Plan de développement obligatoire
