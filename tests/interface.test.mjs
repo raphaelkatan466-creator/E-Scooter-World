@@ -24,8 +24,8 @@ test('Les écrans et fonctions d’interface essentiels sont présents', () => {
   const requiredIds = [
     'game-canvas','main-menu','garage-panel','missions-panel','settings-panel','hud',
     'pause-panel','touch-controls','scooter-catalog','mission-list','keybind-list',
-    'reset-keybinds','garage-vehicle-count','garage-mission-count','minimap','camera-button','settings-button','hud-missions-button',
-    'touch-camera-button','touch-pause-button',
+    'reset-keybinds','garage-vehicle-count','garage-mission-count','minimap','settings-button','hud-missions-button',
+    'touch-pause-button',
   ];
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
   for (const id of requiredIds) assert.ok(ids.has(id), 'Élément essentiel manquant : ' + id);
@@ -37,7 +37,7 @@ test('Les commandes tactiles principales existent une fois chacune', () => {
 });
 
 test('Le remappage couvre toutes les actions configurées', () => {
-  assert.deepEqual(CONTROL_ACTIONS, ['accelerate','brake','left','right','camera','pause']);
+  assert.deepEqual(CONTROL_ACTIONS, ['accelerate','brake','left','right','pause']);
   assert.ok(js.includes('assignControl(profile,binding,e.code)'));
   assert.ok(js.includes("document.querySelector('#reset-keybinds')"));
   assert.ok(js.includes('rebuildKeyMap()'));
@@ -47,6 +47,19 @@ test('La capture clavier peut être annulée et se réinitialise à la perte de 
   assert.ok(js.includes("if(e.code==='Escape')"));
   assert.ok(js.includes("Modification des touches annulée."));
   assert.ok(js.includes("if(state.waitingForBinding){state.waitingForBinding=null;renderKeyBindings();}"));
+});
+
+test('La caméra reste verrouillée à la première personne', () => {
+  const cameraStart = js.indexOf('function updateCamera(dt){');
+  const minimapStart = js.indexOf('function drawMinimap(){', cameraStart);
+  assert.notEqual(cameraStart, -1, 'Fonction de caméra absente');
+  assert.notEqual(minimapStart, -1, 'Fin de la fonction de caméra absente');
+  const cameraCode = js.slice(cameraStart, minimapStart);
+  assert.ok(cameraCode.includes('scooterBody.localToWorld'), 'La caméra doit être placée au poste de pilotage');
+  assert.ok(cameraCode.includes('camera.lookAt(look)'), 'La caméra doit regarder dans le sens de conduite');
+  assert.ok(!cameraCode.includes('state.cameraMode'), 'Aucun mode de caméra externe ne doit subsister');
+  assert.ok(!js.includes('cameraMode'), 'La caméra ne doit plus pouvoir basculer en troisième personne');
+  assert.ok(!html.includes('camera-button') && !html.includes('touch-camera-button'), 'Aucun bouton ne doit permettre de quitter la première personne');
 });
 
 test('La boucle de rendu utilise le delta de frame existant pour la caméra', () => {
