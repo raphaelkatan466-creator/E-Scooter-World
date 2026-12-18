@@ -2,6 +2,18 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.4.5 — 18 décembre 2026
+
+### Regard libre à la première personne
+- Ajout du regard libre en faisant glisser la souris sur la scène 3D sur ordinateur et le doigt sur mobile/tablette.
+- Le bouton « REGARD : ON / SOURIS LIBRE » permet de désactiver ou réactiver ce mouvement à tout moment.
+- Aucun verrouillage/capture du pointeur par le navigateur : les menus, les missions et les boutons restent cliquables.
+- La vue reste en permanence à la première personne ; seul l'orientation du regard change, sans modifier la direction de déplacement du scooter.
+- Ajout de tests de non-régression sur les événements de glissement, le bouton d'activation et l'absence de Pointer Lock.
+
+### Vérification manuelle encore nécessaire
+- Tester la rotation au glissement sur PC, téléphone et tablette, puis vérifier l'ouverture des missions et des réglages avec le regard activé et désactivé.
+
 ## 0.4.4 — 18 décembre 2026
 
 ### Vue immersive à la première personne
