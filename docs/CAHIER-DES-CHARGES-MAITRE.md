@@ -17,6 +17,8 @@ Avant toute modification, lire intégralement ce document, le README, puis inspe
 - Travailler par petites étapes vérifiables. Faire un commit compréhensible après chaque étape cohérente.
 - Ne jamais déclarer une fonctionnalité terminée sans test réel et résultat observé.
 - Ne jamais publier une version qui ne démarre plus. En cas de régression, corriger ou revenir au dernier commit stable.
+- Ne jamais oublier ou retirer un détail visuel, une fonction, une commande, un script, un asset ou un système que nous avons décidé de garder. Avant chaque modification, établir une courte liste de conservation puis la comparer au résultat.
+- Toute suppression ou réécriture doit être justifiée par un besoin technique, annoncée avant intégration et accompagnée d'un remplacement au moins équivalent.
 - Ne jamais faire de force-push, supprimer l'historique ou écraser la branche principale pour gagner du temps.
 - Ne jamais inventer un résultat de test, une capture, un déploiement ou une fonctionnalité.
 
@@ -47,6 +49,7 @@ Les pages publiques des jeux de référence présentent notamment les idées sui
 
 - **Drive A Kukirin** : trottinettes et vélos électriques, conduite, monde ouvert, véhicules à la première personne, compteurs, équipements, personnalisation et améliorations, maisons et garages, emplois, quêtes, récompenses et événements. Source : [page Roblox Drive A Kukirin](https://www.roblox.com/games/71704434889758/Drive-A-Kukirin).
 - **Scooter Horizon** : physique avec suspension, transfert de poids, comportement à vitesse élevée, monde ouvert et modèles de scooters détaillés. Source : [page Roblox Scooter Horizon](https://www.roblox.com/games/73823863661992/Scooter-Horizon).
+- **ProRiders [BETA] — référence signalée par le joueur, créateur @briz_developer** : inspiration complémentaire pour la sensation générale d'une simulation de trottinette, la lisibilité des commandes et l'organisation des réglages. Développer une expérience originale ; ne jamais reprendre ses scripts, modèles, carte, sons ou interface.
 
 Ces pages sont des descriptions de leurs créateurs, pas un audit complet de toutes les fonctions en jeu. Les caractéristiques exactes et les mises à jour devront être revérifiées si une comparaison détaillée est nécessaire.
 
@@ -81,11 +84,13 @@ Le jeu ne doit pas intégrer ni valoriser des manœuvres ou défis de conduite r
 ### Fonctionnalités déjà repérées dans le code
 
 **Interface et modes :**
-- écran de démarrage, menu principal, garage, paramètres, HUD et pause ;
+- écran de démarrage, menu principal, garage avec catalogue, missions, paramètres, HUD et pause ;
 - démarrage, reprise, pause et retour au menu ;
-- réglage de qualité graphique, son et vibration ;
-- boutons tactiles et prise en charge de manette via l'API Gamepad ;
-- touches WASD/flèches, Échap pour pause, C pour changer de caméra.
+- réglage de qualité graphique, son et vibration, enregistré dans le profil local ;
+- remappage clavier des commandes principales (accélération, frein, direction, caméra et pause), avec refus des conflits ;
+- WASD et flèches directionnelles comme commandes initiales/alternatives ;
+- boutons tactiles pour gauche, droite, frein, accélération, caméra et pause ;
+- prise en charge initiale de manettes via l'API Gamepad.
 
 **Monde :**
 - réseau de rues, routes, marquages, trottoirs et passages piétons ;
@@ -98,20 +103,25 @@ Le jeu ne doit pas intégrer ni valoriser des manœuvres ou défis de conduite r
 **Véhicule et conduite :**
 - scooter modélisé en pièces Three.js : pneus, jantes, disques, deck, fourche, guidon, écran, phare, réflecteurs, câbles et détails de suspension ;
 - pilote stylisé avec casque et posture de conduite ;
-- changement de couleur enregistré localement ;
+- changement de couleur enregistré dans le profil ;
 - accélération, freinage, marche arrière, direction, inclinaison simplifiée, rotation des roues et collisions simplifiées ;
+- paramètres de conduite différents pour les modèles du catalogue ;
 - vue troisième personne et vue pilote ;
 - affichage de vitesse, batterie de jeu, horloge et mini-carte ;
 - son moteur synthétique simple.
 
-**Limites à prendre en compte :**
-- le monde est une petite zone de démonstration, pas encore une grande carte ;
-- les véhicules et piétons présents sont principalement décoratifs ;
+**Progression déjà présente et limites à prendre en compte :**
+- un profil solo local avec crédits, XP, niveaux, modèles possédés, couleurs, paramètres et touches configurées ;
+- un catalogue initial de quatre modèles, avec achat et sélection selon les crédits/niveaux ;
+- des missions de découverte et de distance, avec récompenses et possibilité d'annulation ;
+- la progression et les réglages sont conservés dans localStorage, sans synchronisation entre appareils ;
+- le monde reste une petite zone de démonstration, pas encore une grande carte ;
+- les véhicules de circulation et piétons présents sont principalement décoratifs ;
 - les collisions sont simplifiées et ne forment pas une véritable simulation physique ;
 - le personnage et le scooter sont construits avec des primitives et demandent un vrai travail de modélisation ;
-- le garage et la personnalisation restent limités ;
-- les missions, l'économie persistante, les achats, les sauvegardes serveur, les comptes et le multijoueur ne sont pas encore des systèmes complets ;
-- les données conservées dans localStorage ne sont pas des sauvegardes sécurisées multi-appareils.
+- le garage ne propose pas encore toutes les pièces, améliorations et options prévues ;
+- les sauvegardes serveur, comptes, synchronisation en ligne et multijoueur ne sont pas encore développés ;
+- les données localStorage ne sont pas des sauvegardes sécurisées multi-appareils.
 
 **Important :** cette liste est un inventaire de ce qui a été repéré dans le code, pas une certification que chaque fonction est sans bug. Avant chaque évolution, reproduire et tester le comportement existant.
 
@@ -410,11 +420,15 @@ Ne pas activer systématiquement tous les effets les plus coûteux. Chaque effet
 
 ### Ordinateur
 - Clavier/souris, raccourcis configurables et manette.
+- Le remappage doit rester simple, sauvegarder les choix, refuser les conflits et proposer une réinitialisation.
+- Conserver WASD et les flèches comme configuration initiale ; la caméra et la pause doivent rester configurables.
 - Plein écran et redimensionnement correct.
 - Réglages graphiques et sensibilité.
 
 ### Mobile et tablette
 - Commandes tactiles configurables, grandes zones tactiles et placement ergonomique.
+- Disposer de boutons clairement identifiés pour gauche, droite, frein, accélération, caméra et pause.
+- Adapter la taille et l'espacement des groupes de boutons aux petits téléphones, aux tablettes et au paysage ; ne jamais masquer la conduite ou le HUD essentiel.
 - Prise en compte des encoches, barres système et zones sûres.
 - Orientation recommandée expliquée sans bloquer abusivement l'appareil.
 - HUD compact en portrait et paysage.
@@ -533,7 +547,9 @@ Une fonctionnalité est « terminée » uniquement si :
 - Le garage et les couleurs fonctionnent et persistent comme prévu.
 - Les paramètres sont appliqués.
 - Le HUD, la mini-carte et l'horloge s'actualisent.
-- Les commandes tactiles ne restent pas bloquées après un doigt levé ou un changement d'onglet.
+- Les commandes tactiles ne restent pas bloquées après un doigt levé, une annulation de toucher ou un changement d'onglet.
+- Le remappage clavier refuse les conflits, sauvegarde les choix, permet d'annuler la capture et de rétablir les valeurs par défaut.
+- Les commandes tactiles restent lisibles sur téléphone étroit, téléphone paysage et tablette.
 - Une manette déconnectée ne bloque pas la conduite.
 - Le redimensionnement et les orientations d'écran ne cassent pas l'interface.
 - Aucun chargement de ressource essentiel ne reste silencieux ou sans message.
