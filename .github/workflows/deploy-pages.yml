@@ -4,6 +4,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -16,10 +19,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  validate:
+    name: Validate code and regression tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -33,17 +34,28 @@ jobs:
       - name: Run progression and interface regression tests
         run: node --test tests/*.test.mjs
 
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: validate
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
       - name: Prepare the web build
         shell: bash
         run: |
-          rm -rf public extracted archive.b64 E-Scooter-World-0.2.0.zip E-Scooter-World-0.4.1.zip
+          rm -rf public extracted archive.b64 E-Scooter-World-0.2.0.zip E-Scooter-World-0.4.2.zip
           mkdir -p public
 
           if [[ -f index.html && -f styles.css && -f src/main.js ]]; then
             echo "Using the editable source files from the repository."
             cp index.html styles.css start.bat public/
             cp -a src public/
-            (cd public && zip -q -r E-Scooter-World-0.4.1.zip index.html styles.css start.bat src)
+            (cd public && zip -q -r E-Scooter-World-0.4.2.zip index.html styles.css start.bat src)
           else
             echo "Rebuilding the initial source package."
             cat \
