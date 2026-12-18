@@ -76,6 +76,8 @@ Le jeu ne doit pas intégrer ni valoriser des manœuvres ou défis de conduite r
 - index.html : structure de l'interface et canvas 3D.
 - styles.css : présentation du menu, du HUD, des panneaux et des commandes.
 - src/main.js : scène Three.js, génération de l'environnement, scooter et pilote, audio, commandes et boucle de rendu.
+- src/gameplay/progression.mjs : profil solo local, catalogue, missions, achats, niveaux et normalisation des touches.
+- tests/progression.test.mjs et tests/interface.test.mjs : tests unitaires de progression et contrôles structurels de l'interface.
 - start.bat : lancement local sur Windows.
 - README.md : présentation et procédure de lancement.
 - .github/workflows/deploy-pages.yml : workflow de publication Pages.
