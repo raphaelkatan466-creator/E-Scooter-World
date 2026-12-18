@@ -4,7 +4,7 @@
 
 E-Scooter World est un projet indépendant en développement. Son objectif est de proposer une conduite agréable, une ville cohérente, plusieurs trottinettes, un garage fonctionnel et, progressivement, un monde ouvert plus vaste.
 
-> **Version actuelle : prototype jouable 0.4.4.** Cette version comprend une première zone urbaine, une simulation de conduite simplifiée, un profil solo local, un catalogue initial de véhicules, des missions, des commandes configurables, des contrôles tactiles et une caméra verrouillée à la première personne. Le rendu de la scène 3D a reçu un correctif de la boucle d'animation. Le monde ouvert étendu, les améliorations mécaniques détaillées, les comptes en ligne et le multijoueur restent à développer. La direction visuelle du prototype utilise une identité sombre, urbaine et premium, avec une interface responsive et des effets mesurés. L'objectif visuel est une finition remarquable et cohérente sur tous les écrans, qui sera validée par des comparaisons réelles dans le navigateur.
+> **Version actuelle : prototype jouable 0.4.5.** Cette version comprend une première zone urbaine, une simulation de conduite simplifiée, un profil solo local, un catalogue initial de véhicules, des missions, des commandes configurables, des contrôles tactiles et une caméra verrouillée à la première personne, orientable par glissement de souris ou du doigt avec un bouton pour libérer le regard. Le rendu de la scène 3D a reçu un correctif de la boucle d'animation. Le monde ouvert étendu, les améliorations mécaniques détaillées, les comptes en ligne et le multijoueur restent à développer. La direction visuelle du prototype utilise une identité sombre, urbaine et premium, avec une interface responsive et des effets mesurés. L'objectif visuel est une finition remarquable et cohérente sur tous les écrans, qui sera validée par des comparaisons réelles dans le navigateur.
 
 ## Jouer en ligne
 
@@ -34,9 +34,9 @@ Python 3 et une connexion Internet sont nécessaires. Three.js et certaines ress
 | Vue de conduite | Première personne permanente |
 | Mettre en pause | `Échap` |
 
-Les touches de conduite et la pause peuvent être modifiées dans **Paramètres → Commandes clavier**. La vue reste verrouillée à la première personne. Les flèches restent disponibles comme commandes alternatives. Le panneau permet aussi de rétablir les touches par défaut.
+Les touches de conduite et la pause peuvent être modifiées dans **Paramètres → Commandes clavier**. La vue reste verrouillée à la première personne. Faites glisser la souris sur la scène 3D pour regarder autour de vous ; le bouton **REGARD : ON / SOURIS LIBRE** permet de désactiver ou réactiver ce mouvement sans bloquer le curseur. Les flèches restent disponibles comme commandes alternatives.
 
-Sur téléphone et tablette, les commandes tactiles comprennent la direction, le frein, l'accélération et la pause ; la caméra reste en vue pilote. Une prise en charge initiale des manettes compatibles avec l'API Gamepad du navigateur est également présente.
+Sur téléphone et tablette, les commandes tactiles comprennent la direction, le frein, l'accélération et la pause ; faites glisser un doigt sur la scène 3D pour regarder autour de vous. Le bouton de regard permet aussi de désactiver ce geste. Une prise en charge initiale des manettes compatibles avec l'API Gamepad du navigateur est également présente.
 
 ## Contenu déjà présent
 
