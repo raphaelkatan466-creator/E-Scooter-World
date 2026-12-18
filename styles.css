@@ -72,3 +72,26 @@
 }
 @media(pointer:coarse){.touch-controls{display:flex}.hud-bottom-right{display:none}.hud-bottom-left{bottom:calc(94px + env(safe-area-inset-bottom,0px))}}
 @media(min-width:761px) and (pointer:coarse){.touch-controls button{width:72px;height:72px}.touch-driving .brake-button,.touch-driving .accelerate-button{width:92px;height:76px}}
+
+
+/* v0.4.1 — keep the three touch-control groups readable on narrow phones. */
+@media(pointer:coarse) and (max-width:420px){
+  .touch-controls{gap:4px;padding-left:max(10px,env(safe-area-inset-left,0px));padding-right:max(10px,env(safe-area-inset-right,0px));}
+  .touch-steering,.touch-driving,.touch-utility{gap:4px;}
+  .touch-steering button{width:48px;height:50px;border-radius:15px;}
+  .touch-driving .brake-button,.touch-driving .accelerate-button{width:58px;height:54px;padding:3px;font-size:7px;letter-spacing:.025em;}
+  .touch-utility button{width:40px;height:42px;padding:0;border-radius:13px;font-size:9px;}
+}
+@media(pointer:coarse) and (max-width:360px){
+  .touch-controls{gap:3px;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px));}
+  .touch-steering,.touch-driving,.touch-utility{gap:3px;}
+  .touch-steering button{width:44px;height:48px;}
+  .touch-driving .brake-button,.touch-driving .accelerate-button{width:54px;height:52px;font-size:7px;}
+  .touch-utility button{width:36px;height:38px;font-size:8px;}
+}
+@media(pointer:coarse) and (orientation:landscape){
+  .touch-controls{bottom:calc(10px + env(safe-area-inset-bottom,0px));}
+  .touch-steering button{width:clamp(50px,8vh,70px);height:clamp(50px,8vh,70px);}
+  .touch-driving .brake-button,.touch-driving .accelerate-button{width:clamp(68px,10vw,94px);height:clamp(54px,11vh,76px);}
+  .touch-utility button{width:clamp(42px,7vh,52px);height:clamp(42px,7vh,52px);}
+}
