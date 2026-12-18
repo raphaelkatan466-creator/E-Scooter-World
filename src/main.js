@@ -861,7 +861,13 @@ function updateDriving(dt){
     state.speed-=(Math.sign(state.speed)*rolling+aerodynamic)*dt;
     if(Math.abs(state.speed)<.035)state.speed=0;
   }
-  state.speed=THREE.MathUtils.clamp(state.speed,-vehicleTuning.maxReverseSpeed,vehicleTuning.maxForwardSpeed);\n  // Wheelie is a game-only balance mechanic: it lifts the front end gradually at useful speed,\n  // and settles naturally when throttle is released, braking begins, or speed drops.\n  const wheelieTarget=wheelieRequest&&state.speed>3.2?THREE.MathUtils.clamp((state.speed-3.2)/5.5,0,1)*.19:0;\n  state.wheelieAngle=THREE.MathUtils.damp(state.wheelieAngle,wheelieTarget,wheelieTarget>state.wheelieAngle?2.8:5.2,dt);\n  state.wheelieBalance=THREE.MathUtils.damp(state.wheelieBalance,wheelieRequest?0.12:0,2.4,dt);\n  state.traction=THREE.MathUtils.damp(state.traction,getSurfaceGrip(scooterRoot.position.x,scooterRoot.position.z),4,dt);
+  state.speed=THREE.MathUtils.clamp(state.speed,-vehicleTuning.maxReverseSpeed,vehicleTuning.maxForwardSpeed);
+  // Wheelie is a game-only balance mechanic: it lifts the front end gradually at useful speed,
+  // and settles naturally when throttle is released, braking begins, or speed drops.
+  const wheelieTarget=wheelieRequest&&state.speed>3.2?THREE.MathUtils.clamp((state.speed-3.2)/5.5,0,1)*.19:0;
+  state.wheelieAngle=THREE.MathUtils.damp(state.wheelieAngle,wheelieTarget,wheelieTarget>state.wheelieAngle?2.8:5.2,dt);
+  state.wheelieBalance=THREE.MathUtils.damp(state.wheelieBalance,wheelieRequest?0.12:0,2.4,dt);
+  state.traction=THREE.MathUtils.damp(state.traction,getSurfaceGrip(scooterRoot.position.x,scooterRoot.position.z),4,dt);
   state.longitudinalAccel=(state.speed-previousSpeed)/Math.max(dt,.0001);
 
   // The steering angle progressively tightens at low speed and softens at high speed.
@@ -937,7 +943,8 @@ function updateDriving(dt){
   state.roll=THREE.MathUtils.damp(state.roll,leanTarget,8.5,dt);
   scooterBody.rotation.z=state.roll;
   const pitchTarget=THREE.MathUtils.clamp(-state.longitudinalAccel*.004+state.wheelieAngle,-.055,.22);
-  scooterBody.rotation.x=THREE.MathUtils.damp(scooterBody.rotation.x,pitchTarget,6.5,dt);\n  ui.state.textContent=state.wheelieAngle>.055?'ÉQUILIBRE · ROUE AVANT LEVÉE':state.speed<-.1?'MARCHE ARRIÈRE':state.speed>.8?'EN MOUVEMENT':'À L\'ARRÊT';
+  scooterBody.rotation.x=THREE.MathUtils.damp(scooterBody.rotation.x,pitchTarget,6.5,dt);
+  ui.state.textContent=state.wheelieAngle>.055?'ÉQUILIBRE · ROUE AVANT LEVÉE':state.speed<-.1?'MARCHE ARRIÈRE':state.speed>.8?'EN MOUVEMENT':'À L\'ARRÊT';
   frontPivot.rotation.y=state.steerAngle;
   for(const wheel of wheelMeshes)wheel.rotation.x-=state.speed/.345*dt;
 
