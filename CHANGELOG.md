@@ -2,6 +2,56 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.4.2 — 18 décembre 2026
+
+### Direction artistique et interface
+- Renforcement du design system : surfaces premium, palette et jetons cohérents, rayons harmonisés, dégradés discrets et meilleure hiérarchie des panneaux.
+- États de focus clavier plus visibles et transitions plus soignées pour boutons, cartes, swatches et commandes.
+- Amélioration du rendu des cartes de garage et de missions, du HUD et des commandes tactiles.
+- Prise en compte de la préférence système de réduction des animations.
+- Ajustements de lisibilité et de taille des panneaux sur mobile, sans réécriture des écrans existants.
+
+### Validation
+- Ajout de contrôles automatiques vérifiant la présence des jetons de design et des styles d'accessibilité.
+- Les comparaisons visuelles dans les navigateurs et sur appareils réels restent à effectuer.
+
+## 0.4.1 — 18 décembre 2026
+
+### Corrections de contrôles
+- Échap annule désormais clairement une capture de touche en cours au lieu de laisser le remappage bloqué.
+- La capture clavier est annulée lorsque la fenêtre perd le focus ou que l'onglet est masqué.
+- Les événements de répétition clavier ne valident pas plusieurs fois une même capture.
+- Ajustement supplémentaire de la disposition tactile pour les petits téléphones et le mode paysage, sans remplacer les commandes existantes.
+
+### Tests et documentation
+- Correction des tests de progression : l'ordre attendu conserve le scooter de départ en première position.
+- Correction du repli des raccourcis : une touche invalide ou en conflit restaure d'abord la touche par défaut de l'action concernée.
+- Les tests des missions de niveau 2 utilisent maintenant un profil qui a réellement atteint ce niveau ; un test vérifie explicitement le verrouillage au niveau 1.
+- Ajout d'une suite de tests d'intégrité vérifiant les identifiants HTML, les commandes tactiles, les actions de remappage et la présence des systèmes clés.
+- Mise à jour du cahier des charges, de la grille de tests et du README pour refléter les fonctionnalités réellement présentes.
+- Ajout des compteurs visibles de véhicules possédés et de missions terminées dans le garage ; le contrôle des sélecteurs HTML vérifie désormais leur présence.
+
+### À vérifier manuellement
+- Annulation d'une capture de touche avec Échap et perte de focus.
+- Remappage, conflits, réinitialisation et persistance après rechargement.
+- Commandes tactiles sur petits écrans et en mode paysage.
+- Conduite et régression visuelle sur navigateurs et appareils réels.
+
+Cette version ne certifie pas encore les essais manuels sur appareils physiques ; ils restent à exécuter.
+
+## 0.4.0 — 18 décembre 2026
+
+### Progression solo et commandes
+- Ajout d'un profil local avec crédits, expérience, niveau, véhicules possédés, couleurs et paramètres.
+- Ajout d'un catalogue initial de quatre modèles de trottinettes avec conditions de niveau, prix et réglages de conduite distincts.
+- Ajout de missions de découverte et de distance avec récompenses et annulation.
+- Ajout du remappage clavier des commandes principales, de la caméra et de la pause, avec détection des conflits et sauvegarde locale.
+- Ajout de boutons tactiles pour direction, frein, accélération, caméra et pause.
+
+### Limites
+- Le profil reste local à un appareil et ne constitue pas un compte en ligne.
+- Le catalogue et les missions représentent une première base de progression, pas le système complet prévu par le cahier des charges.
+
 ## 0.3.0 — 18 décembre 2026
 
 ### Conduite et stabilité

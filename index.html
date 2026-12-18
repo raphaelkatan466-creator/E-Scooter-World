@@ -42,7 +42,7 @@
         </div>
         <div class="menu-footnote"><span class="pulse-dot"></span> MONDE OUVERT · SIMULATION 3D</div>
       </div>
-      <div class="menu-bottom"><span>VERSION 0.4.0 · PROGRESSION SOLO</span><span>UN JEU EN CONSTRUCTION</span></div>
+      <div class="menu-bottom"><span>VERSION 0.4.2 · PROGRESSION SOLO</span><span>UN JEU EN CONSTRUCTION</span></div>
     </section>
 
     <section id="garage-panel" class="floating-panel hidden">
@@ -50,7 +50,12 @@
       <p class="eyebrow">VOTRE ESPACE</p>
       <h2>Mon garage</h2>
       <p class="panel-intro">Votre première machine est prête. Choisissez sa finition avant de partir.</p>
-      <div class="garage-profile-line"><span>NIVEAU <b id="garage-level">1</b></span><span><b id="garage-credits">1 000</b> CRÉDITS</span></div>
+      <div class="garage-profile-line">
+        <span>NIVEAU <b id="garage-level">1</b></span>
+        <span><b id="garage-credits">1 000</b> CRÉDITS</span>
+        <span>VÉHICULES <b id="garage-vehicle-count">1</b></span>
+        <span>MISSIONS <b id="garage-mission-count">0</b></span>
+      </div>
       <div class="scooter-name"><div><b id="garage-active-name">STREET X1</b><span>VOTRE TROTTINETTE ACTIVE</span></div><strong>01</strong></div>
       <div class="color-label">COULEUR DU CHÂSSIS</div>
       <div class="swatches" role="group" aria-label="Couleur de la trottinette">
@@ -79,7 +84,7 @@
       <label class="setting-row"><span>Qualité graphique</span><select id="quality-select"><option value="high">Élevée</option><option value="medium">Moyenne</option><option value="low">Économique</option></select></label>
       <label class="setting-row"><span>Son du moteur</span><input id="sound-toggle" type="checkbox" checked /></label>
       <label class="setting-row"><span>Vibrations (mobile)</span><input id="vibration-toggle" type="checkbox" checked /></label>
-      <div class="controls-heading"><b>COMMANDES CLAVIER</b><span>Appuyez sur une touche pour la modifier.</span></div>
+      <div class="controls-heading"><b>COMMANDES CLAVIER</b><span>Appuyez sur une touche pour la modifier. Échap annule.</span></div>
       <div id="keybind-list" class="keybind-list"></div>
       <button id="reset-keybinds" class="secondary-button full-button reset-keybinds">RÉTABLIR LES TOUCHES PAR DÉFAUT</button>
       <p class="tiny-note">Les réglages graphiques seront affinés au fil du développement.</p>

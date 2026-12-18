@@ -741,6 +741,10 @@ applyRenderScale();
 
 window.addEventListener('keydown',e=>{
   if(state.waitingForBinding){
+    if(e.code==='Escape'){
+      state.waitingForBinding=null;renderKeyBindings();toast('Modification des touches annulée.');e.preventDefault();return;
+    }
+    if(e.repeat){e.preventDefault();return;}
     const binding=state.waitingForBinding;
     const result=assignControl(profile,binding,e.code);
     if(!result.ok){toast(result.reason);e.preventDefault();return;}
@@ -761,7 +765,11 @@ window.addEventListener('keydown',e=>{
   if(keyMap[e.code]){state.keys[keyMap[e.code]]=true;e.preventDefault();}
 });
 window.addEventListener('keyup',e=>{if(keyMap[e.code])state.keys[keyMap[e.code]]=false;});
-window.addEventListener('blur',()=>{state.keys={};state.touch={};if(state.mode==='playing')pauseGame();});
+window.addEventListener('blur',()=>{
+  state.keys={};state.touch={};
+  if(state.waitingForBinding){state.waitingForBinding=null;renderKeyBindings();}
+  if(state.mode==='playing')pauseGame();
+});
 document.querySelector('#reset-keybinds').addEventListener('click',()=>{profile.settings.controls={...DEFAULT_CONTROLS};state.controls={...DEFAULT_CONTROLS};rebuildKeyMap();persistProfile();state.waitingForBinding=null;renderKeyBindings();toast('Touches par défaut restaurées.');});
 document.querySelector('#settings-button').addEventListener('click',renderKeyBindings);
 document.querySelector('#touch-camera-button').addEventListener('click',()=>{state.cameraMode=(state.cameraMode+1)%2;toast(state.cameraMode?'Vue pilote':'Vue troisième personne');});
@@ -988,7 +996,11 @@ function onResize(){
 }
 window.addEventListener('resize',onResize);
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden){state.keys={};state.touch={};physicsAccumulator=0;if(state.mode==='playing')pauseGame();}
+  if(document.hidden){
+    state.keys={};state.touch={};physicsAccumulator=0;
+    if(state.waitingForBinding){state.waitingForBinding=null;renderKeyBindings();}
+    if(state.mode==='playing')pauseGame();
+  }
 });
 
 // Initial menu camera points at the scooter and the avenue.

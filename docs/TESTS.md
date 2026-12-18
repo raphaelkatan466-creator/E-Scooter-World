@@ -1,46 +1,77 @@
 # Grille de tests — E-Scooter World
 
-Cette grille suit les tests réellement effectués. Ne cochez une ligne qu'après avoir exécuté le test et observé le résultat.
+Cette grille distingue les vérifications automatiques réellement exécutées des essais qui nécessitent un navigateur ou un appareil. Ne cochez une ligne manuelle qu'après avoir observé le résultat.
 
 ## Vérifications automatiques
 
 | Test | Méthode | État |
 | --- | --- | --- |
-| Syntaxe du module JavaScript | GitHub Actions : `node --input-type=module --check < src/main.js` | Ajouté au workflow ; résultat à confirmer après exécution |
-| Présence de la source | Étape de préparation Pages | Présente dans le workflow |
-| Construction de l'archive | Étape ZIP de GitHub Actions | À confirmer sur la dernière exécution |
-| Déploiement GitHub Pages | Étape Configure / Upload / Deploy Pages | En attente de confirmation sur la dernière exécution |
+| Syntaxe du moteur | `node --input-type=module --check < src/main.js` | Présent dans GitHub Actions |
+| Syntaxe du module de progression | `node --check src/gameplay/progression.mjs` | Présent dans GitHub Actions |
+| Profil, sauvegarde et normalisation | `node --test tests/*.test.mjs` | Suite de tests présente ; résultat à vérifier après le prochain workflow |
+| Achats, missions, progression et remappage | Tests unitaires Node.js | Suite de tests présente ; résultat à vérifier après le prochain workflow |
+| Intégrité de l'interface et des entrées | `tests/interface.test.mjs` | Ajouté ; résultat à vérifier après le prochain workflow |
+| Préparation de l'archive et déploiement Pages | GitHub Actions | À confirmer sur la prochaine exécution |
 
 ## Tests manuels de conduite
 
 | Test | Procédure | État |
 | --- | --- | --- |
-| Démarrage | Cliquer sur Jouer, vérifier que le HUD apparaît | À exécuter |
-| Accélération | Maintenir W / flèche haut, observer une accélération progressive | À exécuter |
-| Relâchement | Relâcher l'accélérateur et vérifier une décélération douce | À exécuter |
-| Freinage | Freiner depuis plusieurs vitesses et vérifier le feu arrière | À exécuter |
-| Marche arrière | Maintenir le frein à l'arrêt selon les commandes actuelles | À exécuter |
-| Virage gauche/droite | Tourner progressivement à faible et forte vitesse | À exécuter |
-| Inclinaison | Vérifier l'inclinaison du châssis pendant les virages | À exécuter |
+| Démarrage | Cliquer sur Jouer, vérifier que le HUD apparaît et que la scène 3D reste visible | À exécuter |
+| Accélération et relâchement | Maintenir W / flèche haut, relâcher et vérifier une décélération progressive | À exécuter |
+| Freinage et marche arrière | Freiner depuis plusieurs vitesses, vérifier le feu arrière puis la marche arrière à l'arrêt | À exécuter |
+| Virage et inclinaison | Tourner à gauche/droite à différentes vitesses et observer le châssis | À exécuter |
 | Suspensions | Accélérer et freiner ; observer l'avant et l'arrière | À exécuter |
-| Surface | Comparer la conduite sur route, trottoir et terrain hors chaussée | À exécuter |
-| Obstacles | Approcher bâtiments, arbres, voitures et mobilier | À exécuter |
-| Caméras | Appuyer sur C et utiliser le bouton de caméra | À exécuter |
-| Pause | Appuyer sur Échap puis reprendre | À exécuter |
-| Perte de focus | Changer d'onglet pendant une balade, vérifier la pause automatique | À exécuter |
-| Garage | Ouvrir le garage et changer la couleur | À exécuter |
-| Paramètres | Modifier qualité, son et vibration | À exécuter |
-| Mini-carte | Rouler et vérifier la position / orientation du marqueur | À exécuter |
+| Surface et obstacles | Comparer route, trottoir, terrain hors chaussée et collisions contre les obstacles | À exécuter |
+| Caméras | Utiliser C, le bouton caméra et les commandes tactiles | À exécuter |
+| Pause et reprise | Appuyer sur Échap, le bouton pause, puis reprendre | À exécuter |
+| Perte de focus | Changer d'onglet pendant une balade ; vérifier pause et remise à zéro des entrées | À exécuter |
+| Garage et catalogue | Acheter un modèle accessible, le sélectionner, changer sa couleur et recharger | À exécuter |
+| Missions | Accepter, annuler, terminer une mission de visite et une mission de distance | À exécuter |
+| Profil local | Recharger le navigateur et vérifier crédits, XP, modèle, couleur et commandes | À exécuter |
+| Paramètres | Modifier qualité, son, vibration et vérifier leur persistance | À exécuter |
+| Mini-carte et HUD | Rouler et vérifier position, orientation, horloge, batterie et vitesse | À exécuter |
+
+## Contrôle visuel du design
+
+| Test | Procédure | État |
+| --- | --- | --- |
+| Cohérence graphique | Comparer menu, garage, catalogue, missions, paramètres, HUD et pause : palette, rayons, bordures, ombres et typographie | À exécuter |
+| Hiérarchie et lisibilité | Vérifier que vitesse, batterie, mission, crédits et boutons restent immédiatement lisibles | À exécuter |
+| États des commandes | Vérifier focus clavier, survol souris, appui tactile, sélection et désactivation | À exécuter |
+| Réduction des animations | Activer « réduire les animations » dans le système et vérifier l'interface | À exécuter |
+| Mobile et tablette | Vérifier que le design reste cohérent sans éléments coupés ou qui se chevauchent | À exécuter |
+
+## Remappage clavier
+
+| Test | Procédure | État |
+| --- | --- | --- |
+| Modifier une touche | Cliquer sur une action, appuyer sur une touche valide et tester la conduite | À exécuter |
+| Refuser les conflits | Affecter une touche déjà attribuée à une autre action | À exécuter |
+| Annuler la capture | Cliquer sur une action puis appuyer sur Échap | À exécuter |
+| Perte de focus | Démarrer une capture, changer d'onglet et revenir | À exécuter |
+| Persistance | Modifier une touche, recharger puis vérifier le choix | À exécuter |
+| Réinitialiser | Rétablir les touches par défaut et vérifier WASD, flèches, C et Échap | À exécuter |
 
 ## Matrice appareils
 
 | Appareil / entrée | Vérification | État |
 | --- | --- | --- |
-| PC — clavier et souris | Toutes les commandes et redimensionnements | À exécuter |
+| PC — clavier et souris | Toutes les commandes, paramètres et redimensionnements | À exécuter |
 | PC — manette | Accélération, freinage, direction, déconnexion | À exécuter |
-| Téléphone — tactile | Commandes tactiles, rotation, encoches, portrait/paysage | À exécuter |
-| Tablette — tactile | HUD et commandes aux deux orientations | À exécuter |
+| Téléphone — tactile | Quatre boutons de conduite, caméra, pause, relâchement et plusieurs doigts | À exécuter |
+| Téléphone — portrait/paysage | Zones sûres, tailles des commandes, HUD et mini-carte | À exécuter |
+| Tablette — tactile | Tailles des commandes et HUD aux deux orientations | À exécuter |
+| Petit écran tactile | Vérifier qu'aucun groupe de commandes ne déborde ou ne se chevauche | À exécuter |
 | Appareil modeste | Qualité basse et stabilité | À exécuter |
+
+## Règle de conservation et de non-régression
+
+Avant chaque livraison, comparer la liste des fonctions et éléments visuels existants avec la version modifiée. Le menu, le garage, le catalogue, les missions, le profil local, les touches, les commandes tactiles, la manette, les couleurs, la caméra, le HUD, la mini-carte, le cycle jour/nuit, l'audio, les piétons, les bâtiments et les routes ne doivent pas disparaître par effet secondaire.
+
+Toute suppression doit être justifiée, annoncée et compensée. Si une fonction existante échoue après modification, corriger la régression avant de poursuivre.
+
+Les tests structurels et unitaires ne remplacent pas les essais réels dans un navigateur. Les essais PC, manette, téléphone et tablette restent marqués « À exécuter » tant qu'ils n'ont pas été observés.
 
 ## Règles de validation
 

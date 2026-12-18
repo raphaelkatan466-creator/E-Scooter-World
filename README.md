@@ -1,10 +1,10 @@
 # E-Scooter World 🛴
 
-**Un jeu de conduite 3D de trottinette électrique, jouable directement dans le navigateur.**
+**Un jeu de conduite et d'exploration 3D de trottinette électrique, jouable directement dans le navigateur.**
 
-E-Scooter World est un projet indépendant en développement. Son ambition est de réunir une conduite agréable, un quartier urbain vivant, un garage personnalisable et, progressivement, un vaste monde ouvert. Il s'inspire des qualités générales des jeux de conduite et de simulation, tout en développant son propre univers, ses propres modèles et ses propres systèmes.
+E-Scooter World est un projet indépendant en développement. Son objectif est de proposer une conduite agréable, une ville cohérente, plusieurs trottinettes, un garage fonctionnel et, progressivement, un monde ouvert plus vaste.
 
-> **Version actuelle : prototype jouable 0.3.0 (première amélioration de la simulation de conduite).** Cette version propose une première zone de démonstration ; le monde ouvert complet, les missions et le multijoueur sont encore en développement.
+> **Version actuelle : prototype jouable 0.4.2.** Cette version comprend une première zone urbaine, une simulation de conduite simplifiée, un profil solo local, un catalogue initial de véhicules, des missions, des commandes configurables et des contrôles tactiles. Le monde ouvert étendu, les améliorations mécaniques détaillées, les comptes en ligne et le multijoueur restent à développer. La direction visuelle du prototype utilise une identité sombre, urbaine et premium, avec une interface responsive et des effets mesurés.
 
 ## Jouer en ligne
 
@@ -25,7 +25,7 @@ Python 3 et une connexion Internet sont nécessaires. Three.js et certaines ress
 
 ## Commandes
 
-| Action | Commande |
+| Action | Commande initiale |
 | --- | --- |
 | Accélérer | `W` ou `↑` |
 | Freiner / marche arrière à l'arrêt | `S` ou `↓` |
@@ -34,29 +34,35 @@ Python 3 et une connexion Internet sont nécessaires. Three.js et certaines ress
 | Changer de caméra | `C` |
 | Mettre en pause | `Échap` |
 
-Le prototype prévoit des commandes tactiles pour mobile et tablette ainsi qu'une prise en charge des manettes compatibles avec l'API Gamepad du navigateur.
+Les touches principales, la caméra et la pause peuvent être modifiées dans **Paramètres → Commandes clavier**. Les flèches restent disponibles comme commandes alternatives. Le panneau permet aussi de rétablir les touches par défaut.
 
-## Contenu du prototype
+Sur téléphone et tablette, les commandes tactiles comprennent la direction, le frein, l'accélération, la caméra et la pause. Une prise en charge initiale des manettes compatibles avec l'API Gamepad du navigateur est également présente.
 
-- Scène 3D temps réel construite avec **Three.js**.
-- Menu d'accueil, garage, paramètres et interface de conduite.
-- Première zone urbaine avec routes, trottoirs, bâtiments, vitrines, balcons, enseignes, éclairage, arbres et mobilier.
+## Contenu déjà présent
+
+- Scène 3D temps réel avec **Three.js**.
+- Menu d'accueil, garage, paramètres, missions, HUD et pause.
+- Première zone urbaine avec routes, marquages, trottoirs, passages piétons, bâtiments, vitrines, balcons, enseignes, éclairage, arbres et mobilier.
 - Piétons animés et véhicules décoratifs.
-- Trottinette 3D et pilote, roues animées, détails mécaniques, éclairage et peinture personnalisable.
-- Conduite avec accélération progressive, freinage, marche arrière, direction et collisions de jeu.
+- Trottinette 3D et pilote stylisé, roues animées, détails mécaniques, éclairage et peinture personnalisable.
+- Conduite avec accélération progressive, freinage, marche arrière, direction, suspensions visuelles et collisions simplifiées.
 - Caméra à la troisième personne et vue pilote.
-- Interface de vitesse, batterie de jeu, horloge du monde et mini-carte.
-- Réglages graphiques pour adapter les performances.
+- Interface de vitesse, batterie de jeu, horloge et mini-carte.
+- Catalogue de quatre modèles de trottinettes, achat et sélection avec crédits et niveaux.
+- Missions de découverte et de distance, progression en XP et récompenses.
+- Profil solo local : crédits, niveau, véhicules, couleurs, paramètres et commandes.
+- Réglages graphiques et son moteur synthétique.
 
 ## Feuille de route
 
-1. Stabiliser les sensations de conduite, les collisions et les contrôles.
-2. Agrandir la zone urbaine avec des rues, commerces, parkings et points d'intérêt cohérents.
-3. Ajouter plusieurs modèles de trottinettes et un garage plus complet.
-4. Développer missions, progression, achats et personnalisation.
-5. Construire de nouvelles régions : centre-ville, campagne, littoral, montagne et zone industrielle.
-6. Ajouter météo, trafic et activités.
-7. Étudier une architecture serveur pour les comptes, les sauvegardes en ligne et le multijoueur.
+1. Continuer de stabiliser les sensations de conduite, les collisions et les contrôles sur chaque appareil.
+2. Améliorer le modèle 3D du scooter et du pilote, leurs animations et les matériaux.
+3. Agrandir la zone urbaine avec des rues, commerces, parkings et points d'intérêt cohérents.
+4. Développer les pièces, améliorations et fonctions d'atelier du garage.
+5. Étendre les missions, activités, progression et économie.
+6. Construire de nouvelles régions : centre-ville, campagne, littoral, montagne et zone industrielle.
+7. Ajouter météo, circulation et interactions du monde.
+8. Étudier une architecture serveur sûre pour les comptes, les sauvegardes en ligne et le multijoueur.
 
 ## Cahier des charges maître
 
@@ -68,11 +74,12 @@ Le document directeur qui décrit la vision complète, les fonctionnalités cibl
 - [Journal des modifications](CHANGELOG.md)
 - [Grille de tests](docs/TESTS.md)
 
-## Technologies
+## Technologies et organisation
 
 - HTML, CSS et JavaScript
 - [Three.js](https://threejs.org/) pour le rendu 3D
-- Modules JavaScript et ressources externes chargés depuis CDN
+- Module `src/gameplay/progression.mjs` pour le profil solo, les achats, les missions et les contrôles
+- Tests automatiques Node.js dans `tests/`
 - GitHub Actions et GitHub Pages pour le déploiement web statique
 
 ## Structure
@@ -80,14 +87,19 @@ Le document directeur qui décrit la vision complète, les fonctionnalités cibl
 ```text
 E-Scooter-World/
 ├── .github/workflows/deploy-pages.yml
-├── src/main.js
+├── docs/
+├── src/
+│   ├── gameplay/progression.mjs
+│   └── main.js
+├── tests/
 ├── index.html
 ├── styles.css
 ├── start.bat
-└── README.md
+├── README.md
+└── CHANGELOG.md
 ```
 
-Le workflow GitHub Actions tente de publier automatiquement le site à chaque mise à jour de `main`.
+Le workflow GitHub Actions vérifie la syntaxe, exécute les tests automatiques puis tente de publier le site à chaque mise à jour de `main`.
 
 ## Activer GitHub Pages
 
@@ -97,8 +109,8 @@ Le workflow GitHub Actions tente de publier automatiquement le site à chaque mi
 
 ## Limites actuelles
 
-Cette version est un prototype. La ville est une première zone compacte ; les piétons sont décoratifs et le trafic reste limité. Les missions, les achats, les autres trottinettes, les comptes, les sauvegardes en ligne et le multijoueur ne sont pas encore développés. La physique est une simulation de jeu simplifiée et ne constitue pas un modèle technique d'un véhicule réel.
+La ville est encore une zone compacte ; les piétons et véhicules sont principalement décoratifs. La physique est une simulation de jeu simplifiée et ne constitue pas un modèle technique d'un véhicule réel. Le profil est stocké localement sur l'appareil : il n'existe pas encore de compte, de synchronisation cloud ou de multijoueur. Le garage et le catalogue ne couvrent pas encore toutes les pièces, améliorations et personnalisations du cahier des charges.
 
 ## Description courte proposée
 
-Jeu 3D de trottinette électrique en monde ouvert : conduite, exploration, garage et quartier urbain, jouable dans le navigateur. Prototype indépendant en développement avec Three.js.
+Jeu 3D de trottinette électrique : conduite, exploration, garage et missions dans une ville en construction, jouable directement dans le navigateur.

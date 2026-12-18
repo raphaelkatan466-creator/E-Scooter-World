@@ -26,6 +26,9 @@ export function normalizeControls(raw){
   for(let i=0;i<CONTROL_ACTIONS.length;i++){
     const action=CONTROL_ACTIONS[i],candidate=raw&&typeof raw[action]==='string'?raw[action]:'';
     let selected=VALID_CODES.test(candidate)&&!used.has(candidate)?candidate:'';
+    // Restore this action's own default before borrowing a generic fallback key.
+    const preferred=DEFAULT_CONTROLS[action];
+    if(!selected&&!used.has(preferred))selected=preferred;
     if(!selected)selected=FALLBACK_CODES.find(code=>!used.has(code));
     controls[action]=selected;used.add(selected);
   }
