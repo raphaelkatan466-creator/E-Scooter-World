@@ -63,6 +63,15 @@ test('Les systèmes de jeu existants sont toujours présents', () => {
   }
 });
 
+test('Le design conserve une identité cohérente et accessible', () => {
+  for (const token of ['--accent-soft','--surface-glass','--radius-panel','--radius-control']) {
+    assert.ok(css.includes(token), 'Jeton de design manquant : ' + token);
+  }
+  assert.ok(css.includes(':focus-visible'), 'États de focus clavier absents');
+  assert.ok(css.includes('prefers-reduced-motion:reduce'), 'Respect de la réduction des animations absent');
+  assert.ok(css.includes('linear-gradient'), 'Les surfaces stylées doivent conserver leurs traitements visuels');
+});
+
 test('Le tactile prend en charge les zones sûres et le mode paysage', () => {
   assert.match(css, /pointer:\s*coarse/);
   assert.match(css, /safe-area-inset-(top|bottom|left|right)/);
