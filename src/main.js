@@ -888,7 +888,7 @@ document.querySelector('#pause-button').addEventListener('click',pauseGame);
 document.querySelector('#resume-button').addEventListener('click',resumeGame);
 document.querySelector('#pause-garage-button').addEventListener('click',()=>{ui.pause.classList.add('hidden');renderGarage();ui.garage.classList.remove('hidden');});
 document.querySelector('#quit-button').addEventListener('click',showMenu);
-document.querySelector('#settings-button').addEventListener('click',()=>{ui.settings.classList.remove('hidden');});
+document.querySelector('#settings-button').addEventListener('click',()=>{renderKeyBindings();ui.settings.classList.remove('hidden');});
 document.querySelector('#quality-select').addEventListener('change',e=>{setQuality(e.target.value);persistProfile();});
 document.querySelector('#sound-toggle').addEventListener('change',e=>{state.sound=e.target.checked;if(!state.sound&&engineGain&&audioContext)engineGain.gain.setTargetAtTime(.0001,audioContext.currentTime,.1);if(state.sound)initAudio();persistProfile();});
 document.querySelector('#vibration-toggle').addEventListener('change',e=>{state.vibration=e.target.checked;persistProfile();});
@@ -950,7 +950,7 @@ window.addEventListener('blur',()=>{
   if(state.mode==='playing')pauseGame();
 });
 document.querySelector('#reset-keybinds').addEventListener('click',()=>{profile.settings.controls={...DEFAULT_CONTROLS};state.controls={...DEFAULT_CONTROLS};rebuildKeyMap();persistProfile();state.waitingForBinding=null;renderKeyBindings();toast('Touches par défaut restaurées.');});
-document.querySelector('#settings-button').addEventListener('click',renderKeyBindings);
+
 document.querySelector('#touch-pause-button').addEventListener('click',pauseGame);
 for(const btn of document.querySelectorAll('[data-control]')){
   const control=btn.dataset.control;
