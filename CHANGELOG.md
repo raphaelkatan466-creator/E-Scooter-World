@@ -2,6 +2,13 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.4.15 — 19 décembre 2026
+
+### Repérage de quartier dynamique
+- Ajout d'un nom de quartier mis à jour en temps réel dans le HUD selon la position du joueur.
+- Distinction du centre, de l'est et de l'ouest pour rendre l'exploration de la carte étendue plus lisible.
+- Test de régression sur le marqueur de quartier.
+
 ## 0.4.14 — 19 décembre 2026
 
 ### Recharge interactive aux bornes
