@@ -1189,16 +1189,23 @@ function updateClock(dt){
   state.gameMinutes=(state.gameMinutes+dt*.45)%1440;
   const hrs=Math.floor(state.gameMinutes/60),mins=Math.floor(state.gameMinutes%60);
   ui.clock.textContent=String(hrs).padStart(2,'0')+':'+String(mins).padStart(2,'0');
-  const daylight=Math.max(0,Math.sin((state.gameMinutes/1440)*Math.PI));
-  sun.intensity=1.0+daylight*2.35;hemi.intensity=.7+daylight*1.25;fill.intensity=.15+daylight*.45;
-  const dusk=THREE.MathUtils.clamp((daylight-.08)/.25,0,1);
-  const nightSky=new THREE.Color(0x172b3b), daySky=new THREE.Color(0xa6c2c8);
-  const sky=nightSky.lerp(daySky,dusk);
+  // Smooth daylight curve with a long night, morning/evening transition and midday peak.
+  const dayPhase=state.gameMinutes/1440;
+  const sunHeight=Math.sin((dayPhase-.25)*Math.PI*2);
+  const daylight=THREE.MathUtils.clamp((sunHeight+.16)/.82,0,1);
+  const dusk=THREE.MathUtils.smoothstep(daylight,.06,.42);
+  sun.intensity=.12+daylight*2.85;
+  hemi.intensity=.34+daylight*1.48;
+  fill.intensity=.08+daylight*.52;
+  const nightSky=new THREE.Color(0x101c2a),daySky=new THREE.Color(0xa6c2c8),horizon=new THREE.Color(0xe4b99a);
+  const sky=nightSky.clone().lerp(daySky,dusk).lerp(horizon,Math.max(0,1-Math.abs(daylight-.22)/.22)*.18);
   scene.background.copy(sky);scene.fog.color.copy(sky);
-  sun.position.set(-65,25+daylight*80,-35);
-  for(const lamp of scene.userData.streetLamps||[]) lamp.intensity=(1-daylight)*.95;
+  sun.position.set(-65,8+daylight*92,-35);
+  for(const lamp of scene.userData.streetLamps||[])lamp.intensity=THREE.MathUtils.damp(lamp.intensity,(1-daylight)*1.05,2.4,dt);
+  headSpot.intensity=daylight<.22?3.5:0;
+  headlight.emissiveIntensity=daylight<.22?1.8:.35;
+  redLight.emissiveIntensity=state.mode==='playing'&&pressed('brake')?2.8:1.4;
 }
-
 // Menu camera shows the vehicle before entering the game.
 const clock=new THREE.Clock();
 const PHYSICS_STEP=1/120;
