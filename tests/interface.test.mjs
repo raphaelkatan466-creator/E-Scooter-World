@@ -37,7 +37,7 @@ test('Les commandes tactiles principales existent une fois chacune', () => {
 });
 
 test('Le remappage couvre toutes les actions configurées', () => {
-  assert.deepEqual(CONTROL_ACTIONS, ['accelerate','brake','left','right','pause']);
+  assert.deepEqual(CONTROL_ACTIONS, ['accelerate','brake','left','right','wheelie','eco','normal','sport','pause']);
   assert.ok(js.includes('assignControl(profile,binding,e.code)'));
   assert.ok(js.includes("document.querySelector('#reset-keybinds')"));
   assert.ok(js.includes('rebuildKeyMap()'));
@@ -120,9 +120,9 @@ test('Le tactile prend en charge les zones sûres et le mode paysage', () => {
 test('La conduite gagne une physique de roue avant levée et une commande de stunt', () => {
   assert.ok(js.includes("pressed('wheelie')&&throttle&&!brake"), 'La figure doit demander accélération et commande dédiée');
   assert.ok(js.includes('state.wheelieCharge=THREE.MathUtils.damp'), 'La montée progressive de charge du wheelie manque');
-  assert.ok(js.includes('wheelieEligible?THREE.MathUtils.clamp(.04+state.wheelieCharge*.23+accelAssist*.045,0,.285):0'), 'Le wheelie doit dépendre de la vitesse et de la montée en charge');
-  assert.ok(js.includes('state.wheelieAngle,-.055,.30'), 'Le châssis doit réagir visuellement à la roue avant levée');
-  assert.ok(js.includes("if(e.code==='Space'&&state.mode==='playing')"), 'La touche Espace doit déclencher la commande en jeu');
+  assert.ok(js.includes('wheelieEligible?THREE.MathUtils.clamp(.055+state.wheelieCharge*.29+accelAssist*.065+riderBalance*.10,0,.39):0'), 'Le wheelie doit dépendre de la vitesse, de la montée en charge et de l’équilibre');
+  assert.ok(js.includes('state.wheelieAngle*1.12,-.055,.43'), 'Le châssis doit réagir visuellement à la roue avant levée');
+  assert.ok(js.includes("if(action==='wheelie'&&state.mode==='playing')"), 'La touche du wheelie doit déclencher la commande en jeu');
   assert.ok(html.includes('data-control="wheelie"'), 'Commande tactile de wheelie manquante');
   assert.ok(css.includes('.wheelie-button'), 'La commande tactile doit avoir un style dédié et responsive');
   assert.ok(js.includes('state.traction=THREE.MathUtils.damp'), 'La simulation doit suivre progressivement l’adhérence de surface');
