@@ -4,7 +4,7 @@
 
 E-Scooter World est un projet indépendant en développement. Son objectif est de proposer une conduite agréable, une ville cohérente, plusieurs trottinettes, un garage fonctionnel et, progressivement, un monde ouvert plus vaste.
 
-> **Version actuelle : prototype jouable 0.4.10.** Cette version comprend une première zone urbaine, une première simulation enrichie (inertie, adhérence progressive, suspension et inclinaison) avec une figure de wheelie contrôlée en jeu, un profil solo local, 12 jetons lumineux à collectionner avec récompenses persistantes, 4 badges de découverte, une mission de chasse aux jetons, une course urbaine à checkpoints chronométrés avec record personnel et récompenses, une place urbaine et une station de recharge comme points d'intérêt, un catalogue initial de véhicules, des missions, des commandes configurables, des contrôles tactiles et une caméra cockpit à la première personne relevée pour mieux voir la route, guidon et écran LCD 3D affichant la vitesse et la batterie en direct, regard libre par glissement souris/tactile, compteur HUD gradué en km/h, suspension et roues animées, posture du pilote qui réagit à l'accélération et aux virages, animation de sortie de cockpit vers une position à pied après un arrêt complet puis retour progressif en accélérant, wheelie de jeu progressif lié à la vitesse et à l'accélération, et petit saut virtuel. Le rendu de la scène 3D a reçu un correctif de la boucle d'animation. Le monde ouvert étendu, les améliorations mécaniques détaillées, les comptes en ligne et le multijoueur restent à développer. La direction visuelle du prototype utilise une identité sombre, urbaine et premium, avec une interface responsive et des effets mesurés. L'objectif visuel est une finition remarquable et cohérente sur tous les écrans, qui sera validée par des comparaisons réelles dans le navigateur.
+> **Version actuelle : prototype jouable 0.4.10.** Cette version comprend une première zone urbaine, une première simulation enrichie (inertie, adhérence progressive, suspension et inclinaison) avec une figure de wheelie contrôlée en jeu, un profil solo local, 18 jetons lumineux à collectionner avec récompenses persistantes, 4 badges de découverte, une mission de chasse aux jetons, une course urbaine à checkpoints chronométrés avec record personnel et récompenses, une place urbaine et une station de recharge comme points d'intérêt, un catalogue initial de véhicules, des missions, des commandes configurables, des contrôles tactiles et une caméra cockpit à la première personne relevée pour mieux voir la route, guidon et écran LCD 3D affichant la vitesse et la batterie en direct, regard libre par glissement souris/tactile, compteur HUD gradué en km/h, suspension et roues animées, posture du pilote qui réagit à l'accélération et aux virages, animation de sortie de cockpit vers une position à pied après un arrêt complet puis retour progressif en accélérant, wheelie de jeu progressif lié à la vitesse et à l'accélération, et petit saut virtuel. Le rendu de la scène 3D a reçu un correctif de la boucle d'animation. Le monde ouvert étendu, les améliorations mécaniques détaillées, les comptes en ligne et le multijoueur restent à développer. La direction visuelle du prototype utilise une identité sombre, urbaine et premium, avec une interface responsive et des effets mesurés. L'objectif visuel est une finition remarquable et cohérente sur tous les écrans, qui sera validée par des comparaisons réelles dans le navigateur.
 
 ## Jouer en ligne
 
@@ -65,6 +65,12 @@ Sur téléphone et tablette, les commandes tactiles comprennent la direction, le
 - Ajout de deux avenues, de rues transversales, de trottoirs, de marquages et de façades cohérentes.
 - Ajout d'un petit parc de quartier avec chemin, bancs et arbres.
 - Cette extension reste une première étape d'expansion : la grande ville ouverte, le trafic IA avancé et les véhicules conduisibles restent à développer.
+
+## Version 0.4.13 — Activités du quartier Est
+
+- Ajout de six collectibles persistants dans le nouveau quartier et le parc.
+- Ajout d'une mission de découverte du parc Est avec destination et récompense.
+- La collection et son badge final s'adaptent maintenant au catalogue complet de 18 jetons.
 
 ## Feuille de route
 
