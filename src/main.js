@@ -1173,17 +1173,24 @@ function updateCamera(dt){
 function getGpsTarget(){const mission=profile.activeMission?getMissionById(profile.activeMission.id):null;if(!mission)return null;if(mission.target.type==='visit')return{x:mission.target.x,z:mission.target.z};if(mission.target.type==='tokens'){let best=null,bestDistance=Infinity;for(const token of cityTokens){if(!token.visible)continue;const d=Math.hypot(token.position.x-scooterRoot.position.x,token.position.z-scooterRoot.position.z);if(d<bestDistance){bestDistance=d;best={x:token.position.x,z:token.position.z};}}return best;}return null;}
 function drawMinimap(){
   const c=ui.minimap,ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
-  ctx.fillStyle='rgba(25,39,42,.96)';ctx.fillRect(0,0,c.width,c.height);
-  const scale=0.52,cx=c.width/2,cy=c.height/2;const px0=scooterRoot.position.x,pz0=scooterRoot.position.z,toX=x=>cx+(x-px0)*scale,toY=z=>cy-(z-pz0)*scale;
-  // Street grid and blocks, in world-relative coordinates.
-  ctx.strokeStyle='#65716d';ctx.lineWidth=7;
-  ctx.beginPath();ctx.moveTo(cx-45,cy);ctx.lineTo(cx+45,cy);ctx.moveTo(cx,cy-68);ctx.lineTo(cx,cy+68);ctx.moveTo(cx-45,cy-33);ctx.lineTo(cx+45,cy-33);ctx.moveTo(cx-45,cy+34);ctx.lineTo(cx+45,cy+34);ctx.stroke();
+  const cx=c.width/2,cy=c.height/2,scale=.48,px0=scooterRoot.position.x,pz0=scooterRoot.position.z;
+  const toX=x=>cx+(x-px0)*scale,toY=z=>cy-(z-pz0)*scale;
+  ctx.fillStyle='#19272a';ctx.fillRect(0,0,c.width,c.height);
+  // Draw simplified connected streets and district outline in map space.
+  ctx.strokeStyle='#465650';ctx.lineWidth=7;ctx.lineCap='round';
+  ctx.beginPath();
+  for(const z of [-82,-24,42,105,-190,-262]){ctx.moveTo(toX(-90),toY(z));ctx.lineTo(toX(190),toY(z));}
+  for(const x of [0,105,145]){ctx.moveTo(toX(x),toY(-330));ctx.lineTo(toX(x),toY(140));}
+  ctx.stroke();
   ctx.fillStyle='rgba(182,194,175,.22)';
-  for(const bx of [-25,25,-52,52])for(const bz of [-108,-57,-1,66,119]){const xx=cx+(bx-scooterRoot.position.x)*scale,yy=cy-(bz-scooterRoot.position.z)*scale;ctx.fillRect(xx-4,yy-5,8,10);}
-  for(const gate of raceGates){if(!gate.visible)continue;const gx=cx+(gate.position.x-scooterRoot.position.x)*scale,gy=cy-(gate.position.z-scooterRoot.position.z)*scale;ctx.fillStyle='#65e5ff';ctx.beginPath();ctx.arc(gx,gy,4,0,Math.PI*2);ctx.fill();}
-  for(const token of cityTokens){if(!token.visible)continue;const tx=cx+(token.position.x-scooterRoot.position.x)*scale,ty=cy-(token.position.z-scooterRoot.position.z)*scale;ctx.fillStyle='#d4ff64';ctx.beginPath();ctx.arc(tx,ty,3,0,Math.PI*2);ctx.fill();}
-  const gps=getGpsTarget(),gpsEl=document.getElementById('gps-line');if(gps){const gx=(gps.x-px0)*scale,gy=-(gps.z-pz0)*scale,far=Math.max(Math.abs(gx),Math.abs(gy)),limit=c.width/2-9,k=far>limit?limit/far:1;ctx.strokeStyle='rgba(101,229,255,.55)';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+gx*k,cy+gy*k);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#65e5ff';ctx.beginPath();ctx.arc(cx+gx*k,cy+gy*k,5,0,Math.PI*2);ctx.fill();if(gpsEl){gpsEl.textContent='GPS · '+Math.round(Math.hypot(gps.x-px0,gps.z-pz0))+' m';gpsEl.classList.remove('hidden');}}else if(gpsEl)gpsEl.classList.add('hidden');
-  const px=cx,py=cy;ctx.save();ctx.translate(px,py);ctx.rotate(-state.heading);ctx.fillStyle='#d4ff64';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
+  for(const [x,z,w,d] of [...buildingSpecs.map(s=>[s[0],s[1],s[2],s[3]]),...waterfrontSpecs.map(s=>[s[0],s[1],s[2],s[3]])]){
+    const xx=toX(x),yy=toY(z);ctx.fillRect(xx-w*scale/2,yy-d*scale/2,w*scale,d*scale);
+  }
+  for(const gate of raceGates){if(!gate.visible)continue;const gx=toX(gate.position.x),gy=toY(gate.position.z);ctx.fillStyle='#65e5ff';ctx.beginPath();ctx.arc(gx,gy,4,0,Math.PI*2);ctx.fill();}
+  for(const token of cityTokens){if(!token.visible)continue;const tx=toX(token.position.x),ty=toY(token.position.z);ctx.fillStyle='#d4ff64';ctx.beginPath();ctx.arc(tx,ty,3,0,Math.PI*2);ctx.fill();}
+  const gps=getGpsTarget(),gpsEl=document.getElementById('gps-line');
+  if(gps){const gx=(gps.x-px0)*scale,gy=-(gps.z-pz0)*scale,far=Math.max(Math.abs(gx),Math.abs(gy)),limit=c.width/2-9,k=far>limit?limit/far:1;ctx.strokeStyle='rgba(101,229,255,.55)';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+gx*k,cy+gy*k);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#65e5ff';ctx.beginPath();ctx.arc(cx+gx*k,cy+gy*k,5,0,Math.PI*2);ctx.fill();if(gpsEl){gpsEl.textContent='GPS · '+Math.round(Math.hypot(gps.x-px0,gps.z-pz0))+' m';gpsEl.classList.remove('hidden');}}else if(gpsEl)gpsEl.classList.add('hidden');
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(-state.heading);ctx.fillStyle='#d4ff64';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
   ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.strokeRect(.5,.5,c.width-1,c.height-1);
 }
 function updateClock(dt){
