@@ -42,7 +42,7 @@
         </div>
         <div class="menu-footnote"><span class="pulse-dot"></span> MONDE OUVERT · SIMULATION 3D</div>
       </div>
-      <div class="menu-bottom"><span>VERSION 0.4.8 · EXPLORATION & COLLECTION</span><span>UN JEU EN CONSTRUCTION</span></div>
+      <div class="menu-bottom"><span>VERSION 0.4.11 · CONTRÔLES & WHEELIE</span><span>UN JEU EN CONSTRUCTION</span></div>
     </section>
 
     <section id="garage-panel" class="floating-panel hidden">
@@ -66,7 +66,7 @@
         <button class="swatch" data-color="#c48e42" style="--swatch:#c48e42" aria-label="Sable"></button>
       </div>
       <div class="garage-stats"><div><span>VITESSE DE JEU</span><b id="garage-speed">45 KM/H</b></div><div><span>AUTONOMIE DE JEU</span><b id="garage-range">72 KM</b></div><div><span>PUISSANCE DE JEU</span><b id="garage-power">1 000 W</b></div></div>
-      <div id="scooter-catalog" class="catalog-list" aria-live="polite"></div>
+      <div id="scooter-catalog" class="catalog-list" aria-live="polite"></div><div class="color-label">ATELIER · PIÈCES DE LA TROTTINETTE ACTIVE</div><div id="garage-parts" class="catalog-list" aria-live="polite"></div>
       <button id="garage-ride-button" class="primary-button full-button"><span>ESSAYER CETTE TROTTINETTE</span><b>↗</b></button>
       <p class="tiny-note">Caractéristiques fictives pour le prototype de jeu.</p>
     </section>
@@ -91,14 +91,15 @@
     </section>
 
     <section id="hud" class="hud hidden" aria-live="off">
-      <div class="hud-top-left"><div class="hud-brand"><span class="brand-symbol small">E</span><span>E-SCOOTER <b>WORLD</b></span></div><div class="location-chip"><i></i> QUARTIER CENTRAL</div></div>
-      <div class="speed-card"><div class="speed-top"><span>VITESSE</span><span class="speed-unit">KM/H</span></div><div class="speed-value"><span id="speed-value">0</span><small>km/h</small></div><div class="speed-meter"><span id="speed-meter-fill"></span></div><div class="speed-scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div><div class="speed-bottom"><span id="hud-scooter-name">STREET X1</span><span id="drive-state">À L'ARRÊT</span></div></div>
+      <div class="hud-top-left"><div class="hud-brand"><span class="brand-symbol small">E</span><span>E-SCOOTER <b>WORLD</b></span></div><div class="location-chip"><i></i> <span id="district-label">QUARTIER CENTRAL</span></div></div>
+      <div class="speed-card"><div class="speed-top"><span>VITESSE</span><span class="speed-unit">KM/H</span></div><div class="speed-value"><span id="speed-value">0</span><small>km/h</small></div><div class="speed-meter"><span id="speed-meter-fill"></span></div><div class="speed-scale" aria-hidden="true"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div>
+      <div class="speed-mode-panel"><span class="speed-mode-caption">PUISSANCE MOTEUR</span><div class="speed-mode-buttons"><button data-speed-mode="0" aria-pressed="false">1 · ECO</button><button data-speed-mode="1" class="active" aria-pressed="true">2 · NORMAL</button><button data-speed-mode="2" aria-pressed="false">3 · SPORT</button></div><small id="speed-mode-label">NORMAL · MAX 45 KM/H</small></div><div class="speed-bottom"><span id="hud-scooter-name">STREET X1</span><span id="drive-state">À L'ARRÊT</span></div></div>
       <div class="hud-right"><div class="battery-card"><span>BATTERIE</span><div class="battery-line"><b id="battery-value">98%</b><div class="battery-icon"><i></i></div></div></div><div class="weather-card"><span id="weather-icon">☀</span><div><b id="weather-label">TEMPS CLAIR</b><small id="clock-label">14:30</small></div></div></div>
       <div class="objective-card"><span class="objective-icon">✦</span><div><b id="objective-title">EXPLOREZ LE QUARTIER</b><small id="objective-description">Acceptez une mission ou découvrez librement la ville.</small></div></div><div id="race-status" class="race-status hidden"><div><span>COURSE URBAINE</span><b id="race-checkpoint">CHECKPOINT 1 / 5</b></div><strong id="race-time">00:00.0</strong><small id="race-record">RECORD : --:--.-</small></div>
-      <div class="hud-profile"><span>NIV. <b id="hud-level">1</b></span><span><b id="hud-credits">1 000</b> CR</span><span class="hud-token-chip">✦ <b id="hud-token-count">0/12</b></span></div>
-      <canvas id="minimap" width="180" height="180" aria-label="Mini-carte"></canvas>
+      <div class="hud-profile"><span>NIV. <b id="hud-level">1</b></span><span><b id="hud-credits">1 000</b> CR</span><span class="hud-token-chip">✦ <b id="hud-token-count">0/18</b></span></div>
+      <div id="gps-line" class="gps-line hidden" role="status">GPS</div><canvas id="minimap" width="180" height="180" aria-label="Mini-carte"></canvas>
       <div class="hud-bottom-left"><button id="settings-button" class="hud-button"><span>⚙</span> OPTIONS</button><button id="hud-missions-button" class="hud-button"><span>✦</span> MISSIONS</button><button id="race-button" class="hud-button race-start-button"><span>◷</span> COURSE</button></div>
-      <div class="hud-bottom-right"><div class="control-hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>POUR CONDUIRE</span></div><div class="pause-indicator"><span></span> EXPLORATION LIBRE</div></div>
+      <div class="hud-bottom-right"><div class="control-hint"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd><span>CONDUITE</span><kbd>ESPACE</kbd><span>WHEELIE</span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><span>MODES</span><kbd>R</kbd><span>RECHARGE À LA BORNE</span></div><div class="pause-indicator"><span></span> EXPLORATION LIBRE</div></div>
       <button id="look-toggle-button" class="look-toggle-button" type="button" aria-pressed="true" aria-label="Désactiver le regard à la souris ou au toucher">REGARD : ON</button>
     </section>
 
@@ -108,7 +109,7 @@
 
     <div id="touch-controls" class="touch-controls hidden">
       <div class="touch-steering"><button data-control="left" aria-label="Tourner à gauche">‹</button><button data-control="right" aria-label="Tourner à droite">›</button></div>
-      <div class="touch-driving"><button data-control="brake" class="brake-button">FREIN</button><button data-control="accelerate" class="accelerate-button">ACCÉLÉRER</button><button data-control="wheelie" class="wheelie-button">ÉQUILIBRE</button><button data-control="hop" class="hop-button">SAUT</button></div><div class="touch-utility"><button id="touch-pause-button" aria-label="Mettre en pause">Ⅱ</button></div>
+      <div class="touch-driving"><button data-control="brake" class="brake-button">FREIN</button><button data-control="accelerate" class="accelerate-button">ACCÉLÉRER</button><button data-control="wheelie" class="wheelie-button">ÉQUILIBRE</button><button data-control="hop" class="hop-button">SAUT</button><button id="touch-speed-mode" class="speed-mode-cycle">MODE VITESSE · NORMAL</button></div><div class="touch-utility"><button id="touch-charge-button" aria-label="Recharger à une borne">R</button><button id="touch-pause-button" aria-label="Mettre en pause">Ⅱ</button></div>
     </div>
 
     <div id="toast" class="toast hidden"></div>
