@@ -886,7 +886,7 @@ document.querySelector('#race-button').addEventListener('click',()=>{if(state.mo
 document.querySelector('#garage-ride-button').addEventListener('click',()=>{ui.garage.classList.add('hidden');startRide();});
 document.querySelector('#garage-button').addEventListener('click',()=>{renderGarage();ui.missions.classList.add('hidden');ui.garage.classList.remove('hidden');});
 document.querySelector('#missions-button').addEventListener('click',()=>{renderMissions();ui.garage.classList.add('hidden');ui.missions.classList.remove('hidden');});
-document.querySelector('#hud-missions-button').addEventListener('click',()=>{state.missionsOpenedFromRide=state.mode==='playing';if(state.missionsOpenedFromRide){releaseLookPointer();state.mode='paused';ui.pause.classList.add('hidden');ui.touch.classList.add('hidden');}renderMissions();ui.missions.classList.remove('hidden');});
+document.querySelector('#hud-missions-button').addEventListener('click',()=>{state.missionsOpenedFromRide=state.mode==='playing';if(state.missionsOpenedFromRide)pauseGame();renderMissions();ui.missions.classList.remove('hidden');});
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{document.getElementById(b.dataset.close).classList.add('hidden');if(b.dataset.close==='missions-panel'&&state.missionsOpenedFromRide){state.missionsOpenedFromRide=false;resumeGame();}else if(state.mode==='paused'&&b.dataset.close==='garage-panel'){ui.pause.classList.remove('hidden');}}));
 document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>setScooterColor(b.dataset.color)));
 document.querySelector('#pause-button').addEventListener('click',pauseGame);
