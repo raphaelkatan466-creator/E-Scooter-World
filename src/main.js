@@ -937,7 +937,8 @@ window.addEventListener('keydown',e=>{
   if(e.target instanceof HTMLElement&&['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
   const action=CONTROL_ACTIONS.find(name=>state.controls[name]===e.code);
   if(action==='pause'){
-    if(state.mode==='playing')pauseGame();
+    if(state.settingsOpenedFromRide&&!ui.settings.classList.contains('hidden')){ui.settings.classList.add('hidden');ui.settingsClose?.classList.add('hidden');state.settingsOpenedFromRide=false;resumeGame();}
+    else if(state.mode==='playing')pauseGame();
     else if(state.mode==='paused')resumeGame();
     else if(!ui.garage.classList.contains('hidden'))ui.garage.classList.add('hidden');
     else if(!ui.settings.classList.contains('hidden'))ui.settings.classList.add('hidden');
