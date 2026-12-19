@@ -9,7 +9,7 @@ const ui = {
   touch: document.querySelector('#touch-controls'), pauseButton: document.querySelector('#pause-button'), lookToggle: document.querySelector('#look-toggle-button'), speed: document.querySelector('#speed-value'),
   missions: document.querySelector('#missions-panel'), catalog: document.querySelector('#scooter-catalog'), missionList: document.querySelector('#mission-list'), keybindList: document.querySelector('#keybind-list'),
   speedFill: document.querySelector('#speed-meter-fill'), state: document.querySelector('#drive-state'), battery: document.querySelector('#battery-value'),
-  clock: document.querySelector('#clock-label'), minimap: document.querySelector('#minimap'), toast: document.querySelector('#toast'),
+  clock: document.querySelector('#clock-label'), district: document.querySelector('#district-label'), minimap: document.querySelector('#minimap'), toast: document.querySelector('#toast'),
 };
 
 const scene = new THREE.Scene();
@@ -1127,6 +1127,7 @@ function updateDriving(dt){
   if(state.battery<1&&state.speed>5)state.speed=THREE.MathUtils.damp(state.speed,4,1,dt);
   const kmh=Math.round(Math.abs(state.speed)*3.6);
   ui.speed.textContent=String(kmh).padStart(2,'0');
+  if(ui.district){const x=scooterRoot.position.x;ui.district.textContent=x>96?'QUARTIER EST':x< -42?'QUARTIER OUEST':'QUARTIER CENTRAL';}
   updateCockpitDisplay();
   ui.speedFill.style.width=(kmh/(getModeSpeedLimit()*3.6)*100)+'%';
   ui.state.textContent=state.wheelieAngle>.055?'ÉQUILIBRE · ROUE AVANT LEVÉE '+Math.round(state.wheelieAngle/.39*100)+'%':state.speed<-.1?'MARCHE ARRIÈRE':state.speed>.8?'EN MOUVEMENT':'À L\'ARRÊT';
