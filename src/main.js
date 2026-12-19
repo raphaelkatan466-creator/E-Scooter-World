@@ -865,8 +865,8 @@ window.addEventListener('keydown',e=>{
     else if(!ui.missions.classList.contains('hidden')){ui.missions.classList.add('hidden');if(state.missionsOpenedFromRide){state.missionsOpenedFromRide=false;resumeGame();}}
     e.preventDefault();return;
   }
-  if(state.mode==='playing'&&['Digit1','Digit2','Digit3'].includes(e.code)){setSpeedMode(Number(e.code.slice(-1))-1);e.preventDefault();return;}
-  if(e.code==='Space'&&state.mode==='playing'){state.keys.wheelie=true;e.preventDefault();}
+  if(state.mode==='playing'&&['eco','normal','sport'].includes(action)){setSpeedMode({eco:0,normal:1,sport:2}[action]);e.preventDefault();return;}
+  if(action==='wheelie'&&state.mode==='playing'){state.keys.wheelie=true;e.preventDefault();}
   if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&state.mode==='playing'){state.keys.hop=true;e.preventDefault();}
   if(keyMap[e.code]){state.keys[keyMap[e.code]]=true;e.preventDefault();}
 });
@@ -950,9 +950,9 @@ function updateDriving(dt){
   const chargeTarget=wheelieEligible?THREE.MathUtils.clamp((state.speed-3.2)/7,0,1):0;
   state.wheelieCharge=THREE.MathUtils.damp(state.wheelieCharge,chargeTarget,wheelieEligible?1.35:2.6,dt);
   const accelAssist=THREE.MathUtils.clamp(state.longitudinalAccel/vehicleTuning.acceleration,0,1);
-  const wheelieTarget=wheelieEligible?THREE.MathUtils.clamp(.04+state.wheelieCharge*.23+accelAssist*.045,0,.285):0;
-  state.wheelieAngle=THREE.MathUtils.damp(state.wheelieAngle,wheelieTarget,wheelieTarget>state.wheelieAngle?1.65:3.4,dt);
-  state.wheelieBalance=THREE.MathUtils.damp(state.wheelieBalance,wheelieEligible?THREE.MathUtils.clamp(.08+state.wheelieCharge*.24,0,.32):0,2.1,dt);
+  const riderBalance=pressed('left')?-0.12:pressed('right')?0.12:0;\n  const wheelieTarget=wheelieEligible?THREE.MathUtils.clamp(.055+state.wheelieCharge*.29+accelAssist*.065+riderBalance*.10,0,.39):0;
+  const wheelieStability=wheelieEligible?1.9+state.wheelieCharge*1.35:4.4;\n  state.wheelieAngle=THREE.MathUtils.damp(state.wheelieAngle,wheelieTarget,wheelieTarget>state.wheelieAngle?wheelieStability:4.8,dt);
+  state.wheelieBalance=THREE.MathUtils.damp(state.wheelieBalance,wheelieEligible?THREE.MathUtils.clamp(.12+state.wheelieCharge*.34,0,.46):0,2.7,dt);
   state.traction=THREE.MathUtils.damp(state.traction,getSurfaceGrip(scooterRoot.position.x,scooterRoot.position.z),4,dt);
   state.longitudinalAccel=(state.speed-previousSpeed)/Math.max(dt,.0001);
 
