@@ -661,10 +661,10 @@ for(const token of cityTokens)if(profile.collectedTokens.includes(token.userData
 state.quality=profile.settings.quality;state.sound=profile.settings.sound;state.vibration=profile.settings.vibration;
 state.controls=normalizeControls(profile.settings.controls);
 let keyMap={};
-function rebuildKeyMap(){keyMap={};for(const action of ['accelerate','brake','left','right'])keyMap[state.controls[action]]=action;for(const [code,action] of [['ArrowUp','accelerate'],['ArrowDown','brake'],['ArrowLeft','left'],['ArrowRight','right']])if(!keyMap[code])keyMap[code]=action;}
+function rebuildKeyMap(){keyMap={};for(const action of ['accelerate','brake','left','right','wheelie'])keyMap[state.controls[action]]=action;for(const [code,action] of [['ArrowUp','accelerate'],['ArrowDown','brake'],['ArrowLeft','left'],['ArrowRight','right']])if(!keyMap[code])keyMap[code]=action;}
 function persistProfile(){profile.settings={quality:state.quality,sound:state.sound,vibration:state.vibration,controls:{...state.controls}};saveProfile(profile);}
 function formatKey(code){const labels={ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Espace',Escape:'Échap',ShiftLeft:'Maj gauche',ShiftRight:'Maj droite',ControlLeft:'Ctrl gauche',ControlRight:'Ctrl droite',AltLeft:'Alt gauche',AltRight:'Alt droite'};if(labels[code])return labels[code];return code.startsWith('Key')?code.slice(3):code.startsWith('Digit')?code.slice(5):code;}
-const controlNames={accelerate:'Accélérer',brake:'Freiner',left:'Tourner à gauche',right:'Tourner à droite',pause:'Pause'};
+const controlNames={accelerate:'Accélérer',brake:'Freiner',left:'Tourner à gauche',right:'Tourner à droite',wheelie:'Lever la roue avant',eco:'Mode ÉCO',normal:'Mode NORMAL',sport:'Mode SPORT BOOST',pause:'Pause'};
 function renderKeyBindings(){
   if(!ui.keybindList)return;ui.keybindList.replaceChildren();
   for(const action of CONTROL_ACTIONS){
@@ -870,7 +870,7 @@ window.addEventListener('keydown',e=>{
   if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&state.mode==='playing'){state.keys.hop=true;e.preventDefault();}
   if(keyMap[e.code]){state.keys[keyMap[e.code]]=true;e.preventDefault();}
 });
-window.addEventListener('keyup',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight')state.keys.hop=false;if(e.code==='Space')state.keys.wheelie=false;if(keyMap[e.code])state.keys[keyMap[e.code]]=false;});
+window.addEventListener('keyup',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight')state.keys.hop=false;if(keyMap[e.code])state.keys[keyMap[e.code]]=false;});
 window.addEventListener('blur',()=>{
   releaseLookPointer();state.keys={};state.touch={};
   if(state.waitingForBinding){state.waitingForBinding=null;renderKeyBindings();}
@@ -1034,7 +1034,7 @@ function updateDriving(dt){
   state.rearSuspensionVelocity+=((rearTarget-state.rearSuspension)*springOmega*springOmega-damping*state.rearSuspensionVelocity)*dt;
   state.frontSuspension=THREE.MathUtils.clamp(state.frontSuspension+state.frontSuspensionVelocity*dt,-.025,.06);
   state.rearSuspension=THREE.MathUtils.clamp(state.rearSuspension+state.rearSuspensionVelocity*dt,-.025,.05);
-  frontPivot.position.y=.36+state.frontSuspension+state.wheelieAngle*.72;
+  frontPivot.position.y=.36+state.frontSuspension+state.wheelieAngle*1.05;\n  frontPivot.rotation.z=state.wheelieAngle*.18;
   rearWheel.position.y=.36+state.rearSuspension;
   scooterBody.position.y=.012-(state.frontSuspension+state.rearSuspension)*.3+state.wheelieAngle*.08+state.hopHeight;
 
@@ -1044,13 +1044,13 @@ function updateDriving(dt){
   scooterBody.rotation.z=state.roll;
   const riderLeanTarget=THREE.MathUtils.clamp(-state.roll*.58-state.steer*speedRatio*.045,-.28,.28);
   state.riderLean=THREE.MathUtils.damp(state.riderLean,riderLeanTarget,4.8,dt);
-  const riderPitchTarget=THREE.MathUtils.clamp(-state.longitudinalAccel*.0022+state.wheelieAngle*.36,-.09,.12);
+  const riderPitchTarget=THREE.MathUtils.clamp(-state.longitudinalAccel*.0022+state.wheelieAngle*.48,-.09,.18);
   state.riderPitch=THREE.MathUtils.damp(state.riderPitch,riderPitchTarget,3.8,dt);
   rider.rotation.z=state.riderLean;
   rider.rotation.x=state.riderPitch;
   rider.position.x=THREE.MathUtils.damp(rider.position.x,-state.steer*.025,3.2,dt);
   state.cameraShake=THREE.MathUtils.damp(state.cameraShake,Math.min(.018,Math.abs(state.longitudinalAccel)*.0007+Math.abs(state.speed)*.00045),5,dt);
-  const pitchTarget=THREE.MathUtils.clamp(-state.longitudinalAccel*.004-state.wheelieAngle,-.055,.30);
+  const pitchTarget=THREE.MathUtils.clamp(-state.longitudinalAccel*.004-state.wheelieAngle*1.12,-.055,.43);
   scooterBody.rotation.x=THREE.MathUtils.damp(scooterBody.rotation.x,pitchTarget,6.5,dt);
   // Automatic first-person step-off after stopping; acceleration blends back to the cockpit.
   const fullyStopped=Math.abs(state.speed)<.22&&!throttle&&!brake;
@@ -1058,7 +1058,7 @@ function updateDriving(dt){
   const dismountTarget=state.stoppedTimer>1.65?1:0;
   state.dismountBlend=THREE.MathUtils.damp(state.dismountBlend,dismountTarget,dismountTarget>state.dismountBlend?1.45:3.8,dt);
   if(state.dismountBlend>.82)ui.state.textContent='À PIED · TROTTINETTE À L’ARRÊT';
-  if(state.dismountBlend<=.82)ui.state.textContent=state.wheelieAngle>.055?'ÉQUILIBRE · ROUE AVANT LEVÉE':state.speed<-.1?'MARCHE ARRIÈRE':state.speed>.8?'EN MOUVEMENT':'À L\'ARRÊT';
+  if(state.dismountBlend<=.82)ui.state.textContent=state.wheelieAngle>.055?'ÉQUILIBRE · ROUE AVANT LEVÉE '+Math.round(state.wheelieAngle/.39*100)+'%':state.speed<-.1?'MARCHE ARRIÈRE':state.speed>.8?'EN MOUVEMENT':'À L\'ARRÊT';
   frontPivot.rotation.y=state.steerAngle;
   for(const wheel of wheelMeshes)wheel.rotation.x-=state.speed/.345*dt;
 
