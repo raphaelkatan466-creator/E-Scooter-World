@@ -251,3 +251,11 @@ test('Les surfaces modulent le roulement et une batterie vide coupe l’accélé
   assert.ok(js.includes("toast('Batterie faible · Rejoignez une borne de recharge.')"),'L’avertissement de batterie faible manque');
   assert.ok(js.includes('if(state.battery>18)state.lowBatteryAlert=false'),'Le warning doit pouvoir se réarmer après recharge');
 });
+
+test('La caméra première personne est reculée pour cadrer guidon, poignées et écran LCD',()=>{
+  assert.ok(js.includes('cockpitPos.z=-.42'),'La caméra cockpit doit se placer derrière le guidon');
+  assert.ok(js.includes('const cockpitLookWide=desired.clone().addScaledVector(cockpitForward,25).add(new THREE.Vector3(0,-.88,0))'),'Le cadrage du cockpit doit inclure le guidon et l’écran');
+  assert.ok(js.includes('const look=cockpitLookWide.lerp(standingLook,state.dismountBlend)'),'La caméra cockpit doit garder une transition propre vers la vue à pied');
+  assert.ok(js.includes('Cockpit LCD with a live digital speed and battery readout'),'Le tableau de bord 3D en direct doit être présent');
+  assert.ok(js.includes('Handlebar clamp, grips and brake levers'),'Le guidon et ses poignées/freins doivent être modélisés');
+});
