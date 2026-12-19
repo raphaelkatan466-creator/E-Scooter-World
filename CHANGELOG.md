@@ -1,3 +1,13 @@
+# E-Scooter World — changelog
+
+## 0.6.0 — 19 décembre 2026 (branche de travail)
+
+- Ajout d'un module de dynamique véhicule séparé du rendu : réponse de direction progressive et angle de braquage dépendant de la vitesse.
+- Virage type vélo, saturation de l'adhérence, glissement latéral et récupération dépendante du grip de surface.
+- Inclinaison du châssis calculée sur l'accélération latérale et limitée pour préserver une conduite stable.
+- Intégration dans la boucle de conduite existante et tests unitaires dédiés.
+- Ajout d'une feuille de route détaillée sur la dynamique, les suspensions, les animations du pilote, les collisions, l'audio et la validation multi-appareil.
+
 # Journal des modifications — E-Scooter World
 
 Toutes les modifications importantes du projet sont consignées ici.
