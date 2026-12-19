@@ -174,6 +174,16 @@ test('La course urbaine possède ses checkpoints, son chronomètre et ses récom
   assert.ok(css.includes('.race-status'),'Style du HUD de course absent');
 });
 
+test('Le quartier Est ajoute un réseau routier connecté, des bâtiments et un parc',()=>{
+  assert.ok(js.includes('function createEastDistrict()'),'La construction du quartier Est manque');
+  assert.ok(js.includes('road(105,-2,14,260)')&&js.includes('road(145,-2,18,260)'),'Les avenues du quartier Est manquent');
+  assert.ok(js.includes('const eastBlocks=['),'Le plan de bâtiments du quartier Est manque');
+  assert.ok(js.includes('createBuilding(...spec,buildingSpecs.length+index)'),'Les bâtiments du nouveau quartier ne sont pas instanciés');
+  assert.ok(js.includes('eastPocketPark'),'Le petit parc du quartier Est manque');
+  assert.ok(js.includes('createTree(x,z,s,v)'),'La végétation du parc manque');
+  assert.ok(js.includes('createEastDistrict();'),'Le quartier doit être réellement ajouté à la scène');
+});
+
 test('Les trois modes de vitesse sont visibles et équilibrent plafond, accélération et batterie',()=>{
   assert.ok(html.includes('data-speed-mode="0"')&&html.includes('data-speed-mode="1"')&&html.includes('data-speed-mode="2"'),'Les trois sélecteurs ECO/NORMAL/SPORT manquent');
   assert.ok(js.includes("name:'ECO',label:'ÉCONOMIE',cap:.82,accel:.72,drain:.62"),'Le mode économie doit réduire vitesse, accélération et consommation');
