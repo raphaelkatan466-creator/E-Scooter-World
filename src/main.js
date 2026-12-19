@@ -736,11 +736,15 @@ function renderKeyBindings(){
   ui.keybindList.querySelectorAll('[data-bind-action]').forEach(button=>button.addEventListener('click',()=>{state.waitingForBinding=button.dataset.bindAction;renderKeyBindings();toast('Appuyez sur la nouvelle touche du clavier.');}));
 }
 function applyActiveScooter(){
-  const scooter=getScooterById(profile.activeScooterId);vehicleTuning=getEffectiveTuning(scooter,profile.parts?.[scooter.id]);setSpeedMode(state.speedMode,false);
-  scooterPaint.color.set(profile.colors[scooter.id]||scooter.defaultColor);scooterBody.scale.set(...scooter.visualScale);state.battery=98;
+  const scooter=getScooterById(profile.activeScooterId);
+  vehicleTuning=getEffectiveTuning(scooter,profile.parts?.[scooter.id]);
+  state.speedMode=1;setSpeedMode(state.speedMode,false);syncTouchSpeedMode();
+  scooterPaint.color.set(profile.colors[scooter.id]||scooter.defaultColor);
+  scooterBody.scale.set(...scooter.visualScale);state.battery=98;
   document.querySelectorAll('.swatch').forEach(button=>button.classList.toggle('active',button.dataset.color.toLowerCase()===String(profile.colors[scooter.id]||scooter.defaultColor).toLowerCase()));
   const name=document.querySelector('#hud-scooter-name');if(name)name.textContent=scooter.name;
-  const stats=getEffectiveStats(scooter,profile.parts?.[scooter.id]);for(const [id,value] of [['garage-speed',stats.maxSpeedKmh+' KM/H'],['garage-range',stats.rangeKm+' KM'],['garage-power',scooter.powerW.toLocaleString('fr-FR')+' W']]){const el=document.getElementById(id);if(el)el.textContent=value;}
+  const stats=getEffectiveStats(scooter,profile.parts?.[scooter.id]);
+  for(const [id,value] of [['garage-speed',stats.maxSpeedKmh+' KM/H'],['garage-range',stats.rangeKm+' KM'],['garage-power',scooter.powerW.toLocaleString('fr-FR')+' W']]){const el=document.getElementById(id);if(el)el.textContent=value;}
   const activeName=document.querySelector('#garage-active-name');if(activeName)activeName.textContent=scooter.name+' · '+scooter.category;
 }
 function updateProgressionLabels(){
