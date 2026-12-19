@@ -28,7 +28,8 @@ Python 3 et une connexion Internet sont nécessaires. Three.js et certaines ress
 | Action | Commande initiale |
 | --- | --- |
 | Accélérer | `W` ou `↑` |
-| Mode ECO / NORMAL / SPORT BOOST | `1` / `2` / `3` ou boutons de mode dans le HUD (mobile : bouton MODE VITESSE) |\n| Wheelie / équilibre en jeu | Maintenir `Espace` et accélérer (wheelie virtuel, à vitesse suffisante) |
+| Mode ECO / NORMAL / SPORT BOOST | `1` / `2` / `3` ou boutons de mode dans le HUD (mobile : bouton MODE VITESSE) |
+| Wheelie / équilibre en jeu | Maintenir `Espace` et accélérer (wheelie virtuel, à vitesse suffisante) |
 | Petit saut virtuel | `Maj` gauche/droite (à vitesse suffisante) |
 | Freiner / marche arrière à l'arrêt | `S` ou `↓` |
 | Tourner à gauche | `A` ou `←` |
@@ -57,6 +58,13 @@ Sur téléphone et tablette, les commandes tactiles comprennent la direction, le
 - Course urbaine à cinq checkpoints puis retour au départ, chronomètre live, record personnel local, récompense de crédits/XP et portes de course visibles pendant l'activité.
 - Profil solo local : crédits, niveau, véhicules, couleurs, paramètres et commandes.
 - Réglages graphiques et son moteur synthétique.
+
+## Version 0.4.12 — Quartier Est
+
+- Extension de la première zone par un nouveau quartier résidentiel et commercial relié au réseau routier.
+- Ajout de deux avenues, de rues transversales, de trottoirs, de marquages et de façades cohérentes.
+- Ajout d'un petit parc de quartier avec chemin, bancs et arbres.
+- Cette extension reste une première étape d'expansion : la grande ville ouverte, le trafic IA avancé et les véhicules conduisibles restent à développer.
 
 ## Feuille de route
 
