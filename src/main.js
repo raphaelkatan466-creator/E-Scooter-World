@@ -1015,8 +1015,10 @@ function updateDriving(dt){
   const chargeTarget=wheelieEligible?THREE.MathUtils.clamp((state.speed-3.2)/7,0,1):0;
   state.wheelieCharge=THREE.MathUtils.damp(state.wheelieCharge,chargeTarget,wheelieEligible?1.35:2.6,dt);
   const accelAssist=THREE.MathUtils.clamp(state.longitudinalAccel/vehicleTuning.acceleration,0,1);
-  const riderBalance=pressed('left')?-0.12:pressed('right')?0.12:0;\n  state.wheelie=stepWheelie(state.wheelie,{dt,speed:state.speed,request:pressed('wheelie')&&!brake,throttle,brake});const wheelieEvent=state.wheelie.event;if(wheelieEvent){if(wheelieEvent.type==='fail'){state.speed*=.82;state.cameraShake=.018;toast('Perte d’équilibre ! Relâchez les gaz plus tôt.');}else{const reward=awardWheelie(profile,wheelieEvent.time);if(reward.event){profile=reward.profile;persistProfile();updateProgressionLabels();toast('Wheelie '+wheelieEvent.time.toFixed(1)+' s · +'+reward.event.rewardCredits+' CR · +'+reward.event.rewardXp+' XP');}}const wheelieTarget=state.wheelie.angle;
-  const wheelieStability=state.wheelie.active?1.9+state.wheelie.time*.1:4.4;\n  state.wheelieAngle=THREE.MathUtils.damp(state.wheelieAngle,wheelieTarget,wheelieTarget>state.wheelieAngle?wheelieStability:4.8,dt);
+  const riderBalance=pressed('left')?-0.12:pressed('right')?0.12:0;
+  state.wheelie=stepWheelie(state.wheelie,{dt,speed:state.speed,request:pressed('wheelie')&&!brake,throttle,brake});const wheelieEvent=state.wheelie.event;if(wheelieEvent){if(wheelieEvent.type==='fail'){state.speed*=.82;state.cameraShake=.018;toast('Perte d’équilibre ! Relâchez les gaz plus tôt.');}else{const reward=awardWheelie(profile,wheelieEvent.time);if(reward.event){profile=reward.profile;persistProfile();updateProgressionLabels();toast('Wheelie '+wheelieEvent.time.toFixed(1)+' s · +'+reward.event.rewardCredits+' CR · +'+reward.event.rewardXp+' XP');}}const wheelieTarget=state.wheelie.angle;
+  const wheelieStability=state.wheelie.active?1.9+state.wheelie.time*.1:4.4;
+  state.wheelieAngle=THREE.MathUtils.damp(state.wheelieAngle,wheelieTarget,wheelieTarget>state.wheelieAngle?wheelieStability:4.8,dt);
   state.wheelieBalance=THREE.MathUtils.damp(state.wheelieBalance,state.wheelie.active?THREE.MathUtils.clamp(.12+state.wheelie.offset*.34,0,.46):0,2.7,dt);
   state.traction=THREE.MathUtils.damp(state.traction,getSurfaceGrip(scooterRoot.position.x,scooterRoot.position.z),4,dt);
   state.longitudinalAccel=(state.speed-previousSpeed)/Math.max(dt,.0001);
@@ -1099,7 +1101,8 @@ function updateDriving(dt){
   state.rearSuspensionVelocity+=((rearTarget-state.rearSuspension)*springOmega*springOmega-damping*state.rearSuspensionVelocity)*dt;
   state.frontSuspension=THREE.MathUtils.clamp(state.frontSuspension+state.frontSuspensionVelocity*dt,-.025,.06);
   state.rearSuspension=THREE.MathUtils.clamp(state.rearSuspension+state.rearSuspensionVelocity*dt,-.025,.05);
-  frontPivot.position.y=.36+state.frontSuspension+state.wheelieAngle*1.05;\n  frontPivot.rotation.z=state.wheelieAngle*.18;
+  frontPivot.position.y=.36+state.frontSuspension+state.wheelieAngle*1.05;
+  frontPivot.rotation.z=state.wheelieAngle*.18;
   rearWheel.position.y=.36+state.rearSuspension;
   scooterBody.position.y=.012-(state.frontSuspension+state.rearSuspension)*.3+state.wheelieAngle*.08+state.hopHeight;
 
