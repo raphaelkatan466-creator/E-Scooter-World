@@ -479,6 +479,7 @@ createBikeRack(14,-37);
 
 // A few pedestrians give the neighbourhood scale and life without crowding the road.
 const pedestrians=[];
+const pedestrianRouteObstacles=[];
 const cityTokens=[];
 const raceRoute=[{x:0,z:42},{x:68,z:42},{x:68,z:105},{x:-68,z:105},{x:-68,z:-24}];
 const raceGates=[];
@@ -515,8 +516,10 @@ function createPedestrian(x,z,rotation=0,shirt=0x536d70,trousers=0x343b3c,phase=
     capsuleBetween(arm,[side*.025,-.32,.045],[side*.025,-.48,.08],.048,skinMat);
     arms.push(arm);
   }
-  g.userData={legs,arms,phase,walkSpeed:.8+((phase%3)*.12),agent:createPedestrianAgent({x,z,minZ:z-13,maxZ:z+13,speed:.48+((phase%3)*.1),direction:phase%2?1:-1})};
+  const agent=createPedestrianAgent({x,z,minZ:z-13,maxZ:z+13,speed:.48+((phase%3)*.1),direction:phase%2?1:-1});
+  g.userData={legs,arms,phase,walkSpeed:.8+((phase%3)*.12),agent};
   pedestrians.push(g);
+  pedestrianRouteObstacles.push({x,z,r:.42});
 }
 createPedestrian(-13.55,-72,.2,0x687d75,0x303a44,1);
 createPedestrian(13.45,34,Math.PI-.15,0x8a5d4a,0x343a3c,2);
