@@ -670,3 +670,19 @@ Une fonctionnalité ne peut pas passer à « terminé » uniquement parce qu'un 
 - Vérifier qu'une humidité accrue réduit l'adhérence sans dépasser les limites.
 - Vérifier que les surfaces visuelles correspondent au profil physique réel.
 - Toute extension de route ou de quartier doit mettre à jour le catalogue de détection et ses tests.
+
+
+## 88. GPS d'itinéraire sur le réseau de rues — première version
+- Le GPS de minimap peut afficher une suite de points routiers entre le joueur et la cible plutôt qu'une simple ligne à vol d'oiseau.
+- Le planificateur utilise un graphe simplifié des axes dessinés dans la carte, avec coût de distance et reconstruction du chemin.
+- La distance affichée correspond à la longueur estimée du tracé et non à la seule distance directe.
+- Le graphe doit être maintenu en cohérence avec la géométrie des routes : toute extension de quartier doit mettre à jour les nœuds, connexions et tests.
+- Les routes fermées, les chemins piétons, les obstacles dynamiques et les restrictions de mission ne sont pas encore pris en compte.
+- Cette première version est un itinéraire de minimap estimé, pas un GPS de navigation complet avec recalcul en temps réel.
+
+## 89. Pause et simulation ambiante
+- La pause doit figer la simulation des véhicules, PNJ, missions temporisées, événements et animations de gameplay.
+- Les éléments purement décoratifs peuvent rester animés dans les menus si cela est intentionnel et documenté.
+- Le delta de simulation doit être nul pendant la pause.
+- À la reprise, aucun PNJ, véhicule ou timer ne doit sauter de plusieurs secondes.
+- Le test de pause doit vérifier les positions et timers avant et après l'ouverture du panneau.
