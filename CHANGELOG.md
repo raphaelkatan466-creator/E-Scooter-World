@@ -2,6 +2,13 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.4.14 — 19 décembre 2026
+
+### Recharge interactive aux bornes
+- Ajout de l'action de recharge configurable au clavier (R par défaut) et d'un bouton tactile.
+- La recharge ne s'effectue qu'à proximité d'une borne, à l'arrêt, et met à jour HUD et compteur LCD.
+- Ajout d'une borne près du parc Est et de tests de régression pour la proximité, la commande et l'interface.
+
 ## 0.4.13 — 19 décembre 2026
 
 ### Activités et collection du quartier Est
