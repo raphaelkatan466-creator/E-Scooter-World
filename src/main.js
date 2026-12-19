@@ -159,6 +159,7 @@ function makeLabelTexture(text, background = '#26363a', foreground = '#eaf2e9') 
 
 // --- World: a compact, coherent first neighbourhood built from reusable pieces. ---
 const collisionCircles = [];
+const chargingStations = [];
 const groundMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, map: grassTexture, roughness: 1 });
 const ground = mesh(new THREE.PlaneGeometry(430,430), groundMaterial, scene, [0,-0.13,0], false, true);
 ground.rotation.x = -Math.PI/2;
@@ -419,7 +420,7 @@ function createPlanter(x,z,rotation=0){
 createPlanter(-14,-66);createPlanter(14,24,Math.PI/2);createPlanter(-14,91);
 
 // New explorable landmarks: an illuminated urban plaza and a public game charging hub.
-function createChargingHub(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+function createChargingHub(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);chargingStations.push({x,z,group:g});
   box(g,[2.8,.22,1.25],[0,.11,0],mat('hubBase',0x65736d,.8),false,true);
   box(g,[1.15,1.9,.62],[0,1.05,0],mat('hubBody',0x35434a,.48,.28),true,true);
   box(g,[.82,.48,.04],[0,1.48,.33],new THREE.MeshStandardMaterial({color:0x233d43,emissive:0x2a8790,emissiveIntensity:.75,roughness:.25}),false,false);
@@ -429,6 +430,7 @@ function createChargingHub(x,z){const g=new THREE.Group();g.position.set(x,0,z);
   const glow=new THREE.PointLight(0x9fe5ba,.45,8,2);glow.position.set(0,1.8,0);g.add(glow);
 }
 createChargingHub(-70,118);
+createChargingHub(185,157); // Public charging point beside the new east pocket park.
 function createPlaza(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
   const base=mesh(new THREE.CircleGeometry(8,32),sidewalkMat,g,[0,.018,0],false,true);base.rotation.x=-Math.PI/2;
   const center=mesh(new THREE.CylinderGeometry(1.45,1.65,.45,20),curbMat,g,[0,.23,0],false,true);
@@ -911,6 +913,7 @@ window.addEventListener('keydown',e=>{
     e.preventDefault();return;
   }
   if(state.mode==='playing'&&['eco','normal','sport'].includes(action)){setSpeedMode({eco:0,normal:1,sport:2}[action]);e.preventDefault();return;}
+  if(action==='charge'&&state.mode==='playing'){rechargeAtStation();e.preventDefault();return;}
   if(action==='wheelie'&&state.mode==='playing'){state.keys.wheelie=true;e.preventDefault();}
   if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&state.mode==='playing'){state.keys.hop=true;e.preventDefault();}
   if(keyMap[e.code]){state.keys[keyMap[e.code]]=true;e.preventDefault();}
@@ -943,6 +946,17 @@ function updateGamepad(){
   };
 }
 function pressed(control){return !!(state.keys[control]||state.touch[control]||state.pad[control]);}
+function rechargeAtStation(){
+  if(state.mode!=='playing')return;
+  const px=scooterRoot.position.x,pz=scooterRoot.position.z;
+  let nearest=null,nearestDistance=Infinity;
+  for(const station of chargingStations){const distance=Math.hypot(px-station.x,pz-station.z);if(distance<nearestDistance){nearest=station;nearestDistance=distance;}}
+  if(!nearest||nearestDistance>6){toast('Approchez-vous d’une borne de recharge.');return;}
+  if(Math.abs(state.speed)>.35||pressed('accelerate')||pressed('brake')){toast('Arrêtez la trottinette pour recharger.');return;}
+  if(state.battery>=99.5){toast('Batterie déjà pleine.');return;}
+  state.battery=100;ui.battery.textContent='100%';updateCockpitDisplay();toast('Recharge terminée · Batterie à 100%.');
+}
+
 const SPEED_MODES=[{id:0,name:'ECO',label:'ÉCONOMIE',cap:.82,accel:.72,drain:.62},{id:1,name:'NORMAL',label:'NORMAL',cap:1,accel:1,drain:1},{id:2,name:'SPORT',label:'SPORT BOOST',cap:1.92,accel:1.22,drain:2.35}];
 function getSpeedMode(){return SPEED_MODES[state.speedMode]||SPEED_MODES[1];}
 function getModeSpeedLimit(){return vehicleTuning.maxForwardSpeed*getSpeedMode().cap;}
