@@ -1222,7 +1222,7 @@ function animate(){
   const frameDt=Math.min(clock.getDelta(),.1);
   updateGamepad();
   if(state.mode==='playing'){
-    if(state.raceActive){state.raceElapsed+=frameDt;document.querySelector('#race-time').textContent=formatRaceTime(state.raceElapsed);}
+    if(state.raceActive){state.raceElapsed+=frameDt;const timer=document.querySelector('#race-time');if(timer)timer.textContent=formatRaceTime(state.raceElapsed);}
     physicsAccumulator=Math.min(physicsAccumulator+frameDt,PHYSICS_STEP*8);
     while(physicsAccumulator>=PHYSICS_STEP){updateDriving(PHYSICS_STEP);physicsAccumulator-=PHYSICS_STEP;}
     updateClock(frameDt);
@@ -1236,17 +1236,14 @@ function animate(){
   for(const token of cityTokens){if(!token.visible)continue;const phase=walkTime*1.35+token.userData.phase;token.rotation.y=phase;token.position.y=1.28+Math.sin(phase*1.7)*.16;token.userData.core.rotation.x=phase*.6;token.userData.halo.rotation.z=phase*.4;}
   for(const npc of pedestrians){
     const phase=npc.userData.phase,step=Math.sin(walkTime*npc.userData.walkSpeed*3+phase);
-    npc.userData.legs[0].rotation.x=step*.28;
-    npc.userData.legs[1].rotation.x=-step*.28;
-    npc.userData.arms[0].rotation.x=-step*.2;
-    npc.userData.arms[1].rotation.x=step*.2;
+    npc.userData.legs[0].rotation.x=step*.28;npc.userData.legs[1].rotation.x=-step*.28;
+    npc.userData.arms[0].rotation.x=-step*.2;npc.userData.arms[1].rotation.x=step*.2;
   }
   updateCamera(frameDt);
   if(state.mode==='playing')drawMinimap();
   renderer.render(scene,camera);
   requestAnimationFrame(animate);
 }
-
 function onResize(){
   camera.aspect=window.innerWidth/window.innerHeight;
   camera.updateProjectionMatrix();
