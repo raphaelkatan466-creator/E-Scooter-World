@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import {createVehicleDynamics,stepVehicleDynamics} from './gameplay/vehicle-dynamics.mjs';
 import {createRiderPose,stepRiderPose,getRiderPoseOffsets} from './gameplay/ride-animation.mjs';
+import {createSuspension,stepSuspension} from './gameplay/suspension.mjs';
 import {createWheelie,stepWheelie} from './gameplay/wheelie.mjs';
 import {SCOOTER_CATALOG,MISSION_CATALOG,TOKEN_CATALOG,ACHIEVEMENT_CATALOG,getEffectiveTuning,getEffectiveStats,PART_CATALOG,PART_MAX_LEVEL,partPrice,purchasePart,awardWheelie,getScooterById,getMissionById,DEFAULT_CONTROLS,CONTROL_ACTIONS,normalizeControls,loadProfile,saveProfile,purchaseScooter,selectScooter,setScooterColor as updateScooterColor,startMission as acceptMission,cancelMission,updateMissionProgress,collectToken,completeCityRace,assignControl} from './gameplay/progression.mjs';
 
@@ -703,7 +704,7 @@ for(const side of [-1,1]){
 let vehicleTuning=getScooterById('street-x1').tuning;
 const state={
   mode:'menu',speed:0,speedMode:1,heading:0,steer:0,steerAngle:0,yawRate:0,lateralVelocity:0,
-  longitudinalAccel:0,roll:0,riderLean:0,riderPitch:0,cameraShake:0,wheelieAngle:0,wheelieBalance:0,wheelieCharge:0,wheelie:createWheelie(),vehicleDynamics:createVehicleDynamics(),riderPose:createRiderPose(),traction:1,hopHeight:0,hopVelocity:0,hopInputLast:false,frontSuspension:0,rearSuspension:0,dismountBlend:0,stoppedTimer:0,
+  longitudinalAccel:0,roll:0,riderLean:0,riderPitch:0,cameraShake:0,wheelieAngle:0,wheelieBalance:0,wheelieCharge:0,wheelie:createWheelie(),vehicleDynamics:createVehicleDynamics(),riderPose:createRiderPose(),suspension:createSuspension(),traction:1,hopHeight:0,hopVelocity:0,hopInputLast:false,frontSuspension:0,rearSuspension:0,dismountBlend:0,stoppedTimer:0,
   frontSuspensionVelocity:0,rearSuspensionVelocity:0,
   battery:98,gameMinutes:14*60+30,quality:'high',sound:true,vibration:true,
   lookEnabled:true,lookYaw:0,lookPitch:0,lookPointerId:null,lookLastX:0,lookLastY:0,raceActive:false,raceCheckpoint:0,raceElapsed:0,
@@ -852,7 +853,7 @@ function startRide(){
   state.mode='playing';state.speed=0;state.speedMode=1;state.steer=0;state.steerAngle=0;state.yawRate=0;state.wheelieAngle=0;state.wheelieBalance=0;state.wheelieCharge=0;state.wheelie=createWheelie();state.dismountBlend=0;state.stoppedTimer=0;state.hopHeight=0;state.hopVelocity=0;state.hopInputLast=false;rider.rotation.set(0,0,0);rider.position.set(0,0,0);
   state.lookYaw=0;state.lookPitch=0;releaseLookPointer();updateLookToggle();
   state.lateralVelocity=0;state.longitudinalAccel=0;state.roll=0;
-  state.frontSuspension=0;state.rearSuspension=0;state.frontSuspensionVelocity=0;state.rearSuspensionVelocity=0;
+  state.frontSuspension=0;state.rearSuspension=0;state.frontSuspensionVelocity=0;state.rearSuspensionVelocity=0;state.suspension=createSuspension();
   frontPivot.position.y=.36;rearWheel.position.y=.36;scooterBody.position.set(0,0,0);scooterBody.rotation.set(0,0,0);
   persistProfile();ui.menu.classList.add('hidden');ui.garage.classList.add('hidden');ui.missions.classList.add('hidden');ui.pause.classList.add('hidden');ui.settings.classList.add('hidden');
   ui.hud.classList.remove('hidden');ui.pauseButton.classList.remove('hidden');
@@ -1086,17 +1087,12 @@ function updateDriving(dt){
     else if(state.profileSaveTimer>=1){state.profileSaveTimer=0;saveProfile(profile);updateProgressionLabels();}
   }
 
-  // Spring-damper suspension reacts to braking, acceleration and subtle surface variation.
-  const brakingLoad=THREE.MathUtils.clamp(-state.longitudinalAccel/9,0,1);
-  const accelerationLoad=THREE.MathUtils.clamp(state.longitudinalAccel/5,0,1);
-  const surfaceRipple=(1-grip)*Math.sin(scooterRoot.position.x*1.7+scooterRoot.position.z*2.1)*.008;
-  const frontTarget=THREE.MathUtils.clamp(brakingLoad*.052-accelerationLoad*.018+surfaceRipple-state.wheelieAngle*.22,-.02,.055);
-  const rearTarget=THREE.MathUtils.clamp(accelerationLoad*.042-brakingLoad*.012+surfaceRipple*.8+state.wheelieAngle*.035,-.018,.045);
-  const springOmega=2*Math.PI*4.2,damping=2*.88*springOmega;
-  state.frontSuspensionVelocity+=((frontTarget-state.frontSuspension)*springOmega*springOmega-damping*state.frontSuspensionVelocity)*dt;
-  state.rearSuspensionVelocity+=((rearTarget-state.rearSuspension)*springOmega*springOmega-damping*state.rearSuspensionVelocity)*dt;
-  state.frontSuspension=THREE.MathUtils.clamp(state.frontSuspension+state.frontSuspensionVelocity*dt,-.025,.06);
-  state.rearSuspension=THREE.MathUtils.clamp(state.rearSuspension+state.rearSuspensionVelocity*dt,-.025,.05);
+  // Reusable, tested spring-damper suspension: load transfer, road ripple and wheelie posture.
+  const suspension=stepSuspension(state.suspension,{dt,longitudinalAccel:state.longitudinalAccel,grip,x:scooterRoot.position.x,z:scooterRoot.position.z,wheelieAngle:state.wheelieAngle});
+  state.frontSuspension=suspension.front;
+  state.rearSuspension=suspension.rear;
+  state.frontSuspensionVelocity=suspension.frontVelocity;
+  state.rearSuspensionVelocity=suspension.rearVelocity;
   frontPivot.position.y=.36+state.frontSuspension+state.wheelieAngle*1.05;
   frontPivot.rotation.z=state.wheelieAngle*.18;
   rearWheel.position.y=.36+state.rearSuspension;
