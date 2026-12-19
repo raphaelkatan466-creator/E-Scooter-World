@@ -3,7 +3,7 @@ import {createVehicleDynamics,stepVehicleDynamics} from './gameplay/vehicle-dyna
 import {createRiderPose,stepRiderPose,getRiderPoseOffsets} from './gameplay/ride-animation.mjs';
 import {createSuspension,stepSuspension} from './gameplay/suspension.mjs';
 import {createPedestrianAgent,stepPedestrianAgent} from './gameplay/pedestrian-ai.mjs';
-import {getSurfaceAt,getSurfaceGripValue} from './gameplay/surface-materials.mjs';
+import {getSurfaceAt,getSurfaceGripValue,getSurfaceRollingResistance} from './gameplay/surface-materials.mjs';
 import {planCityRoute,routeLength} from './gameplay/route-planner.mjs';
 import {createWheelie,stepWheelie} from './gameplay/wheelie.mjs';
 import {SCOOTER_CATALOG,MISSION_CATALOG,TOKEN_CATALOG,ACHIEVEMENT_CATALOG,getEffectiveTuning,getEffectiveStats,PART_CATALOG,PART_MAX_LEVEL,partPrice,purchasePart,awardWheelie,getScooterById,getMissionById,DEFAULT_CONTROLS,CONTROL_ACTIONS,normalizeControls,loadProfile,saveProfile,purchaseScooter,selectScooter,setScooterColor as updateScooterColor,startMission as acceptMission,cancelMission,updateMissionProgress,collectToken,completeCityRace,assignControl} from './gameplay/progression.mjs';
@@ -1037,10 +1037,11 @@ function updateDriving(dt){
       const mode=getSpeedMode(),modeLimit=getModeSpeedLimit();
       const ratio=THREE.MathUtils.clamp(state.speed/modeLimit,0,1);
       const motorFactor=1-.48*ratio*ratio;
-      state.speed+=vehicleTuning.acceleration*mode.accel*motorFactor*dt;
+      state.speed+=vehicleTuning.acceleration*mode.accel*motorFactor*(state.battery>0?1:0)*dt;
     }
   }else{
-    const rolling=vehicleTuning.rollingResistance;
+    const surface=getSurfaceAt(scooterRoot.position.x,scooterRoot.position.z);
+    const rolling=vehicleTuning.rollingResistance*(getSurfaceRollingResistance(surface)/.8);
     const aerodynamic=vehicleTuning.aerodynamicDrag*state.speed*Math.abs(state.speed);
     state.speed-=(Math.sign(state.speed)*rolling+aerodynamic)*dt;
     if(Math.abs(state.speed)<.035)state.speed=0;
@@ -1172,6 +1173,8 @@ function updateDriving(dt){
 
   const activeMode=getSpeedMode();
   state.battery=Math.max(0,state.battery-(throttle?vehicleTuning.batteryDrainOnThrottle*activeMode.drain:vehicleTuning.batteryDrainAtCoast)*dt*60);
+  if(state.battery<=15&&!state.lowBatteryAlert){toast('Batterie faible · Rejoignez une borne de recharge.');state.lowBatteryAlert=true;}
+  if(state.battery>18)state.lowBatteryAlert=false;
   if(state.battery<1&&state.speed>5)state.speed=THREE.MathUtils.damp(state.speed,4,1,dt);
   const kmh=Math.round(Math.abs(state.speed)*3.6);
   ui.speed.textContent=String(kmh).padStart(2,'0');
