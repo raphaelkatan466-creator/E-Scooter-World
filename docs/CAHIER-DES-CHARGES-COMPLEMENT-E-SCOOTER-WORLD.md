@@ -768,3 +768,31 @@ Une fonctionnalité ne peut pas passer à « terminé » uniquement parce qu'un 
 
 ## 100. Principe de qualité finale
 E-Scooter World doit viser un monde ouvert cohérent, une conduite agréable, des scooters distincts, des missions intéressantes et une expérience stable. La quantité de contenu ne doit jamais être obtenue au prix de systèmes cassés, d'une ville incohérente ou de fonctions annoncées mais absentes. Toute nouvelle fonctionnalité doit renforcer le jeu existant, être testée et rester clairement documentée.
+
+
+## 101. Résistance au roulement selon la surface
+- La résistance au roulement doit être réellement consommée par la simulation, et non rester une donnée de catalogue inutilisée.
+- La route conserve la référence de réglage, tandis que le trottoir et le terrain peuvent modifier progressivement la décélération.
+- Le facteur de surface doit être borné et testé pour éviter un arrêt instantané ou une accélération involontaire.
+- Les paramètres visuels, audio et physiques doivent partager le même profil de surface.
+
+## 102. Batterie vide et avertissement
+- Une batterie faible doit déclencher un avertissement clair, avec une temporisation ou un état pour éviter les messages répétés.
+- Une batterie vide ne doit plus fournir d'accélération moteur.
+- La vitesse peut diminuer progressivement vers un état de déplacement très lent, sans immobilisation brutale.
+- Une recharge doit réinitialiser l'état d'avertissement de façon cohérente.
+- Le HUD, le cockpit et les missions doivent afficher la même valeur de batterie.
+
+## 103. Équilibrage de la consommation
+- La consommation doit dépendre du mode de vitesse, de la puissance sollicitée et de l'état de conduite.
+- Le mode ECO doit prolonger l'autonomie sans devenir le seul mode jouable.
+- Le mode SPORT doit avoir un coût clairement supérieur.
+- Les améliorations de batterie doivent augmenter l'autonomie selon des valeurs testées.
+- Les missions longues doivent proposer des bornes ou des solutions de recharge raisonnables.
+
+## 104. Vérification des états de batterie
+- Batterie pleine, normale, faible et vide doivent être testées.
+- Les transitions de recharge et de conduite ne doivent pas doubler la consommation.
+- Une pause ne doit pas consommer la batterie.
+- Un changement de scooter doit charger la batterie sauvegardée du véhicule choisi.
+- Les valeurs NaN, négatives ou supérieures à 100 doivent être normalisées.
