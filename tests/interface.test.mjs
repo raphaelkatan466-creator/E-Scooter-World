@@ -174,4 +174,13 @@ test('La course urbaine possède ses checkpoints, son chronomètre et ses récom
   assert.ok(css.includes('.race-status'),'Style du HUD de course absent');
 });
 
-test('Les trois modes de vitesse sont visibles et équilibrent plafond, accélération et batterie',()=>{\n  assert.ok(html.includes('data-speed-mode=\"0\"')&&html.includes('data-speed-mode=\"1\"')&&html.includes('data-speed-mode=\"2\"'),'Les trois sélecteurs ECO/NORMAL/SPORT manquent');\n  assert.ok(js.includes(\"name:'ECO',label:'ÉCONOMIE',cap:.82,accel:.72,drain:.62\"),'Le mode économie doit réduire vitesse, accélération et consommation');\n  assert.ok(js.includes(\"name:'NORMAL',label:'NORMAL',cap:1,accel:1,drain:1\"),'Le mode normal doit conserver le réglage de base');\n  assert.ok(js.includes(\"name:'SPORT',label:'SPORT BOOST',cap:1.92,accel:1.22,drain:2.35\"),'Le boost sport doit ouvrir un plafond supérieur à 50 km/h et consommer plus');\n  assert.ok(js.includes('state.speedMode=1'),'La conduite doit démarrer en mode normal');\n  assert.ok(js.includes(\"['Digit1','Digit2','Digit3']\"),'Les trois modes doivent être accessibles au clavier');\n  assert.ok(js.includes(\"document.querySelector('#touch-speed-mode')?.addEventListener('click'\"),'Le changement de mode tactile doit fonctionner');\n  assert.ok(js.includes('state.speed=THREE.MathUtils.clamp(state.speed,-vehicleTuning.maxReverseSpeed,getModeSpeedLimit())'),'La vitesse doit respecter le plafond choisi');\n});\n
+test('Les trois modes de vitesse sont visibles et équilibrent plafond, accélération et batterie',()=>{
+  assert.ok(html.includes('data-speed-mode="0"')&&html.includes('data-speed-mode="1"')&&html.includes('data-speed-mode="2"'),'Les trois sélecteurs ECO/NORMAL/SPORT manquent');
+  assert.ok(js.includes("name:'ECO',label:'ÉCONOMIE',cap:.82,accel:.72,drain:.62"),'Le mode économie doit réduire vitesse, accélération et consommation');
+  assert.ok(js.includes("name:'NORMAL',label:'NORMAL',cap:1,accel:1,drain:1"),'Le mode normal doit conserver le réglage de base');
+  assert.ok(js.includes("name:'SPORT',label:'SPORT BOOST',cap:1.92,accel:1.22,drain:2.35"),'Le boost sport doit ouvrir un plafond supérieur à 50 km/h et consommer plus');
+  assert.ok(js.includes('state.speedMode=1'),'La conduite doit démarrer en mode normal');
+  assert.ok(js.includes("['Digit1','Digit2','Digit3']"),'Les trois modes doivent être accessibles au clavier');
+  assert.ok(js.includes("document.querySelector('#touch-speed-mode')?.addEventListener('click'"),'Le changement de mode tactile doit fonctionner');
+  assert.ok(js.includes('state.speed=THREE.MathUtils.clamp(state.speed,-vehicleTuning.maxReverseSpeed,getModeSpeedLimit())'),'La vitesse doit respecter le plafond choisi');
+});
