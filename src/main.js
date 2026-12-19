@@ -683,15 +683,20 @@ mesh(new THREE.SphereGeometry(.25,16,14),riderJacket,rider,[0,1.4,-.19]);
 cylinderBetween(rider,[0,1.62,-.25],[0,1.83,-.27],.09,skinMat,12);
 // Helmeted head.
 mesh(new THREE.SphereGeometry(.205,20,16),skinMat,rider,[0,1.96,-.24]);
+const riderHeadSkin=rider.children[rider.children.length-1]; riderHeadSkin.userData.riderHead=true;
 mesh(new THREE.SphereGeometry(.24,20,16,0,Math.PI*2,0,Math.PI*.61),helmetMat,rider,[0,2.02,-.25]);
+const riderHelmet=rider.children[rider.children.length-1]; riderHelmet.userData.riderHead=true;
 const visor=mesh(new THREE.SphereGeometry(.19,16,10,0,Math.PI,0,Math.PI*.38),glass,rider,[0,1.99,-.07],false,false);visor.scale.set(1,.55,.48);
+visor.userData.riderHead=true;
 // Jacket seams, shoulder panels and helmet trim.
 for(const side of [-1,1]){
   capsuleBetween(rider,[side*.19,1.57,-.25],[side*.22,1.34,-.24],.018,metal);
   mesh(new THREE.SphereGeometry(.245,14,10),darkMetal,rider,[side*.13,2.04,-.25]).scale.set(.8,.22,.78);
+const helmetSide=rider.children[rider.children.length-1]; helmetSide.userData.riderHead=true;
 }
 // A subtle reflective strip around the helmet shell.
 const helmetBand=mesh(new THREE.TorusGeometry(.218,.012,7,28),metal,rider,[0,2.02,-.25]); helmetBand.rotation.x=Math.PI/2;
+helmetBand.userData.riderHead=true;
 // Arms reach forward to the grips.
 for(const side of [-1,1]){
   const shoulder=[side*.22,1.58,-.26], elbow=[side*.31,1.46,.12], hand=[side*.46,1.72,.65];
