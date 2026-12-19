@@ -2,7 +2,7 @@
 // Les caractéristiques sont des paramètres fictifs d'équilibrage du jeu.
 export const SAVE_KEY='esw-profile-v1';
 export const PROFILE_VERSION=2;
-export const DEFAULT_CONTROLS=Object.freeze({accelerate:'KeyW',brake:'KeyS',left:'KeyA',right:'KeyD',pause:'Escape'});
+export const DEFAULT_CONTROLS=Object.freeze({accelerate:'KeyZ',brake:'KeyS',left:'KeyQ',right:'KeyD',wheelie:'Space',eco:'Digit1',normal:'Digit2',sport:'Digit3',pause:'Escape'});
 export const CONTROL_ACTIONS=Object.freeze(Object.keys(DEFAULT_CONTROLS));
 const VALID_CODES=/^(Key[A-Z]|Digit[0-9]|Arrow(Up|Down|Left|Right)|Space|ShiftLeft|ShiftRight|ControlLeft|ControlRight|AltLeft|AltRight|Escape|F([1-9]|1[0-2]))$/;
 const FALLBACK_CODES=['KeyW','KeyS','KeyA','KeyD','Escape','KeyQ','KeyE','KeyR','KeyF','KeyG','KeyH'];
