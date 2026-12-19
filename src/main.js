@@ -571,10 +571,11 @@ function updateCockpitDisplay(){
   const kmh=Math.round(Math.abs(state.speed)*3.6),battery=Math.round(state.battery);
   dashCtx.clearRect(0,0,512,256);dashCtx.fillStyle='#071a1c';dashCtx.fillRect(0,0,512,256);
   dashCtx.strokeStyle='#4b9d8b';dashCtx.lineWidth=5;dashCtx.strokeRect(8,8,496,240);
-  dashCtx.fillStyle='#a7f4d0';dashCtx.font='bold 34px Arial';dashCtx.fillText('E-SCOOTER',28,48);
+  dashCtx.fillStyle='#a7f4d0';dashCtx.font='bold 34px Arial';dashCtx.fillText('E-SCOOTER · '+getSpeedMode().name,28,48);
   dashCtx.fillStyle='#effff8';dashCtx.font='bold 112px Arial';dashCtx.fillText(String(kmh).padStart(2,'0'),26,164);
   dashCtx.fillStyle='#8cdcc0';dashCtx.font='bold 31px Arial';dashCtx.fillText('km/h',330,158);
   dashCtx.fillStyle='#a7f4d0';dashCtx.font='bold 27px Arial';dashCtx.fillText('BAT',30,218);
+  dashCtx.fillStyle='#8cdcc0';dashCtx.font='bold 22px Arial';dashCtx.fillText('MAX '+Math.round(getModeSpeedLimit()*3.6)+' KM/H',270,48);
   dashCtx.fillStyle='#294c47';dashCtx.fillRect(100,190,300,36);
   dashCtx.fillStyle=battery<20?'#ff6c54':'#8de6b9';dashCtx.fillRect(104,194,292*(battery/100),28);
   dashCtx.fillStyle='#effff8';dashCtx.font='bold 28px Arial';dashCtx.fillText(battery+'%',420,218);
@@ -648,7 +649,7 @@ for(const side of [-1,1]){
 
 let vehicleTuning=getScooterById('street-x1').tuning;
 const state={
-  mode:'menu',speed:0,heading:0,steer:0,steerAngle:0,yawRate:0,lateralVelocity:0,
+  mode:'menu',speed:0,speedMode:1,heading:0,steer:0,steerAngle:0,yawRate:0,lateralVelocity:0,
   longitudinalAccel:0,roll:0,riderLean:0,riderPitch:0,cameraShake:0,wheelieAngle:0,wheelieBalance:0,wheelieCharge:0,traction:1,hopHeight:0,hopVelocity:0,hopInputLast:false,frontSuspension:0,rearSuspension:0,dismountBlend:0,stoppedTimer:0,
   frontSuspensionVelocity:0,rearSuspensionVelocity:0,
   battery:98,gameMinutes:14*60+30,quality:'high',sound:true,vibration:true,
@@ -793,7 +794,7 @@ canvas.addEventListener('pointercancel',endLookPointer);
 canvas.addEventListener('lostpointercapture',event=>{if(state.lookPointerId===event.pointerId)state.lookPointerId=null;});
 function startRide(){
   state.raceActive=false;raceGates.forEach(g=>g.visible=false);document.querySelector('#race-status').classList.add('hidden');document.querySelector('#race-button').textContent='◷ COURSE';
-  state.mode='playing';state.speed=0;state.steer=0;state.steerAngle=0;state.yawRate=0;state.wheelieAngle=0;state.wheelieBalance=0;state.wheelieCharge=0;state.dismountBlend=0;state.stoppedTimer=0;state.hopHeight=0;state.hopVelocity=0;state.hopInputLast=false;rider.rotation.set(0,0,0);rider.position.set(0,0,0);
+  state.mode='playing';state.speed=0;state.speedMode=1;state.steer=0;state.steerAngle=0;state.yawRate=0;state.wheelieAngle=0;state.wheelieBalance=0;state.wheelieCharge=0;state.dismountBlend=0;state.stoppedTimer=0;state.hopHeight=0;state.hopVelocity=0;state.hopInputLast=false;rider.rotation.set(0,0,0);rider.position.set(0,0,0);
   state.lookYaw=0;state.lookPitch=0;releaseLookPointer();updateLookToggle();
   state.lateralVelocity=0;state.longitudinalAccel=0;state.roll=0;
   state.frontSuspension=0;state.rearSuspension=0;state.frontSuspensionVelocity=0;state.rearSuspensionVelocity=0;
@@ -864,6 +865,7 @@ window.addEventListener('keydown',e=>{
     else if(!ui.missions.classList.contains('hidden')){ui.missions.classList.add('hidden');if(state.missionsOpenedFromRide){state.missionsOpenedFromRide=false;resumeGame();}}
     e.preventDefault();return;
   }
+  if(state.mode==='playing'&&['Digit1','Digit2','Digit3'].includes(e.code)){setSpeedMode(Number(e.code.slice(-1))-1);e.preventDefault();return;}
   if(e.code==='Space'&&state.mode==='playing'){state.keys.wheelie=true;e.preventDefault();}
   if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&state.mode==='playing'){state.keys.hop=true;e.preventDefault();}
   if(keyMap[e.code]){state.keys[keyMap[e.code]]=true;e.preventDefault();}
@@ -896,6 +898,10 @@ function updateGamepad(){
   };
 }
 function pressed(control){return !!(state.keys[control]||state.touch[control]||state.pad[control]);}
+const SPEED_MODES=[{id:0,name:'ECO',label:'ÉCONOMIE',cap:.82,accel:.72,drain:.62},{id:1,name:'NORMAL',label:'NORMAL',cap:1,accel:1,drain:1},{id:2,name:'SPORT',label:'SPORT BOOST',cap:1.92,accel:1.22,drain:2.35}];
+function getSpeedMode(){return SPEED_MODES[state.speedMode]||SPEED_MODES[1];}
+function getModeSpeedLimit(){return vehicleTuning.maxForwardSpeed*getSpeedMode().cap;}
+function setSpeedMode(mode,announce=true){state.speedMode=THREE.MathUtils.clamp(Number(mode)||0,0,2);const data=getSpeedMode();document.querySelectorAll('[data-speed-mode]').forEach(button=>{button.classList.toggle('active',Number(button.dataset.speedMode)===state.speedMode);button.setAttribute('aria-pressed',String(Number(button.dataset.speedMode)===state.speedMode));});const label=document.querySelector('#speed-mode-label');if(label)label.textContent=data.name+' · MAX '+Math.round(getModeSpeedLimit()*3.6)+' KM/H';if(announce)toast('Mode de vitesse : '+data.label+' · '+Math.round(getModeSpeedLimit()*3.6)+' km/h max');}
 
 function getSurfaceGrip(x,z){
   const onMainRoad=Math.abs(x)<=10.2&&z>=-142&&z<=138;
@@ -922,9 +928,10 @@ function updateDriving(dt){
   }else if(throttle){
     if(state.speed<0)state.speed=Math.min(0,state.speed+vehicleTuning.serviceBrake*dt);
     else{
-      const ratio=THREE.MathUtils.clamp(state.speed/vehicleTuning.maxForwardSpeed,0,1);
+      const mode=getSpeedMode(),modeLimit=getModeSpeedLimit();
+      const ratio=THREE.MathUtils.clamp(state.speed/modeLimit,0,1);
       const motorFactor=1-.48*ratio*ratio;
-      state.speed+=vehicleTuning.acceleration*motorFactor*dt;
+      state.speed+=vehicleTuning.acceleration*mode.accel*motorFactor*dt;
     }
   }else{
     const rolling=vehicleTuning.rollingResistance;
@@ -932,7 +939,7 @@ function updateDriving(dt){
     state.speed-=(Math.sign(state.speed)*rolling+aerodynamic)*dt;
     if(Math.abs(state.speed)<.035)state.speed=0;
   }
-  state.speed=THREE.MathUtils.clamp(state.speed,-vehicleTuning.maxReverseSpeed,vehicleTuning.maxForwardSpeed);
+  state.speed=THREE.MathUtils.clamp(state.speed,-vehicleTuning.maxReverseSpeed,getModeSpeedLimit());
   // Wheelie is a game-only balance mechanic: it lifts the front end gradually at useful speed,
   // and settles naturally when throttle is released, braking begins, or speed drops.
   // Progressive game wheelie: speed, sustained throttle and balance input build lift.
@@ -1052,12 +1059,13 @@ function updateDriving(dt){
   frontPivot.rotation.y=state.steerAngle;
   for(const wheel of wheelMeshes)wheel.rotation.x-=state.speed/.345*dt;
 
-  state.battery=Math.max(0,state.battery-(throttle?vehicleTuning.batteryDrainOnThrottle:vehicleTuning.batteryDrainAtCoast)*dt*60);
+  const activeMode=getSpeedMode();
+  state.battery=Math.max(0,state.battery-(throttle?vehicleTuning.batteryDrainOnThrottle*activeMode.drain:vehicleTuning.batteryDrainAtCoast)*dt*60);
   if(state.battery<1&&state.speed>5)state.speed=THREE.MathUtils.damp(state.speed,4,1,dt);
   const kmh=Math.round(Math.abs(state.speed)*3.6);
   ui.speed.textContent=String(kmh).padStart(2,'0');
   updateCockpitDisplay();
-  ui.speedFill.style.width=(kmh/(vehicleTuning.maxForwardSpeed*3.6)*100)+'%';
+  ui.speedFill.style.width=(kmh/(getModeSpeedLimit()*3.6)*100)+'%';
   ui.state.textContent=state.wheelieAngle>.055?'ÉQUILIBRE · ROUE AVANT LEVÉE':state.speed<-.1?'MARCHE ARRIÈRE':state.speed>.8?'EN MOUVEMENT':'À L\'ARRÊT';
   ui.battery.textContent=Math.round(state.battery)+'%';
   brakeLampMat.emissiveIntensity=brake?2.8:1.4;
