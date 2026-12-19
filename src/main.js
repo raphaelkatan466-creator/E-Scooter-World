@@ -1198,6 +1198,9 @@ function updateCamera(dt){
   const speed=Math.abs(state.speed),bob=state.mode==='playing'?Math.sin(performance.now()*.007)*Math.min(speed*.0012,.014):0;
   const shake=state.mode==='playing'?state.cameraShake:0;
   const cockpitPos=new THREE.Vector3(Math.sin(performance.now()*.037)*shake,2.12+bob+Math.sin(performance.now()*.053)*shake,.42);
+  // In first person the camera must sit behind the handlebar, not ahead of it.
+  // This keeps the grips, brake levers and live LCD in the lower foreground as in a real ride.
+  cockpitPos.z=-.42;
   const standingPos=new THREE.Vector3(-.92,1.72,.05);
   const desired=scooterBody.localToWorld(cockpitPos.lerp(standingPos,state.dismountBlend));
   const cockpitLook=desired.clone().addScaledVector(forward,27).add(new THREE.Vector3(0,-.58,0));
