@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import {createVehicleDynamics,stepVehicleDynamics} from './gameplay/vehicle-dynamics.mjs';
 import {createWheelie,stepWheelie} from './gameplay/wheelie.mjs';
 import {SCOOTER_CATALOG,MISSION_CATALOG,TOKEN_CATALOG,ACHIEVEMENT_CATALOG,getEffectiveTuning,getEffectiveStats,PART_CATALOG,PART_MAX_LEVEL,partPrice,purchasePart,awardWheelie,getScooterById,getMissionById,DEFAULT_CONTROLS,CONTROL_ACTIONS,normalizeControls,loadProfile,saveProfile,purchaseScooter,selectScooter,setScooterColor as updateScooterColor,startMission as acceptMission,cancelMission,updateMissionProgress,collectToken,completeCityRace,assignControl} from './gameplay/progression.mjs';
 
@@ -701,7 +702,7 @@ for(const side of [-1,1]){
 let vehicleTuning=getScooterById('street-x1').tuning;
 const state={
   mode:'menu',speed:0,speedMode:1,heading:0,steer:0,steerAngle:0,yawRate:0,lateralVelocity:0,
-  longitudinalAccel:0,roll:0,riderLean:0,riderPitch:0,cameraShake:0,wheelieAngle:0,wheelieBalance:0,wheelieCharge:0,wheelie:createWheelie(),traction:1,hopHeight:0,hopVelocity:0,hopInputLast:false,frontSuspension:0,rearSuspension:0,dismountBlend:0,stoppedTimer:0,
+  longitudinalAccel:0,roll:0,riderLean:0,riderPitch:0,cameraShake:0,wheelieAngle:0,wheelieBalance:0,wheelieCharge:0,wheelie:createWheelie(),vehicleDynamics:createVehicleDynamics(),traction:1,hopHeight:0,hopVelocity:0,hopInputLast:false,frontSuspension:0,rearSuspension:0,dismountBlend:0,stoppedTimer:0,
   frontSuspensionVelocity:0,rearSuspensionVelocity:0,
   battery:98,gameMinutes:14*60+30,quality:'high',sound:true,vibration:true,
   lookEnabled:true,lookYaw:0,lookPitch:0,lookPointerId:null,lookLastX:0,lookLastY:0,raceActive:false,raceCheckpoint:0,raceElapsed:0,
@@ -1023,20 +1024,14 @@ function updateDriving(dt){
   state.traction=THREE.MathUtils.damp(state.traction,getSurfaceGrip(scooterRoot.position.x,scooterRoot.position.z),4,dt);
   state.longitudinalAccel=(state.speed-previousSpeed)/Math.max(dt,.0001);
 
-  // The steering angle progressively tightens at low speed and softens at high speed.
-  state.steer=THREE.MathUtils.damp(state.steer,steerInput,vehicleTuning.steeringResponse,dt);
-  const speedRatio=THREE.MathUtils.clamp(Math.abs(state.speed)/vehicleTuning.maxForwardSpeed,0,1);
-  const maxSteerAngle=THREE.MathUtils.lerp(.46,.19,speedRatio);
-  state.steerAngle=state.steer*maxSteerAngle;
-  state.yawRate=(state.speed/vehicleTuning.wheelbase)*Math.tan(state.steerAngle);
-  state.heading+=state.yawRate*dt;
-
-  // Small, controlled tyre slip varies with the surface instead of being identical everywhere.
+  // Speed-aware steering, grip saturation, controlled tyre slip and chassis lean.
+  // This module models a coherent bicycle-style turn response instead of a fixed tank-like yaw.
   const grip=getSurfaceGrip(scooterRoot.position.x,scooterRoot.position.z);
-  const slipTarget=Math.sin(state.steerAngle)*state.speed*(1-state.traction)*.2*(1+state.wheelieAngle*1.8);
-  state.lateralVelocity=THREE.MathUtils.damp(
-    state.lateralVelocity,slipTarget,vehicleTuning.lateralRecovery*grip,dt
-  );
+  const dynamics=stepVehicleDynamics(state.vehicleDynamics,{dt,speed:state.speed,steerInput,grip,wheelbase:vehicleTuning.wheelbase,steeringResponse:vehicleTuning.steeringResponse});
+  state.steer=dynamics.steer;state.steerAngle=dynamics.steeringAngle;
+  state.yawRate=dynamics.yawRate;state.lateralVelocity=dynamics.lateralVelocity;
+  const speedRatio=THREE.MathUtils.clamp(Math.abs(state.speed)/vehicleTuning.maxForwardSpeed,0,1);
+  state.heading+=state.yawRate*dt;
 
   const forwardX=Math.sin(state.heading),forwardZ=Math.cos(state.heading);
   const rightX=Math.cos(state.heading),rightZ=-Math.sin(state.heading);
@@ -1107,7 +1102,7 @@ function updateDriving(dt){
   scooterBody.position.y=.012-(state.frontSuspension+state.rearSuspension)*.3+state.wheelieAngle*.08+state.hopHeight;
 
   // Chassis lean follows the simulated lateral acceleration, with a comfortable limit.
-  const leanTarget=THREE.MathUtils.clamp(-Math.atan2(state.speed*state.yawRate,9.81),-.42,.42);
+  const leanTarget=state.vehicleDynamics.rollTarget;
   state.roll=THREE.MathUtils.damp(state.roll,leanTarget,8.5,dt);
   scooterBody.rotation.z=state.roll;
   const riderLeanTarget=THREE.MathUtils.clamp(-state.roll*.58-state.steer*speedRatio*.045,-.28,.28);
