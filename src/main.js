@@ -1064,7 +1064,7 @@ function updateDriving(dt){
   }
   // Prevent a collision response from leaving the scooter outside the playable district.
   scooterRoot.position.x=THREE.MathUtils.clamp(scooterRoot.position.x,-88,88);
-  scooterRoot.position.z=THREE.MathUtils.clamp(scooterRoot.position.z,-133,133);
+  scooterRoot.position.z=THREE.MathUtils.clamp(scooterRoot.position.z,-330,133);
   scooterRoot.rotation.y=state.heading;
 
   // Collectible exploration loop: tokens are visible map objectives and persist in the solo profile.
