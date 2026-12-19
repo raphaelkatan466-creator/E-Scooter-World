@@ -1025,7 +1025,6 @@ function updateDriving(dt){
 
 
 
-  if(!throttle&&!brake&&!pressed('left')&&!pressed('right')){state.keys.accelerate=false;state.keys.brake=false;state.keys.left=false;state.keys.right=false;}
   if(hopRequest&&!state.hopInputLast&&Math.abs(state.speed)>1.5&&state.hopHeight<.03)state.hopVelocity=2.15;
   state.hopInputLast=hopRequest;
   state.hopVelocity-=9.81*dt;
