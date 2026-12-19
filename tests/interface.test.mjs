@@ -145,6 +145,13 @@ test('La simulation enrichit le châssis, le pilote et le ressenti cockpit', () 
   assert.ok(js.includes('const deadZone=value=>Math.abs(value)<.16?0'), 'La manette doit filtrer les petits mouvements de stick');
   assert.ok(js.includes('ctx.fillRect(xx-w*scale/2,yy-d*scale/2,w*scale,d*scale)'), 'La mini-carte doit représenter les vrais blocs de ville');
   assert.ok(js.includes('state.keys={};state.touch={};state.pad={};state.hopInputLast=false'), 'Une nouvelle session doit réinitialiser les entrées bloquées');
+  assert.ok(js.includes('createSuspension()')&&js.includes('stepSuspension(state.suspension'), 'Le module de suspension doit être initialisé et intégré');
+  assert.ok(js.includes('riderHeadSkin.userData.riderHead=true'), 'Le casque doit être marqué pour son animation secondaire');
+  assert.ok(js.includes('const blend=1-Math.exp(-Math.max(0,Math.min(dt,.1))*9.5)'), 'La caméra doit utiliser un amortissement indépendant du FPS');
+  assert.ok(js.includes('const dayPhase=state.gameMinutes/1440')&&js.includes('headlight.emissiveIntensity=daylight<.22?1.8:.35'), 'Le cycle jour/nuit doit ajuster le ciel et les feux');
+  assert.ok(js.includes('const deadZone=value=>Math.abs(value)<.16?0'), 'La manette doit filtrer les petits mouvements de stick');
+  assert.ok(js.includes('ctx.fillRect(xx-w*scale/2,yy-d*scale/2,w*scale,d*scale)'), 'La mini-carte doit représenter les vrais blocs de ville');
+  assert.ok(js.includes('state.keys={};state.touch={};state.pad={};state.hopInputLast=false'), 'Une nouvelle session doit réinitialiser les entrées bloquées');
   assert.ok(js.includes('stepSuspension(state.suspension'), 'La suspension dynamique testée doit être branchée dans la boucle');
   assert.ok(js.includes('state.hopHeight=Math.max(0,state.hopHeight+state.hopVelocity*dt)'), 'Saut virtuel avec gravité manquant');
   assert.ok(js.includes('state.hopHeight<.03'), 'Le saut doit être relancé seulement après retour au sol');
