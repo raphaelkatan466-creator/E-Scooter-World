@@ -2,6 +2,14 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.5.0 — 19 décembre 2026 (intégration progressive)
+
+- Wheelie avec équilibre de jeu, dosage des gaz, récupération et récompenses.
+- Atelier du garage : moteur, batterie, pneus et freins sur trois niveaux, effets sur les réglages et sauvegarde des améliorations.
+- Mission « Le front de mer » et GPS direct vers les objectifs de visite ou les jetons.
+- Extension visuelle complète du front de mer et mini-carte routière détaillée à terminer et valider avant publication.
+
+
 ## 0.4.15 — 19 décembre 2026
 
 ### Repérage de quartier dynamique
