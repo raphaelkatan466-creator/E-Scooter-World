@@ -1,11 +1,13 @@
 // Lightweight route estimation for the fictional city minimap.
 const ROAD_X=[-90,0,105,145,190];
 const ROAD_Z=[-330,-262,-190,-142,-82,-24,42,105,138];
+const CROSS_Z=[-262,-190,-82,-24,42,105];
 const nodes=[];const edges=[];
 const key=(x,z)=>x+','+z;
-for(const z of ROAD_Z)for(const x of ROAD_X)nodes.push({x,z,id:key(x,z)});
-function connect(a,b){const length=Math.hypot(a.x-b.x,a.z-b.z);edges.push({from:a.id,to:b.id,cost:length},{from:b.id,to:a.id,cost:length});}
-for(const z of ROAD_Z){for(let i=0;i<ROAD_X.length-1;i++)connect(nodes.find(n=>n.id===key(ROAD_X[i],z)),nodes.find(n=>n.id===key(ROAD_X[i+1],z)));}
+for(const z of ROAD_Z)for(const x of [0,105,145])nodes.push({x,z,id:key(x,z)});
+for(const z of CROSS_Z)for(const x of [-90,190])nodes.push({x,z,id:key(x,z)});
+function connect(a,b){if(!a||!b)return;const length=Math.hypot(a.x-b.x,a.z-b.z);edges.push({from:a.id,to:b.id,cost:length},{from:b.id,to:a.id,cost:length});}
+for(const z of CROSS_Z){for(let i=0;i<ROAD_X.length-1;i++)connect(nodes.find(n=>n.id===key(ROAD_X[i],z)),nodes.find(n=>n.id===key(ROAD_X[i+1],z)));}
 for(const x of [0,105,145])for(let i=0;i<ROAD_Z.length-1;i++)connect(nodes.find(n=>n.id===key(x,ROAD_Z[i])),nodes.find(n=>n.id===key(x,ROAD_Z[i+1])));
 const graph=new Map(nodes.map(n=>[n.id,[]]));for(const e of edges)graph.get(e.from).push(e);
 function nearestNode(point){return nodes.reduce((best,n)=>Math.hypot(n.x-point.x,n.z-point.z)<Math.hypot(best.x-point.x,best.z-point.z)?n:best,nodes[0]);}
