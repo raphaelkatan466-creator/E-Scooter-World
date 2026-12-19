@@ -811,3 +811,21 @@ E-Scooter World doit viser un monde ouvert cohérent, une conduite agréable, de
 - Vérifier que les coordonnées hors chaussée gardent le profil hors route.
 - Exécuter les tests du catalogue à chaque changement de géométrie ou de réseau routier.
 - Documenter les rues non encore couvertes par la détection et ne pas annoncer une simulation de surface complète avant leur intégration.
+
+
+## 107. Cockpit première personne avec guidon visible
+- La caméra en conduite doit se situer derrière le guidon et non devant la colonne de direction.
+- Les deux poignées, leviers de frein, câbles et écran LCD doivent rester visibles dans la partie basse de l'image sans masquer la route.
+- Le cadrage doit conserver une perspective naturelle et une hauteur de regard cohérente avec la posture du pilote.
+- L'écran cockpit affiche les mêmes vitesse, mode et batterie que le HUD, avec mise à jour en temps réel.
+- La caméra doit garder une transition douce vers les autres vues et ne jamais traverser le modèle du scooter.
+- Les vibrations et le mouvement de suspension restent subtils : pas de secousses excessives ni de flou qui gêne la conduite.
+- La validation visuelle doit vérifier les virages, les freinages, les bosses, la vue libre et les résolutions différentes.
+
+## 108. Critères d'acceptation du guidon en vue immersive
+- Au démarrage de la conduite, le guidon est clairement présent dans le bas du champ de vision.
+- Les poignées et leviers sont visibles des deux côtés et ne disparaissent pas lors d'un braquage modéré.
+- Le LCD est lisible à une taille raisonnable sans détourner toute l'attention de la route.
+- Le cadrage ne donne pas l'impression que le joueur est placé devant la trottinette.
+- Le test de caméra vérifie la position derrière le cockpit, l'orientation de regard et la transition à l'arrêt.
+- Toute modification de caméra doit être vérifiée visuellement dans le navigateur avant d'être annoncée comme terminée.
