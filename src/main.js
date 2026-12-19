@@ -1025,6 +1025,8 @@ function updateDriving(dt){
   if(state.inputWatchdog>.25){state.inputWatchdog=0;for(const key of ['accelerate','brake','left','right','wheelie','hop'])if(state.keys[key]&&!(keyMap&&Object.values(keyMap).includes(key)))state.keys[key]=false;}
   state.inputWatchdog=(state.inputWatchdog||0)+dt;
   if(state.inputWatchdog>.25){state.inputWatchdog=0;for(const key of ['accelerate','brake','left','right','wheelie','hop'])if(state.keys[key]&&!(keyMap&&Object.values(keyMap).includes(key)))state.keys[key]=false;}
+  state.inputWatchdog=(state.inputWatchdog||0)+dt;
+  if(state.inputWatchdog>.25){state.inputWatchdog=0;for(const key of ['accelerate','brake','left','right','wheelie','hop'])if(state.keys[key]&&!(keyMap&&Object.values(keyMap).includes(key)))state.keys[key]=false;}
   if(!throttle&&!brake&&!pressed('left')&&!pressed('right')){state.keys.accelerate=false;state.keys.brake=false;state.keys.left=false;state.keys.right=false;}
   if(!throttle&&!brake&&!pressed('left')&&!pressed('right')){state.keys.accelerate=false;state.keys.brake=false;state.keys.left=false;state.keys.right=false;}
   if(hopRequest&&!state.hopInputLast&&Math.abs(state.speed)>1.5&&state.hopHeight<.03)state.hopVelocity=2.15;
