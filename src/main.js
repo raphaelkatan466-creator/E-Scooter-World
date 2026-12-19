@@ -880,10 +880,10 @@ function showMenu(){
   ui.pause.classList.add('hidden');ui.hud.classList.add('hidden');ui.pauseButton.classList.add('hidden');ui.touch.classList.add('hidden');
   ui.settings.classList.add('hidden');ui.garage.classList.add('hidden');ui.missions.classList.add('hidden');ui.menu.classList.remove('hidden');
 }
-document.querySelector('#play-button').addEventListener('click',startRide);
+document.querySelector('#play-button').addEventListener('click',()=>{ui.garage.classList.add('hidden');ui.missions.classList.add('hidden');startRide();});
 document.querySelector('#main-menu').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===document.querySelector('#main-menu'))startRide();});
 document.querySelector('#race-button').addEventListener('click',()=>{if(state.mode!=='playing'){toast('Lancez une balade pour démarrer la course.');return;}if(state.raceActive){state.raceActive=false;raceGates.forEach(g=>g.visible=false);document.querySelector('#race-status').classList.add('hidden');document.querySelector('#race-button').textContent='◷ COURSE';toast('Course annulée.');return;}state.raceActive=true;state.raceCheckpoint=0;state.raceElapsed=0;raceGates.forEach(g=>g.visible=true);document.querySelector('#race-status').classList.remove('hidden');document.querySelector('#race-checkpoint').textContent='CHECKPOINT 1 / '+raceRoute.length;document.querySelector('#race-time').textContent='00:00.0';document.querySelector('#race-button').textContent='ANNULER';toast('Course urbaine lancée ! Suivez les arches bleues.');});
-document.querySelector('#garage-ride-button').addEventListener('click',startRide);
+document.querySelector('#garage-ride-button').addEventListener('click',()=>{ui.garage.classList.add('hidden');startRide();});
 document.querySelector('#garage-button').addEventListener('click',()=>{renderGarage();ui.missions.classList.add('hidden');ui.garage.classList.remove('hidden');});
 document.querySelector('#missions-button').addEventListener('click',()=>{renderMissions();ui.garage.classList.add('hidden');ui.missions.classList.remove('hidden');});
 document.querySelector('#hud-missions-button').addEventListener('click',()=>{state.missionsOpenedFromRide=state.mode==='playing';if(state.missionsOpenedFromRide){releaseLookPointer();state.mode='paused';ui.pause.classList.add('hidden');ui.touch.classList.add('hidden');}renderMissions();ui.missions.classList.remove('hidden');});
