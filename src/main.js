@@ -855,7 +855,7 @@ canvas.addEventListener('pointercancel',endLookPointer);
 canvas.addEventListener('lostpointercapture',event=>{if(state.lookPointerId===event.pointerId)state.lookPointerId=null;});
 function startRide(){
   state.raceActive=false;raceGates.forEach(g=>g.visible=false);document.querySelector('#race-status').classList.add('hidden');document.querySelector('#race-button').textContent='◷ COURSE';
-  state.mode='playing';state.speed=0;state.speedMode=1;state.steer=0;state.steerAngle=0;state.yawRate=0;state.wheelieAngle=0;state.wheelieBalance=0;state.wheelieCharge=0;state.wheelie=createWheelie();state.dismountBlend=0;state.stoppedTimer=0;state.hopHeight=0;state.hopVelocity=0;state.hopInputLast=false;rider.rotation.set(0,0,0);rider.position.set(0,0,0);
+  state.mode='playing';state.speed=0;state.speedMode=1;state.keys={};state.touch={};state.pad={};state.hopInputLast=false;state.profileSaveTimer=0;state.steerAngle=0;state.yawRate=0;state.wheelieAngle=0;state.wheelieBalance=0;state.wheelieCharge=0;state.wheelie=createWheelie();state.dismountBlend=0;state.stoppedTimer=0;state.hopHeight=0;state.hopVelocity=0;state.hopInputLast=false;rider.rotation.set(0,0,0);rider.position.set(0,0,0);
   state.lookYaw=0;state.lookPitch=0;releaseLookPointer();updateLookToggle();
   state.lateralVelocity=0;state.longitudinalAccel=0;state.roll=0;
   state.frontSuspension=0;state.rearSuspension=0;state.frontSuspensionVelocity=0;state.rearSuspensionVelocity=0;state.suspension=createSuspension();
