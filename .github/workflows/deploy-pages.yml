@@ -67,7 +67,7 @@ jobs:
               payload/tail-01.b64 \
               payload/tail-02.b64 \
               payload/tail-03.b64 \
-              | tr -d '\r\n' > archive.b64
+              | tr -d '\\r\\n' > archive.b64
 
             test "$(wc -c < archive.b64)" -eq 33208
             base64 --decode archive.b64 > E-Scooter-World-0.2.0.zip
@@ -77,7 +77,6 @@ jobs:
             cp -a extracted/e-scooter-world/. public/
             cp E-Scooter-World-0.2.0.zip public/
 
-            # Put the readable, editable game source at the repository root.
             cp extracted/e-scooter-world/index.html .
             cp extracted/e-scooter-world/styles.css .
             cp extracted/e-scooter-world/start.bat .
