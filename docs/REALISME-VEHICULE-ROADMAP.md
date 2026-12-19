@@ -43,7 +43,8 @@ Ce document complète le cahier des charges principal. Il distingue le réalisme
 - Toute amélioration doit garder les missions, la progression, les collectibles, le garage, les contrôles remappables et la sauvegarde compatibles.
 
 ## Étapes à réaliser
-1. Dynamique de direction, adhérence, glissement et inclinaison : première base ajoutée dans la branche 0.6.0; CI et test navigateur à confirmer.
+1. Dynamique de direction, adhérence, glissement et inclinaison : première base ajoutée dans la branche 0.6.0.
+2. Suspension avant/arrière extraite dans un module testable, avec transfert de charge, ondulation de surface et posture wheelie; tests de débattement, freinage, accélération, retour neutre et dt nul. La posture pilote possède désormais un contre-roll du casque explicitement relié aux meshes.
 2. Améliorer le transfert de masse, les suspensions, le freinage et les réactions du pilote.
 3. Refaire les animations du pilote en articulations hiérarchisées avec poses distinctes (assis/conduite, wheelie, saut, arrêt).
 4. Ajouter collisions physiques de roues/châssis et une réponse d'impact non punitive, puis un système de dommages purement ludique.
