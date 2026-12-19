@@ -872,7 +872,7 @@ function startRide(){
   toast(profile.activeMission?'Mission active : '+getMissionById(profile.activeMission.id).title+'.':'Bonne route ! Explorez librement le quartier.');
 }
 function pauseGame(){if(state.mode!=='playing')return;releaseLookPointer();state.keys={};state.touch={};state.pad={};physicsAccumulator=0;state.mode='paused';ui.pause.classList.remove('hidden');ui.touch.classList.add('hidden');}
-function resumeGame(){if(state.mode!=='paused')return;state.mode='playing';ui.pause.classList.add('hidden');if(matchMedia('(pointer:coarse)').matches)ui.touch.classList.remove('hidden');}
+function resumeGame(){if(state.mode!=='paused')return;state.keys={};state.touch={};state.pad={};physicsAccumulator=0;state.mode='playing';ui.pause.classList.add('hidden');if(matchMedia('(pointer:coarse)').matches)ui.touch.classList.remove('hidden');}
 function showMenu(){
   persistProfile();releaseLookPointer();state.lookYaw=0;state.lookPitch=0;state.mode='menu';state.speed=0;
   state.keys={};state.touch={};state.pad={};state.raceActive=false;raceGates.forEach(g=>g.visible=false);
