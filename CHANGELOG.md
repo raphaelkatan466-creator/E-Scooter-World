@@ -2,6 +2,24 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.4.10 — 19 décembre 2026
+
+### Trois modes de vitesse et boost calibré
+- Ajout des modes ECO, NORMAL et SPORT BOOST, sélectionnables depuis le HUD, au clavier (1/2/3) et par un bouton cyclique mobile.
+- ECO réduit le plafond, l'accélération et la consommation ; NORMAL conserve le réglage standard ; SPORT ouvre un plafond de vitesse nettement supérieur à 50 km/h, accélère plus fort et vide la batterie plus rapidement.
+- Plafond de vitesse, courbe d'accélération, jauge de vitesse et compteur cockpit s'adaptent au mode sélectionné.
+- Le compteur 3D indique aussi le mode et la vitesse maximale du réglage.
+- Ajout de tests de régression sur les trois profils et les commandes desktop/mobile.
+
+## 0.4.9 — 19 décembre 2026
+
+### Cockpit, arrêt et équilibre de conduite
+- Remplacement du petit écran statique par un compteur LCD 3D animé affichant vitesse en km/h et batterie en direct, dans un boîtier de cockpit plus détaillé.
+- Après un arrêt complet et un court délai, transition douce de la caméra vers une position à côté de la trottinette pour simuler la descente du pilote ; l'accélération fait remonter progressivement vers la vue cockpit.
+- Wheelie de jeu plus progressif : seuil de vitesse, montée en charge, maintien de l'accélération et dosage de la commande d'équilibre, avec retour naturel de l'avant quand on relâche.
+- Le châssis et la vue cockpit réagissent davantage à l'inclinaison de la roue avant levée.
+- Tests d'interface enrichis pour le compteur LCD, la sortie à pied et la montée progressive du wheelie.
+
 ## 0.4.8 — 18 décembre 2026
 
 ### Exploration façon jeu d'aventure
