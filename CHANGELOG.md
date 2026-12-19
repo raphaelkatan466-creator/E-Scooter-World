@@ -2,6 +2,14 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.4.13 — 19 décembre 2026
+
+### Activités et collection du quartier Est
+- Ajout de six jetons lumineux supplémentaires au quartier Est et à son parc, pour un total de 18 collectibles persistants.
+- Badge de complétion mis à jour pour dépendre du catalogue complet plutôt que d'un nombre codé en dur.
+- Ajout d'une mission de découverte du parc Est avec objectif de visite, récompense et progression persistante.
+- Ajout de tests de régression pour les collectibles et la mission du nouveau secteur.
+
 ## 0.4.12 — 19 décembre 2026
 
 ### Extension urbaine : quartier Est
