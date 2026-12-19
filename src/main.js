@@ -19,6 +19,18 @@ const ui = {
   clock: document.querySelector('#clock-label'), district: document.querySelector('#district-label'), minimap: document.querySelector('#minimap'), toast: document.querySelector('#toast'),
 };
 
+
+// Boot safety: if a WebGL/module startup failure happens, never leave the loading overlay spinning forever.
+window.addEventListener('error',event=>{
+  const boot=document.querySelector('#boot-screen');
+  if(boot){boot.classList.add('done');boot.classList.add('hidden');}
+  console.error('E-Scooter World startup error:',event.message,event.filename,event.lineno);
+});
+window.addEventListener('unhandledrejection',event=>{
+  const boot=document.querySelector('#boot-screen');
+  if(boot){boot.classList.add('done');boot.classList.add('hidden');}
+  console.error('E-Scooter World startup promise error:',event.reason);
+});
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xa6c2c8);
 scene.fog = new THREE.Fog(0xa6c2c8, 85, 245);
