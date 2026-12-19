@@ -21,15 +21,26 @@ const ui = {
 
 
 // Boot safety: if a WebGL/module startup failure happens, never leave the loading overlay spinning forever.
-window.addEventListener('error',event=>{
+function showStartupError(message){
   const boot=document.querySelector('#boot-screen');
-  if(boot){boot.classList.add('done');boot.classList.add('hidden');}
+  if(!boot)return;
+  boot.classList.remove('done','hidden');
+  boot.style.zIndex='10000';
+  boot.style.background='rgba(8,14,20,.96)';
+  const title=boot.querySelector('.boot-title');
+  const progress=boot.querySelector('.boot-progress');
+  const text=boot.querySelector('p');
+  if(title)title.textContent='E-SCOOTER WORLD · ERREUR';
+  if(progress)progress.style.display='none';
+  if(text){text.textContent='Le jeu n’a pas pu démarrer : '+String(message).slice(0,240)+' — rechargez la page (F5).';text.style.maxWidth='min(90vw,720px)';text.style.lineHeight='1.6';text.style.color='#ffcfad';}
+}
+window.addEventListener('error',event=>{
   console.error('E-Scooter World startup error:',event.message,event.filename,event.lineno);
+  showStartupError(event.message||'Erreur JavaScript');
 });
 window.addEventListener('unhandledrejection',event=>{
-  const boot=document.querySelector('#boot-screen');
-  if(boot){boot.classList.add('done');boot.classList.add('hidden');}
   console.error('E-Scooter World startup promise error:',event.reason);
+  showStartupError(event.reason?.message||event.reason||'Erreur de démarrage');
 });
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xa6c2c8);
