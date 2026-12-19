@@ -1,6 +1,114 @@
+## 0.6.9 — Cockpit scooter enrichi (branche de travail, non publiée)
+
+- Ajout de deux rétroviseurs 3D assortis : tiges métalliques, boîtiers arrondis et surfaces réfléchissantes.
+- Ajout d'un test de régression qui vérifie la présence des deux éléments de construction du rétroviseur.
+- Cette amélioration visuelle est un modèle procédural stylisé ; elle reste à valider en vue cockpit et à pied dans le navigateur.
+
+## 0.6.1 — 19 décembre 2026 (branche de travail, non publiée)
+
+### Audit de l'interface et correctifs de navigation
+- Version visible du menu mise à jour pour refléter la branche de développement, sans modifier la version publique.
+- Garage et missions du menu principal ne se superposent plus ; le garage est rafraîchi lorsqu'il est ouvert depuis la pause.
+- Les options ouvertes depuis le HUD mettent maintenant la conduite en pause et proposent une commande « REPRENDRE » explicite.
+- Fermeture des options et retour au menu masquent le bouton de reprise et nettoient les états de session.
+- Le retour au menu annule l'affichage de la course, masque les arches et remet le chrono à zéro visuellement.
+- Les commandes maintenues et l'accumulateur physique sont réinitialisés à la pause, à la reprise et au début d'une nouvelle balade pour éviter les entrées coincées.
+
+### Conduite, caméra et ambiance
+- Suspension avant/arrière extraite dans un module testable ; transfert de charge au freinage/à l'accélération, ondulation de surface et posture wheelie.
+- Contre-roll du casque relié explicitement aux meshes de tête du pilote.
+- Caméra cockpit amortie par une interpolation exponentielle liée au delta de temps ; micro-bob réduit pour limiter les secousses excessives.
+- Cycle jour/nuit retravaillé avec transition du ciel, variation plus douce de la lumière et activation des feux/lampadaires selon la luminosité.
+- La mini-carte affiche maintenant un réseau routier et les blocs correspondant aux districts construits, dont le front de mer.
+- Manette : zone morte de stick plus propre et boutons supplémentaires pour wheelie/saut.
+- Les presets graphiques ajustent maintenant résolution, ombres, exposition et distance de brume ; le sélecteur applique le réglage sauvegardé au démarrage.
+- Le bouton de mode vitesse mobile se synchronise avec le mode actif et la sélection du scooter.
+
+### Tests et documentation
+- Ajout de tests de suspension : limites, freinage, accélération, récupération et dt nul.
+- Tests d'interface mis à jour pour vérifier modules de dynamique, caméra, cycle jour/nuit, manette, mini-carte, reset des entrées et bouton REPRENDRE.
+- Grille manuelle enrichie : options en conduite, panneaux du menu, retour en course, manette et cycle lumineux.
+
+**À valider :** CI sur le dernier commit, test réel en navigateur, captures de chaque écran et essais PC/tactile/manette. Cette branche n'est pas encore intégrée à `main` ni publiée sur Pages.
+
+# E-Scooter World — changelog
+
+## 0.6.0 — 19 décembre 2026 (branche de travail)
+
+- Ajout d'un module de dynamique véhicule séparé du rendu : réponse de direction progressive et angle de braquage dépendant de la vitesse.
+- Virage type vélo, saturation de l'adhérence, glissement latéral et récupération dépendante du grip de surface.
+- Inclinaison du châssis calculée sur l'accélération latérale et limitée pour préserver une conduite stable.
+- Intégration dans la boucle de conduite existante et tests unitaires dédiés.
+- Ajout d'une feuille de route détaillée sur la dynamique, les suspensions, les animations du pilote, les collisions, l'audio et la validation multi-appareil.
+
 # Journal des modifications — E-Scooter World
 
 Toutes les modifications importantes du projet sont consignées ici.
+
+## 0.5.0 — 19 décembre 2026 (intégration progressive)
+
+- Wheelie avec équilibre de jeu, dosage des gaz, récupération et récompenses.
+- Atelier du garage : moteur, batterie, pneus et freins sur trois niveaux, effets sur les réglages et sauvegarde des améliorations.
+- Mission « Le front de mer » et GPS direct vers les objectifs de visite ou les jetons.
+- Extension visuelle complète du front de mer et mini-carte routière détaillée à terminer et valider avant publication.
+
+
+## 0.5.0 — 19 décembre 2026 (intégration progressive)
+
+- Wheelie avec équilibre de jeu, dosage des gaz, récupération et récompenses.
+- Atelier du garage : moteur, batterie, pneus et freins sur trois niveaux, effets sur les réglages et sauvegarde des améliorations.
+- Mission « Le front de mer » et GPS direct vers les objectifs de visite ou les jetons.
+- Extension visuelle complète du front de mer et mini-carte routière détaillée à terminer et valider avant publication.
+
+
+## 0.4.15 — 19 décembre 2026
+
+### Repérage de quartier dynamique
+- Ajout d'un nom de quartier mis à jour en temps réel dans le HUD selon la position du joueur.
+- Distinction du centre, de l'est et de l'ouest pour rendre l'exploration de la carte étendue plus lisible.
+- Test de régression sur le marqueur de quartier.
+
+## 0.4.14 — 19 décembre 2026
+
+### Recharge interactive aux bornes
+- Ajout de l'action de recharge configurable au clavier (R par défaut) et d'un bouton tactile.
+- La recharge ne s'effectue qu'à proximité d'une borne, à l'arrêt, et met à jour HUD et compteur LCD.
+- Ajout d'une borne près du parc Est et de tests de régression pour la proximité, la commande et l'interface.
+
+## 0.4.13 — 19 décembre 2026
+
+### Activités et collection du quartier Est
+- Ajout de six jetons lumineux supplémentaires au quartier Est et à son parc, pour un total de 18 collectibles persistants.
+- Badge de complétion mis à jour pour dépendre du catalogue complet plutôt que d'un nombre codé en dur.
+- Ajout d'une mission de découverte du parc Est avec objectif de visite, récompense et progression persistante.
+- Ajout de tests de régression pour les collectibles et la mission du nouveau secteur.
+
+## 0.4.12 — 19 décembre 2026
+
+### Extension urbaine : quartier Est
+- Ajout d'un nouveau secteur résidentiel et commercial, relié au réseau existant par des avenues et intersections.
+- Construction cohérente des routes, trottoirs, marquages et bâtiments, en conservant les couloirs de conduite dégagés.
+- Ajout d'un parc de poche avec chemin piéton, bancs et arbres.
+- Ajout d'un test de régression qui vérifie la présence et l'instanciation du quartier.
+- Extension de carte encore limitée au prototype ; la ville ouverte complète est à construire par étapes.
+
+## 0.4.10 — 19 décembre 2026
+
+### Trois modes de vitesse et boost calibré
+- Ajout des modes ECO, NORMAL et SPORT BOOST, sélectionnables depuis le HUD, au clavier (1/2/3) et par un bouton cyclique mobile.
+- ECO réduit le plafond, l'accélération et la consommation ; NORMAL conserve le réglage standard ; SPORT ouvre un plafond de vitesse nettement supérieur à 50 km/h, accélère plus fort et vide la batterie plus rapidement.
+- Plafond de vitesse, courbe d'accélération, jauge de vitesse et compteur cockpit s'adaptent au mode sélectionné.
+- Le compteur 3D indique aussi le mode et la vitesse maximale du réglage.
+- Ajout de tests de régression sur les trois profils et les commandes desktop/mobile.
+
+## 0.4.9 — 19 décembre 2026
+
+### Cockpit, arrêt et équilibre de conduite
+- Remplacement du petit écran statique par un compteur LCD 3D animé affichant vitesse en km/h et batterie en direct, dans un boîtier de cockpit plus détaillé.
+- Après un arrêt complet et un court délai, transition douce de la caméra vers une position à côté de la trottinette pour simuler la descente du pilote ; l'accélération fait remonter progressivement vers la vue cockpit.
+- Wheelie de jeu plus progressif : seuil de vitesse, montée en charge, maintien de l'accélération et dosage de la commande d'équilibre, avec retour naturel de l'avant quand on relâche.
+- Le châssis et la vue cockpit réagissent davantage à l'inclinaison de la roue avant levée.
+- Tests d'interface enrichis pour le compteur LCD, la sortie à pied et la montée progressive du wheelie.
 
 ## 0.4.8 — 18 décembre 2026
 

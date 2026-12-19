@@ -296,3 +296,17 @@ button:focus-visible,select:focus-visible,input:focus-visible{
 .race-start-button{border-color:rgba(101,229,255,.32)!important;color:#65e5ff!important;}
 .race-start-button:hover{background:rgba(101,229,255,.08)!important;}
 @media(max-width:620px){.race-status{gap:9px;padding:10px}.race-status strong{font-size:20px}.race-status b{font-size:9px}.race-status small{font-size:7px}}
+
+
+/* Three selectable motor maps: economy, everyday and high-performance game boost. */
+.speed-mode-panel{margin-top:11px;padding-top:10px;border-top:1px solid rgba(212,255,100,.12);display:flex;flex-direction:column;gap:6px}.speed-mode-caption{font-size:8px;letter-spacing:.14em;color:var(--muted);font-weight:800}.speed-mode-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.speed-mode-buttons button{min-width:0;padding:7px 4px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:rgba(255,255,255,.045);color:var(--text-muted);font:800 9px 'Space Grotesk',sans-serif;letter-spacing:.04em;cursor:pointer;transition:background .16s,border-color .16s,color .16s}.speed-mode-buttons button.active{background:rgba(212,255,100,.12);border-color:rgba(212,255,100,.58);color:#d4ff64;box-shadow:0 0 12px rgba(212,255,100,.06)}.speed-mode-panel small{font-size:8px;letter-spacing:.08em;color:#d4ff64;font-weight:800}.speed-mode-cycle{grid-column:1/-1!important;border:1px solid rgba(212,255,100,.35)!important;background:rgba(212,255,100,.1)!important;color:#d4ff64!important;font-weight:900!important}
+@media(max-width:620px){.speed-mode-panel{margin-top:8px}.speed-mode-buttons button{font-size:8px;padding:6px 2px}.speed-mode-panel small{font-size:7px}}
+
+.touch-utility #touch-charge-button{font-weight:800;color:var(--accent);border:1px solid rgba(212,255,100,.42);background:rgba(16,26,32,.88)}
+
+.gps-line{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:5;padding:7px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:#65e5ff;font-weight:700;font-size:12px;letter-spacing:.08em;pointer-events:none}.gps-line.hidden{display:none}
+\n.gps-line{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:5;padding:7px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:#65e5ff;font-weight:700;font-size:12px;letter-spacing:.08em;pointer-events:none}.gps-line.hidden{display:none}\n
+/* HUD settings: explicit resume action when opening the overlay while riding. */
+.hud-settings-close{position:absolute;z-index:10;top:calc(78px + env(safe-area-inset-top,0px));left:28px;min-height:42px;padding:10px 16px;border:1px solid rgba(212,255,100,.42);border-radius:9px;background:rgba(13,23,29,.92);color:var(--accent);font-size:9px;font-weight:800;letter-spacing:.13em;box-shadow:0 10px 28px rgba(0,0,0,.25);backdrop-filter:blur(12px);}
+.hud-settings-close:hover{background:rgba(31,48,53,.96);border-color:var(--accent);}
+@media(max-width:760px){.hud-settings-close{top:calc(54px + env(safe-area-inset-top,0px));left:12px;min-height:36px;padding:8px 12px;font-size:8px;}}
