@@ -174,6 +174,16 @@ test('La course urbaine possède ses checkpoints, son chronomètre et ses récom
   assert.ok(css.includes('.race-status'),'Style du HUD de course absent');
 });
 
+test('La recharge possède une commande configurable et des bornes interactives',()=>{
+  assert.ok(js.includes('const chargingStations = []'),'Le registre des bornes manque');
+  assert.ok(js.includes('chargingStations.push({x,z,group:g})'),'Les bornes ne sont pas enregistrées');
+  assert.ok(js.includes('function rechargeAtStation()'),'La recharge à proximité ne fonctionne pas');
+  assert.ok(js.includes('nearestDistance>6'),'La recharge doit exiger la proximité d’une borne');
+  assert.ok(js.includes('state.battery=100'),'La recharge doit remplir la batterie du jeu');
+  assert.ok(js.includes("action==='charge'&&state.mode==='playing'"),'La touche configurable de recharge n’est pas branchée');
+  assert.ok(html.includes('id="touch-charge-button"'),'Le bouton de recharge tactile manque');
+  assert.ok(js.includes('createChargingHub(185,157)'),'La borne du quartier Est manque');
+});
 test('Le quartier Est ajoute un réseau routier connecté, des bâtiments et un parc',()=>{
   assert.ok(js.includes('function createEastDistrict()'),'La construction du quartier Est manque');
   assert.ok(js.includes('road(105,-2,14,260)')&&js.includes('road(145,-2,18,260)'),'Les avenues du quartier Est manquent');
