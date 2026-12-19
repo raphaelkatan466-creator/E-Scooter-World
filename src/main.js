@@ -294,7 +294,52 @@ const buildingSpecs = [
   [-52,67,18,19,13,3,'home'],[52,67,18,19,18,5,'home'],
   [-52,119,18,19,15,6,'home'],[52,119,18,19,12,0,'home'],
 ];
+
 buildingSpecs.forEach((s,i)=>createBuilding(...s,i));
+
+// --- East district: an additional connected residential / shopping quarter. ---
+// The existing central avenue meets this extension through overlapping junctions;
+// roads, sidewalks and buildings are placed from one small, consistent street grid.
+function createEastDistrict(){
+  road(105,-2,14,260);
+  road(145,-2,18,260);
+  for(const z of [-82,-24,42,105]){
+    road(145,z,95,12);
+    for(let x=112;x<184;x+=8)marking(x,z,3.8,.13);
+    for(const side of [-1,1])box(scene,[95,.08,.32],[145,.04,z+side*6.35],curbMat,false,true);
+  }
+  for(const x of [105,145]){
+    for(let z=-130;z<137;z+=9)marking(x,z,.16,4.2);
+    for(const side of [-1,1]){
+      box(scene,[.25,.08,260],[x+side*7.15,.035,-2],curbMat,false,true);
+      const walk=mesh(new THREE.PlaneGeometry(4.2,260),sidewalkMat,scene,[x+side*10,-.005,-2],false,true);
+      walk.rotation.x=-Math.PI/2;
+    }
+  }
+  const eastBlocks=[
+    [125,-108,14,17,11,1,'home'],[175,-108,16,17,16,3,'home'],
+    [125,-57,16,18,12,4,'shop'],[175,-57,16,18,14,2,'shop'],
+    [125,-1,16,18,18,0,'home'],[175,-1,16,18,21,5,'home'],
+    [125,66,16,18,13,6,'shop'],[175,66,16,18,17,1,'home'],
+    [125,119,14,17,12,2,'home'],[175,119,16,17,19,4,'home']
+  ];
+  eastBlocks.forEach((spec,index)=>createBuilding(...spec,buildingSpecs.length+index));
+  // A small green pocket park with a paved path, benches and correctly grounded trees.
+  const park=mesh(new THREE.PlaneGeometry(42,34),mat('eastPocketPark',0x617b58,.95),scene,[160,-.025,157],false,true);
+  park.rotation.x=-Math.PI/2;
+  const path=mesh(new THREE.PlaneGeometry(3.2,30),sidewalkMat,scene,[160,.002,157],false,true);
+  path.rotation.x=-Math.PI/2;
+  for(const [x,z,s,v] of [[143,145,.9,1],[177,145,1.05,2],[143,169,1,0],[177,169,.92,3],[160,174,.85,1]])createTree(x,z,s,v);
+  for(const x of [151,169]){
+    box(scene,[3.2,.16,1.05],[x,.38,153],curbMat,false,true);
+    box(scene,[3.2,.12,.12],[x,.76,152.5],darkMetal,false,false);
+  }
+  // Wayfinding marker announces the new district without obstructing the riding lane.
+  const sign=box(scene,[.22,2.4,1.6],[115,1.2,3],darkMetal,false,true);
+  box(scene,[.08,1.25,1.35],[114.86,2.05,3],mat('eastDistrictSign',0xd4ff64,.5,.1),false,false);
+}
+createEastDistrict();
+
 
 function createTree(x,z,scale=1,variant=0) {
   const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);
