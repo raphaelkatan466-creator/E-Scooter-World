@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import {createVehicleDynamics,stepVehicleDynamics} from './gameplay/vehicle-dynamics.mjs';
 import {createRiderPose,stepRiderPose,getRiderPoseOffsets} from './gameplay/ride-animation.mjs';
 import {createSuspension,stepSuspension} from './gameplay/suspension.mjs';
+import {createPedestrianAgent,stepPedestrianAgent} from './gameplay/pedestrian-ai.mjs';
 import {createWheelie,stepWheelie} from './gameplay/wheelie.mjs';
 import {SCOOTER_CATALOG,MISSION_CATALOG,TOKEN_CATALOG,ACHIEVEMENT_CATALOG,getEffectiveTuning,getEffectiveStats,PART_CATALOG,PART_MAX_LEVEL,partPrice,purchasePart,awardWheelie,getScooterById,getMissionById,DEFAULT_CONTROLS,CONTROL_ACTIONS,normalizeControls,loadProfile,saveProfile,purchaseScooter,selectScooter,setScooterColor as updateScooterColor,startMission as acceptMission,cancelMission,updateMissionProgress,collectToken,completeCityRace,assignControl} from './gameplay/progression.mjs';
 
@@ -514,7 +515,7 @@ function createPedestrian(x,z,rotation=0,shirt=0x536d70,trousers=0x343b3c,phase=
     capsuleBetween(arm,[side*.025,-.32,.045],[side*.025,-.48,.08],.048,skinMat);
     arms.push(arm);
   }
-  g.userData={legs,arms,phase,walkSpeed:.8+((phase%3)*.12)};
+  g.userData={legs,arms,phase,walkSpeed:.8+((phase%3)*.12),agent:createPedestrianAgent({x,z,minZ:z-13,maxZ:z+13,speed:.48+((phase%3)*.1),direction:phase%2?1:-1})};
   pedestrians.push(g);
 }
 createPedestrian(-13.55,-72,.2,0x687d75,0x303a44,1);
@@ -1259,6 +1260,9 @@ function animate(){
   for(const token of cityTokens){if(!token.visible)continue;const phase=walkTime*1.35+token.userData.phase;token.rotation.y=phase;token.position.y=1.28+Math.sin(phase*1.7)*.16;token.userData.core.rotation.x=phase*.6;token.userData.halo.rotation.z=phase*.4;}
   for(const npc of pedestrians){
     const phase=npc.userData.phase,step=Math.sin(walkTime*npc.userData.walkSpeed*3+phase);
+    const agent=stepPedestrianAgent(npc.userData.agent,frameDt);
+    npc.position.z=agent.z;
+    npc.rotation.y=agent.direction>0?0:Math.PI;
     npc.userData.legs[0].rotation.x=step*.28;npc.userData.legs[1].rotation.x=-step*.28;
     npc.userData.arms[0].rotation.x=-step*.2;npc.userData.arms[1].rotation.x=step*.2;
   }
