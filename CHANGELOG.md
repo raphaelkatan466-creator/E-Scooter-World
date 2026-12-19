@@ -2,6 +2,15 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.4.12 — 19 décembre 2026
+
+### Extension urbaine : quartier Est
+- Ajout d'un nouveau secteur résidentiel et commercial, relié au réseau existant par des avenues et intersections.
+- Construction cohérente des routes, trottoirs, marquages et bâtiments, en conservant les couloirs de conduite dégagés.
+- Ajout d'un parc de poche avec chemin piéton, bancs et arbres.
+- Ajout d'un test de régression qui vérifie la présence et l'instanciation du quartier.
+- Extension de carte encore limitée au prototype ; la ville ouverte complète est à construire par étapes.
+
 ## 0.4.10 — 19 décembre 2026
 
 ### Trois modes de vitesse et boost calibré
