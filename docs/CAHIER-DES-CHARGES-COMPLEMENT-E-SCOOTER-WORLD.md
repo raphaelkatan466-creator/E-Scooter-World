@@ -435,3 +435,196 @@ E-Scooter World doit devenir une expérience de conduite/exploration avec :
 - un état de production transparent, testé et documenté.
 
 **La qualité ne se mesure pas au nombre de lignes ou de fonctionnalités annoncées : elle se mesure à ce que le joueur peut réellement utiliser, comprendre, apprécier et retrouver sans bug.**
+
+
+# Extension avancée — sections 58 à 80
+
+## 58. Déplacements ambiants des piétons
+- Les PNJ d'ambiance suivent des itinéraires bornés sur les trottoirs, avec demi-tours propres aux extrémités.
+- Leur vitesse reste lente, leur animation suit leur déplacement et leur position ne traverse pas les façades.
+- Le comportement doit être déterministe et testable, sans calcul lourd à chaque frame.
+- Les PNJ s'arrêtent en pause et ne doivent pas bloquer les missions ou le joueur.
+- Les traversées de chaussée et les interactions complexes seront ajoutées comme systèmes dédiés, avec règles et tests distincts.
+
+## 59. Réseau de navigation des PNJ et véhicules
+- Définir un graphe de nœuds et de segments validés, avec largeur, sens, type de surface et connexions.
+- Chaque chemin doit avoir une destination, des règles de priorité et des points de récupération.
+- Interdire les liens qui coupent les bâtiments, les trottoirs ou les zones fermées.
+- Prévoir un outil de visualisation des chemins en mode développeur.
+- Vérifier les boucles, segments isolés et points de navigation inaccessibles avant publication.
+
+## 60. Système de collision multi-couches
+- Séparer collisions du scooter, du pilote, des PNJ, des véhicules, des bâtiments et des objets décoratifs.
+- Utiliser des formes simplifiées pour les collisions, sans dépendre de la géométrie détaillée du rendu.
+- Éviter les vibrations, l'enfoncement dans le sol et les rebonds explosifs.
+- Prévoir un état de récupération quand le véhicule reste coincé.
+- Réinitialiser les contacts temporaires au changement de mode ou au rechargement.
+
+## 61. Gestion des surfaces et adhérence
+- Chaque surface possède une configuration : grip, rugosité sonore, rebond et drainage fictif.
+- Les transitions entre surfaces doivent être progressives.
+- Les textures visuelles et paramètres de simulation doivent partager le même identifiant de surface.
+- Tester les routes, pavés, béton, herbe, bordures et zones humides.
+- Aucun effet d'adhérence ne doit être appliqué si le joueur se trouve encore sur une surface non identifiée.
+
+## 62. Sauts et réception
+- Le saut doit avoir une impulsion, une durée et une limite de hauteur définies.
+- Le véhicule doit conserver une orientation stable en l'air.
+- La réception doit appliquer une compression de suspension progressive.
+- Une réception ratée peut ralentir ou déséquilibrer le scooter, sans punition arbitraire.
+- Le jeu doit distinguer roues au sol, saut, réception et récupération.
+- Les collisions avec les bords de saut doivent être testées.
+
+## 63. Wheelie et figures
+- Les figures sont des mécaniques de jeu optionnelles, avec limites et feedback clair.
+- L'équilibre doit dépendre du mouvement, de la vitesse, de la posture et du contrôle.
+- La progression de charge doit être bornée et se réinitialiser sans erreur.
+- Les récompenses de figure ne peuvent être attribuées qu'une fois par événement validé.
+- Le système doit rester arcade et ne pas prétendre reproduire des instructions de conduite réelle.
+
+## 64. Gestion des chocs et dommages fictifs
+- Les collisions peuvent produire une perte de vitesse, une animation, un son et une petite pénalité de mission.
+- Les dommages sont visuels ou de gameplay léger, jamais un système de réparation obligatoire qui bloque la progression.
+- La force du choc doit être bornée et dépendre d'une vitesse relative simplifiée.
+- Les objets de décor doivent réagir de manière cohérente : barrières légères, mobilier fixe, bâtiments solides.
+- Les effets de collision doivent pouvoir être réduits dans les options.
+
+## 65. Réseau de services urbains
+- Les bornes de recharge, ateliers, garages, magasins et points de mission sont enregistrés dans un catalogue commun.
+- Chaque service possède une position, une icône, une interaction, une disponibilité et une description.
+- Les marqueurs HUD et GPS sont générés depuis les données du service, jamais écrits séparément à la main.
+- Les interactions vérifient la distance, la vitesse, le mode de jeu et l'état de mission.
+- Ajouter un service doit nécessiter une configuration et un asset cohérents, pas des duplications de code.
+
+## 66. Navigation GPS et itinéraires
+- Distinguer une simple flèche vers la cible d'un véritable calcul d'itinéraire.
+- Le GPS avancé doit utiliser le graphe routier et fournir une route praticable.
+- Les détours, routes fermées et destinations inaccessibles doivent être gérés.
+- Le marqueur de destination doit rester visible et s'actualiser après changement de mission.
+- Une mission annulée ou terminée doit supprimer son itinéraire immédiatement.
+
+## 67. Carte et exploration
+- La carte doit afficher les quartiers, routes, services, missions, collectibles et destinations découvertes.
+- Les icônes doivent être filtrables et lisibles.
+- La position du joueur et l'orientation de la caméra doivent être cohérentes avec le monde.
+- La carte doit éviter de masquer les commandes de jeu sur mobile.
+- Les zones non découvertes peuvent être révélées progressivement, sans bloquer la navigation essentielle.
+
+## 68. Progression de long terme
+- Définir des paliers de niveau, récompenses et objectifs sur plusieurs sessions.
+- Les nouveaux quartiers et véhicules doivent être débloqués par gameplay, pas par attente artificielle.
+- Prévoir des objectifs secondaires pour les joueurs ayant terminé les missions principales.
+- Éviter les récompenses qui deviennent inutiles ou les coûts impossibles à atteindre.
+- Les records et accomplissements doivent être persistants et vérifiables.
+
+## 69. Contenu de fin de jeu
+- Défis de maîtrise, séries de missions, courses fictives et collection complète.
+- Missions à plusieurs objectifs et parcours avec variantes.
+- Récompenses cosmétiques uniques et scooters de prestige équilibrés.
+- Contenu rejouable sans récompenses infinies exploitables.
+- Une fin de progression doit ouvrir des objectifs supplémentaires plutôt que laisser un monde vide.
+
+## 70. Défis quotidiens et hebdomadaires
+- Les défis peuvent être générés depuis des modèles validés et une configuration.
+- Les objectifs doivent être réalisables dans la version actuelle du monde.
+- Les récompenses et réinitialisations doivent utiliser une horloge fiable si un backend est présent.
+- En mode local, ne pas simuler une synchronisation serveur ou une compétition mondiale.
+- Toujours afficher le temps restant et les conditions du défi.
+
+## 71. Gestion des véhicules non joueurs
+- Les véhicules d'ambiance utilisent des profils distincts : vitesse, accélération, gabarit et comportement.
+- Leur apparence doit correspondre à leur collision et à leur trajectoire.
+- Le nombre d'agents actifs est limité selon la distance et les performances.
+- Un véhicule bloqué doit se remettre en route ou être retiré proprement.
+- Les véhicules ne doivent pas apparaître directement devant le joueur à courte distance.
+
+## 72. Futurs véhicules conduisibles
+- Les voitures et motos ne seront ajoutées qu'après stabilisation du scooter.
+- Elles partageront les commandes, la caméra, le garage, la sauvegarde et les missions via des interfaces communes.
+- Chaque type aura sa physique, ses dimensions, ses collisions et ses animations.
+- Le changement de véhicule doit nettoyer les états et conserver les réglages compatibles.
+- Les véhicules conduisibles devront être réellement jouables et non des modèles posés dans le monde.
+
+## 73. Police et règles fictives de circulation
+- Les systèmes de police éventuels sont des mécaniques de jeu clairement fictives.
+- Les infractions, poursuites, alertes et pénalités doivent être expliquées au joueur.
+- Les agents ne doivent pas se téléporter ou poursuivre à travers les murs.
+- Les poursuites doivent avoir des conditions de départ, d'arrêt et de récupération.
+- Elles ne doivent pas être nécessaires pour progresser dans les missions principales.
+
+## 74. Système de réputation
+- La réputation peut varier selon les missions, défis et événements.
+- Elle doit ouvrir des activités, cosmétiques ou services, sans punir durablement le joueur.
+- Les seuils doivent être visibles et les changements expliqués.
+- La réputation doit être sauvegardée et versionnée.
+- Aucun événement ne doit modifier la réputation de manière invisible.
+
+## 75. Événements de quartier
+- Chaque quartier possède des événements et ambiances propres.
+- Les événements peuvent dépendre de l'heure, de la météo ou de la progression.
+- Leur activation doit être déterministe dans les tests.
+- Les événements doivent être désactivables pour les tests de performance.
+- Les objectifs, récompenses et lieux d'apparition doivent être documentés.
+
+## 76. Système de tutoriel progressif
+- Présenter les commandes au moment où elles deviennent utiles.
+- Permettre de relire les explications dans un menu d'aide.
+- Ne pas interrompre le joueur avec des fenêtres répétées.
+- Le tutoriel doit s'adapter à clavier, tactile et manette.
+- Chaque étape doit être validée par une action réelle du joueur.
+
+## 77. Aide contextuelle et accessibilité
+- Afficher les commandes actuelles selon le périphérique détecté.
+- Proposer une aide pour les menus, la conduite, la recharge, les missions et le garage.
+- Autoriser le remappage et la remise à zéro.
+- Réduire les effets de caméra, flashs, bruit et particules.
+- Ne jamais coder une action importante uniquement par une couleur.
+
+## 78. Système de replay et photographie
+- Le mode photo doit permettre une caméra libre sans perturber la simulation.
+- Les captures doivent masquer ou afficher HUD et marqueurs au choix.
+- Les replays, s'ils sont ajoutés, enregistrent des données de mouvement plutôt que des vidéos lourdes.
+- Les replays doivent être limités, versionnés et compatibles avec les changements de physique.
+- Un replay incompatible doit afficher un message plutôt que planter.
+
+## 79. Critères d'acceptation d'une fonctionnalité
+- Décrire le besoin et les scénarios d'utilisation.
+- Définir les états valides et les états impossibles.
+- Écrire des tests unitaires ou de régression adaptés.
+- Vérifier l'intégration avec sauvegarde, HUD et commandes.
+- Tester les entrées clavier, tactile et manette si concernées.
+- Vérifier les erreurs, le retour arrière et les performances.
+- Documenter les limites et les fonctionnalités futures.
+
+## 80. Définition d'une version candidate
+- Tous les tests automatisés obligatoires doivent réussir.
+- Les bugs bloquants et majeurs doivent être corrigés ou clairement documentés.
+- Le parcours principal doit être jouable du lancement à la sauvegarde.
+- Le menu, garage, missions, pause et reprise doivent être testés.
+- Les contrôles clavier et tactile doivent être vérifiés ; la manette est validée si elle est annoncée comme supportée.
+- Les performances doivent être mesurées sur au moins une configuration de référence et une configuration plus modeste.
+- La version candidate doit être identifiée par un tag et un changelog.
+- La publication doit être distincte du travail en branche de développement.
+
+## 81. Ordre de réalisation du complément
+1. Stabiliser les fondations et les tests existants.
+2. Faire vivre les PNJ sur des itinéraires de trottoir simples.
+3. Formaliser les surfaces et collisions.
+4. Fiabiliser le réseau de services et la navigation.
+5. Enrichir les missions et la progression.
+6. Ajouter les systèmes de circulation après validation des performances.
+7. Agrandir la ville quartier par quartier avec contrôle de cohérence.
+8. Ajouter les véhicules supplémentaires uniquement après validation du scooter.
+9. Ajouter les événements avancés et le contenu de fin de jeu.
+10. Préparer une version candidate, puis effectuer une QA complète.
+
+## 82. Règle de transparence sur l'état du projet
+Chaque élément de roadmap doit porter un état explicite :
+- **Implémenté** : le code et l'interaction existent.
+- **Testé** : les tests automatisés ou manuels pertinents ont été exécutés et réussis.
+- **Validé visuellement** : le comportement a été observé dans le navigateur ou le runtime cible.
+- **Prototype** : une version limitée existe, avec limites connues.
+- **Planifié** : aucune implémentation complète n'est encore disponible.
+- **Bloqué** : dépendance, bug ou décision empêche la progression.
+
+Une fonctionnalité ne peut pas passer à « terminé » uniquement parce qu'un commit ou un document a été créé.
