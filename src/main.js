@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import {createVehicleDynamics,stepVehicleDynamics} from './gameplay/vehicle-dynamics.mjs';
+import {createRiderPose,stepRiderPose,getRiderPoseOffsets} from './gameplay/ride-animation.mjs';
 import {createWheelie,stepWheelie} from './gameplay/wheelie.mjs';
 import {SCOOTER_CATALOG,MISSION_CATALOG,TOKEN_CATALOG,ACHIEVEMENT_CATALOG,getEffectiveTuning,getEffectiveStats,PART_CATALOG,PART_MAX_LEVEL,partPrice,purchasePart,awardWheelie,getScooterById,getMissionById,DEFAULT_CONTROLS,CONTROL_ACTIONS,normalizeControls,loadProfile,saveProfile,purchaseScooter,selectScooter,setScooterColor as updateScooterColor,startMission as acceptMission,cancelMission,updateMissionProgress,collectToken,completeCityRace,assignControl} from './gameplay/progression.mjs';
 
@@ -702,7 +703,7 @@ for(const side of [-1,1]){
 let vehicleTuning=getScooterById('street-x1').tuning;
 const state={
   mode:'menu',speed:0,speedMode:1,heading:0,steer:0,steerAngle:0,yawRate:0,lateralVelocity:0,
-  longitudinalAccel:0,roll:0,riderLean:0,riderPitch:0,cameraShake:0,wheelieAngle:0,wheelieBalance:0,wheelieCharge:0,wheelie:createWheelie(),vehicleDynamics:createVehicleDynamics(),traction:1,hopHeight:0,hopVelocity:0,hopInputLast:false,frontSuspension:0,rearSuspension:0,dismountBlend:0,stoppedTimer:0,
+  longitudinalAccel:0,roll:0,riderLean:0,riderPitch:0,cameraShake:0,wheelieAngle:0,wheelieBalance:0,wheelieCharge:0,wheelie:createWheelie(),vehicleDynamics:createVehicleDynamics(),riderPose:createRiderPose(),traction:1,hopHeight:0,hopVelocity:0,hopInputLast:false,frontSuspension:0,rearSuspension:0,dismountBlend:0,stoppedTimer:0,
   frontSuspensionVelocity:0,rearSuspensionVelocity:0,
   battery:98,gameMinutes:14*60+30,quality:'high',sound:true,vibration:true,
   lookEnabled:true,lookYaw:0,lookPitch:0,lookPointerId:null,lookLastX:0,lookLastY:0,raceActive:false,raceCheckpoint:0,raceElapsed:0,
@@ -1105,13 +1106,15 @@ function updateDriving(dt){
   const leanTarget=state.vehicleDynamics.rollTarget;
   state.roll=THREE.MathUtils.damp(state.roll,leanTarget,8.5,dt);
   scooterBody.rotation.z=state.roll;
-  const riderLeanTarget=THREE.MathUtils.clamp(-state.roll*.58-state.steer*speedRatio*.045,-.28,.28);
-  state.riderLean=THREE.MathUtils.damp(state.riderLean,riderLeanTarget,4.8,dt);
-  const riderPitchTarget=THREE.MathUtils.clamp(-state.longitudinalAccel*.0022+state.wheelieAngle*.48,-.09,.18);
-  state.riderPitch=THREE.MathUtils.damp(state.riderPitch,riderPitchTarget,3.8,dt);
-  rider.rotation.z=state.riderLean;
-  rider.rotation.x=state.riderPitch;
-  rider.position.x=THREE.MathUtils.damp(rider.position.x,-state.steer*.025,3.2,dt);
+  const pose=stepRiderPose(state.riderPose,{dt,speed:state.speed,steer:state.steer,roll:state.roll,longitudinalAccel:state.longitudinalAccel,wheelieAngle:state.wheelieAngle,airborne:state.hopHeight>0?THREE.MathUtils.clamp(state.hopHeight/.45,0,1):0});
+  const poseOffsets=getRiderPoseOffsets(pose);
+  state.riderLean=pose.lean;state.riderPitch=pose.pitch;
+  rider.rotation.z=poseOffsets.torsoRoll;
+  rider.rotation.x=poseOffsets.torsoPitch;
+  rider.position.x=THREE.MathUtils.damp(rider.position.x,-state.steer*.025+poseOffsets.balanceShift,3.2,dt);
+  rider.position.y=THREE.MathUtils.damp(rider.position.y,pose.airborne*.035,4.5,dt);
+  // Counter-roll at the helmet makes the rider look less rigid during cornering.
+  rider.children.forEach((part)=>{if(part.userData.riderHead)part.rotation.z=poseOffsets.headCounterRoll;});
   state.cameraShake=THREE.MathUtils.damp(state.cameraShake,Math.min(.018,Math.abs(state.longitudinalAccel)*.0007+Math.abs(state.speed)*.00045),5,dt);
   const pitchTarget=THREE.MathUtils.clamp(-state.longitudinalAccel*.004-state.wheelieAngle*1.12,-.055,.43);
   scooterBody.rotation.x=THREE.MathUtils.damp(scooterBody.rotation.x,pitchTarget,6.5,dt);
