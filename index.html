@@ -118,5 +118,25 @@
     <div class="bottom-disclaimer">PROTOTYPE EN DÉVELOPPEMENT · LES FONCTIONNALITÉS ÉVOLUERONT</div>
   </main>
   <script type="module" src="./src/main.js"></script>
+  <script>
+    // Recover the visible startup screen if the game module or its CDN dependency fails to load.
+    window.addEventListener('error', function (event) {
+      var boot = document.getElementById('boot-screen');
+      if (boot) { boot.classList.add('done'); boot.classList.add('hidden'); }
+      console.error('E-Scooter World failed to start:', event.message || event);
+    });
+    window.addEventListener('unhandledrejection', function (event) {
+      var boot = document.getElementById('boot-screen');
+      if (boot) { boot.classList.add('done'); boot.classList.add('hidden'); }
+      console.error('E-Scooter World module startup rejected:', event.reason);
+    });
+    setTimeout(function () {
+      var boot = document.getElementById('boot-screen');
+      var menu = document.getElementById('main-menu');
+      if (boot && !boot.classList.contains('hidden') && menu && !menu.classList.contains('hidden')) {
+        boot.classList.add('done'); boot.classList.add('hidden');
+      }
+    }, 12000);
+  </script>
 </body>
 </html>
