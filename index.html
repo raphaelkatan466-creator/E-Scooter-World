@@ -150,11 +150,23 @@
       }
       console.error('E-Scooter World module startup rejected:', event.reason);
     });
+    // Last-resort recovery: if startup never finishes, expose the menu
+    // and show a readable warning instead of leaving a black/loading screen.
     setTimeout(function () {
       var boot = document.getElementById('boot-screen');
       var menu = document.getElementById('main-menu');
-      if (boot && !boot.classList.contains('hidden') && menu && !menu.classList.contains('hidden')) {
-        boot.classList.add('done'); boot.classList.add('hidden');
+      if (boot && menu) {
+        menu.classList.remove('hidden');
+        boot.classList.add('done');
+        boot.classList.add('hidden');
+        var warning = document.getElementById('startup-fallback');
+        if (!warning) {
+          warning = document.createElement('div');
+          warning.id = 'startup-fallback';
+          warning.style.cssText = 'position:absolute;z-index:30;left:50%;bottom:42px;transform:translateX(-50%);max-width:90vw;padding:12px 18px;background:#351f1b;color:#ffd9c9;border:1px solid #a65d48;font:12px/1.5 sans-serif;text-align:center;border-radius:6px;';
+          warning.textContent = 'Le moteur 3D semble ne pas avoir démarré. Le menu est affiché en mode secours. Rechargez la page ou vérifiez la console du navigateur (F12).';
+          document.getElementById('game-shell').appendChild(warning);
+        }
       }
     }, 12000);
   </script>
