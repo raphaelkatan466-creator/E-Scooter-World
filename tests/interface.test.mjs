@@ -147,6 +147,8 @@ test('La simulation enrichit le châssis, le pilote et le ressenti cockpit', () 
   assert.ok(js.includes('ctx.fillRect(xx-w*scale/2,yy-d*scale/2,w*scale,d*scale)'), 'La mini-carte doit représenter les vrais blocs de ville');
   assert.ok(js.includes('state.keys={};state.touch={};state.pad={};state.hopInputLast=false'), 'Une nouvelle session doit réinitialiser les entrées bloquées');
   assert.ok(js.includes('ui.settingsClose?.addEventListener(\'click\''), 'Les paramètres en conduite doivent avoir une commande explicite pour reprendre');
+  assert.ok(js.includes("b.dataset.close==='settings-panel'&&state.settingsOpenedFromRide"), 'La fermeture par X des options doit reprendre la balade');
+  assert.ok(js.includes('state.settingsOpenedFromRide&&!ui.settings.classList.contains(\'hidden\')'), 'Échap doit fermer les options en balade avant de reprendre');
   assert.ok(js.includes('state.settingsOpenedFromRide=true')&&js.includes('resumeGame()'), 'L’ouverture des options en conduite doit suspendre puis reprendre proprement');
   assert.ok(js.includes('createSuspension()')&&js.includes('stepSuspension(state.suspension'), 'Le module de suspension doit être initialisé et intégré');
   assert.ok(js.includes('riderHeadSkin.userData.riderHead=true'), 'Le casque doit être marqué pour son animation secondaire');
