@@ -677,7 +677,7 @@ function renderKeyBindings(){
   ui.keybindList.querySelectorAll('[data-bind-action]').forEach(button=>button.addEventListener('click',()=>{state.waitingForBinding=button.dataset.bindAction;renderKeyBindings();toast('Appuyez sur la nouvelle touche du clavier.');}));
 }
 function applyActiveScooter(){
-  const scooter=getScooterById(profile.activeScooterId);vehicleTuning=scooter.tuning;
+  const scooter=getScooterById(profile.activeScooterId);vehicleTuning=scooter.tuning;setSpeedMode(state.speedMode,false);
   scooterPaint.color.set(profile.colors[scooter.id]||scooter.defaultColor);scooterBody.scale.set(...scooter.visualScale);state.battery=98;
   document.querySelectorAll('.swatch').forEach(button=>button.classList.toggle('active',button.dataset.color.toLowerCase()===String(profile.colors[scooter.id]||scooter.defaultColor).toLowerCase()));
   const name=document.querySelector('#hud-scooter-name');if(name)name.textContent=scooter.name;
