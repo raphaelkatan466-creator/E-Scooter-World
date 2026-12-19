@@ -66,7 +66,7 @@
         <button class="swatch" data-color="#c48e42" style="--swatch:#c48e42" aria-label="Sable"></button>
       </div>
       <div class="garage-stats"><div><span>VITESSE DE JEU</span><b id="garage-speed">45 KM/H</b></div><div><span>AUTONOMIE DE JEU</span><b id="garage-range">72 KM</b></div><div><span>PUISSANCE DE JEU</span><b id="garage-power">1 000 W</b></div></div>
-      <div id="scooter-catalog" class="catalog-list" aria-live="polite"></div>
+      <div id="scooter-catalog" class="catalog-list" aria-live="polite"></div><div class="color-label">ATELIER · PIÈCES DE LA TROTTINETTE ACTIVE</div><div id="garage-parts" class="catalog-list" aria-live="polite"></div>
       <button id="garage-ride-button" class="primary-button full-button"><span>ESSAYER CETTE TROTTINETTE</span><b>↗</b></button>
       <p class="tiny-note">Caractéristiques fictives pour le prototype de jeu.</p>
     </section>
@@ -97,7 +97,7 @@
       <div class="hud-right"><div class="battery-card"><span>BATTERIE</span><div class="battery-line"><b id="battery-value">98%</b><div class="battery-icon"><i></i></div></div></div><div class="weather-card"><span id="weather-icon">☀</span><div><b id="weather-label">TEMPS CLAIR</b><small id="clock-label">14:30</small></div></div></div>
       <div class="objective-card"><span class="objective-icon">✦</span><div><b id="objective-title">EXPLOREZ LE QUARTIER</b><small id="objective-description">Acceptez une mission ou découvrez librement la ville.</small></div></div><div id="race-status" class="race-status hidden"><div><span>COURSE URBAINE</span><b id="race-checkpoint">CHECKPOINT 1 / 5</b></div><strong id="race-time">00:00.0</strong><small id="race-record">RECORD : --:--.-</small></div>
       <div class="hud-profile"><span>NIV. <b id="hud-level">1</b></span><span><b id="hud-credits">1 000</b> CR</span><span class="hud-token-chip">✦ <b id="hud-token-count">0/18</b></span></div>
-      <canvas id="minimap" width="180" height="180" aria-label="Mini-carte"></canvas>
+      <div id="gps-line" class="gps-line hidden" role="status">GPS</div><canvas id="minimap" width="180" height="180" aria-label="Mini-carte"></canvas>
       <div class="hud-bottom-left"><button id="settings-button" class="hud-button"><span>⚙</span> OPTIONS</button><button id="hud-missions-button" class="hud-button"><span>✦</span> MISSIONS</button><button id="race-button" class="hud-button race-start-button"><span>◷</span> COURSE</button></div>
       <div class="hud-bottom-right"><div class="control-hint"><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd><span>CONDUITE</span><kbd>ESPACE</kbd><span>WHEELIE</span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><span>MODES</span><kbd>R</kbd><span>RECHARGE À LA BORNE</span></div><div class="pause-indicator"><span></span> EXPLORATION LIBRE</div></div>
       <button id="look-toggle-button" class="look-toggle-button" type="button" aria-pressed="true" aria-label="Désactiver le regard à la souris ou au toucher">REGARD : ON</button>
