@@ -1015,7 +1015,7 @@ function getSurfaceGrip(x,z){
 function updateDriving(dt){
   const rawThrottle=pressed('accelerate'),brake=pressed('brake');
   // Re-mount before motor input is accepted; while standing, throttle only starts the mount animation.
-  const throttle=rawThrottle&&state.mountPhase!=='standing'&&state.mountPhase!=='dismounting';
+  const throttle=rawThrottle&&state.mountPhase==='mounted';
   if(rawThrottle&&state.mountPhase==='standing')state.mountPhase='mounting';
   const wheelieRequest=pressed('wheelie')&&throttle&&!brake,hopRequest=pressed('hop');
 
@@ -1196,8 +1196,13 @@ function updateDriving(dt){
 
   // Stop, mount and dismount state machine: never leave the rider standing over the deck.
   const throttleHeld=Boolean(accelerate);
-  if(Math.abs(state.speed)<.08&&!throttleHeld){state.stoppedTimer+=dt;}else{state.stoppedTimer=0;state.exitScooterBlend=0;state.mountPhase='mounted';}
-  if(state.mountPhase==='mounted'&&state.stoppedTimer>1.15){state.mountPhase='dismounting';state.exitScooterBlend=0;}
+  // Only the mounted phase may reset the stop timer or start driving. Keep
+  // standing/dismounting/mounting phases stable until their animation completes.
+  if(state.mountPhase==='mounted'){
+    if(Math.abs(state.speed)<.08&&!throttleHeld){state.stoppedTimer+=dt;}
+    else{state.stoppedTimer=0;}
+    if(state.stoppedTimer>1.15){state.mountPhase='dismounting';state.exitScooterBlend=0;}
+  }
   if(state.mountPhase==='dismounting'){
     state.exitScooterBlend=THREE.MathUtils.clamp(state.exitScooterBlend+dt/1.05,0,1);
     state.dismountBlend=THREE.MathUtils.damp(state.dismountBlend,1,7,dt);
