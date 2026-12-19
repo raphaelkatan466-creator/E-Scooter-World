@@ -1,3 +1,30 @@
+## 0.6.1 — 19 décembre 2026 (branche de travail, non publiée)
+
+### Audit de l'interface et correctifs de navigation
+- Version visible du menu mise à jour pour refléter la branche de développement, sans modifier la version publique.
+- Garage et missions du menu principal ne se superposent plus ; le garage est rafraîchi lorsqu'il est ouvert depuis la pause.
+- Les options ouvertes depuis le HUD mettent maintenant la conduite en pause et proposent une commande « REPRENDRE » explicite.
+- Fermeture des options et retour au menu masquent le bouton de reprise et nettoient les états de session.
+- Le retour au menu annule l'affichage de la course, masque les arches et remet le chrono à zéro visuellement.
+- Les commandes maintenues et l'accumulateur physique sont réinitialisés à la pause, à la reprise et au début d'une nouvelle balade pour éviter les entrées coincées.
+
+### Conduite, caméra et ambiance
+- Suspension avant/arrière extraite dans un module testable ; transfert de charge au freinage/à l'accélération, ondulation de surface et posture wheelie.
+- Contre-roll du casque relié explicitement aux meshes de tête du pilote.
+- Caméra cockpit amortie par une interpolation exponentielle liée au delta de temps ; micro-bob réduit pour limiter les secousses excessives.
+- Cycle jour/nuit retravaillé avec transition du ciel, variation plus douce de la lumière et activation des feux/lampadaires selon la luminosité.
+- La mini-carte affiche maintenant un réseau routier et les blocs correspondant aux districts construits, dont le front de mer.
+- Manette : zone morte de stick plus propre et boutons supplémentaires pour wheelie/saut.
+- Les presets graphiques ajustent maintenant résolution, ombres, exposition et distance de brume ; le sélecteur applique le réglage sauvegardé au démarrage.
+- Le bouton de mode vitesse mobile se synchronise avec le mode actif et la sélection du scooter.
+
+### Tests et documentation
+- Ajout de tests de suspension : limites, freinage, accélération, récupération et dt nul.
+- Tests d'interface mis à jour pour vérifier modules de dynamique, caméra, cycle jour/nuit, manette, mini-carte, reset des entrées et bouton REPRENDRE.
+- Grille manuelle enrichie : options en conduite, panneaux du menu, retour en course, manette et cycle lumineux.
+
+**À valider :** CI sur le dernier commit, test réel en navigateur, captures de chaque écran et essais PC/tactile/manette. Cette branche n'est pas encore intégrée à `main` ni publiée sur Pages.
+
 # E-Scooter World — changelog
 
 ## 0.6.0 — 19 décembre 2026 (branche de travail)
