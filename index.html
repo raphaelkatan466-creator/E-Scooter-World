@@ -122,12 +122,32 @@
     // Recover the visible startup screen if the game module or its CDN dependency fails to load.
     window.addEventListener('error', function (event) {
       var boot = document.getElementById('boot-screen');
-      if (boot) { boot.classList.add('done'); boot.classList.add('hidden'); }
+      if (boot) {
+        boot.classList.remove('done', 'hidden');
+        boot.style.zIndex = '10000';
+        boot.style.background = 'rgba(8,14,20,.96)';
+        var title = boot.querySelector('.boot-title');
+        var progress = boot.querySelector('.boot-progress');
+        var text = boot.querySelector('p');
+        if (title) title.textContent = 'E-SCOOTER WORLD · ERREUR';
+        if (progress) progress.style.display = 'none';
+        if (text) { text.textContent = 'Le jeu n’a pas pu démarrer : ' + String(event.message || event).slice(0,240) + ' — rechargez la page (F5).'; text.style.maxWidth = 'min(90vw,720px)'; text.style.lineHeight = '1.6'; text.style.color = '#ffcfad'; }
+      }
       console.error('E-Scooter World failed to start:', event.message || event);
     });
     window.addEventListener('unhandledrejection', function (event) {
       var boot = document.getElementById('boot-screen');
-      if (boot) { boot.classList.add('done'); boot.classList.add('hidden'); }
+      if (boot) {
+        boot.classList.remove('done', 'hidden');
+        boot.style.zIndex = '10000';
+        boot.style.background = 'rgba(8,14,20,.96)';
+        var title = boot.querySelector('.boot-title');
+        var progress = boot.querySelector('.boot-progress');
+        var text = boot.querySelector('p');
+        if (title) title.textContent = 'E-SCOOTER WORLD · ERREUR';
+        if (progress) progress.style.display = 'none';
+        if (text) { text.textContent = 'Le jeu n’a pas pu démarrer : ' + String(event.reason && event.reason.message || event.reason || 'Erreur module').slice(0,240) + ' — rechargez la page (F5).'; text.style.maxWidth = 'min(90vw,720px)'; text.style.lineHeight = '1.6'; text.style.color = '#ffcfad'; }
+      }
       console.error('E-Scooter World module startup rejected:', event.reason);
     });
     setTimeout(function () {
