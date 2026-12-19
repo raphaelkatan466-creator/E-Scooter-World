@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import {SCOOTER_CATALOG,MISSION_CATALOG,TOKEN_CATALOG,ACHIEVEMENT_CATALOG,getScooterById,getMissionById,DEFAULT_CONTROLS,CONTROL_ACTIONS,normalizeControls,loadProfile,saveProfile,purchaseScooter,selectScooter,setScooterColor as updateScooterColor,startMission as acceptMission,cancelMission,updateMissionProgress,collectToken,completeCityRace,assignControl} from './gameplay/progression.mjs';
+import {createWheelie,stepWheelie} from './gameplay/wheelie.mjs';
+import {SCOOTER_CATALOG,MISSION_CATALOG,TOKEN_CATALOG,ACHIEVEMENT_CATALOG,getEffectiveTuning,getEffectiveStats,PART_CATALOG,PART_MAX_LEVEL,partPrice,purchasePart,awardWheelie,getScooterById,getMissionById,DEFAULT_CONTROLS,CONTROL_ACTIONS,normalizeControls,loadProfile,saveProfile,purchaseScooter,selectScooter,setScooterColor as updateScooterColor,startMission as acceptMission,cancelMission,updateMissionProgress,collectToken,completeCityRace,assignControl} from './gameplay/progression.mjs';
 
 const canvas = document.querySelector('#game-canvas');
 const shell = document.querySelector('#game-shell');
@@ -356,13 +357,12 @@ for(const side of [-1,1]) {
   for(let z=-125,i=0;z<130;z+=19,i++) createTree(side*16,z+(i%2?3:0),.9+(i%3)*.13,i);
 }
 
-function createLamp(x,z) {
+function createLamp(x,z,withLight=true) {
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
   cylinderBetween(g,[0,0,0],[0,5.2,0],.075,darkMetal,10);
   cylinderBetween(g,[0,5.15,0],[0,5.15,1.0],.055,darkMetal,10);
   mesh(new THREE.BoxGeometry(.28,.2,.55),whiteLight,g,[0,5.06,.83],false,false);
-  const glow=new THREE.PointLight(0xffe6ba,.42,12,2);glow.position.set(0,4.9,.85);g.add(glow);
-  scene.userData.streetLamps ||= []; scene.userData.streetLamps.push(glow);
+  if(withLight){const glow=new THREE.PointLight(0xffe6ba,.42,12,2);glow.position.set(0,4.9,.85);g.add(glow);scene.userData.streetLamps ||= [];scene.userData.streetLamps.push(glow);}
 }
 for(const side of [-1,1]) for(let z=-112;z<120;z+=34) createLamp(side*10.9,z);
 
@@ -419,6 +419,9 @@ function createPlanter(x,z,rotation=0){
   }
 }
 createPlanter(-14,-66);createPlanter(14,24,Math.PI/2);createPlanter(-14,91);
+const waterfrontSpecs=[[-25,-162,14,18,11,2,'shop'],[25,-162,14,18,13,4,'shop'],[-52,-162,18,19,14,0,'home'],[52,-162,18,19,16,5,'home'],[-25,-226,14,20,16,1,'shop'],[25,-226,14,20,12,3,'shop'],[-52,-226,18,19,20,6,'home'],[52,-226,18,19,15,2,'home'],[-25,-296,14,16,9,5,'shop'],[25,-296,14,16,10,0,'shop'],[-52,-296,18,19,11,4,'home'],[52,-296,18,19,13,1,'home']];
+function createWaterfront(){const turf=mesh(new THREE.PlaneGeometry(430,230),groundMaterial,scene,[0,-.14,-325],false,true);turf.rotation.x=-Math.PI/2;road(0,-236,20,190);for(let z=-147;z>-328;z-=9)marking(0,z,.16,4.2);for(const side of [-1,1]){box(scene,[.25,.08,190],[side*10.15,.035,-236],curbMat,false,true);const walk=mesh(new THREE.PlaneGeometry(5.2,190),sidewalkMat,scene,[side*12.8,-.005,-236],false,true);walk.rotation.x=-Math.PI/2;}for(const z of [-190,-262]){road(0,z,180,13,Math.PI/2);for(let x=-78;x<82;x+=8)marking(x,z,3.8,.13);for(const side of [-1,1])box(scene,[180,.08,.32],[0,.04,z+side*6.9],curbMat,false,true);}waterfrontSpecs.forEach((s,i)=>createBuilding(...s,100+i));for(const side of [-1,1]){for(let z=-146;z>-320;z-=29)createLamp(side*10.9,z,false);for(let z=-150,i=0;z>-318;z-=19,i++)createTree(side*16,z+(i%2?3:0),.9+(i%3)*.13,i);}const deck=mesh(new THREE.PlaneGeometry(176,16),mat('waterfrontDeck',0x9b7b55,.9),scene,[0,.012,-323],false,true);deck.rotation.x=-Math.PI/2;for(let x=-80;x<=80;x+=8)box(scene,[.07,.02,16],[x,.03,-323],mat('waterfrontDeckJoint',0x6f573a,.95),false,false);const sand=mesh(new THREE.PlaneGeometry(430,26),mat('waterfrontSand',0xd7c79d,1),scene,[0,-.05,-344],false,true);sand.rotation.x=-Math.PI/2;const sea=mesh(new THREE.PlaneGeometry(430,130),new THREE.MeshStandardMaterial({color:0x2f7f95,roughness:.18,metalness:.05}),scene,[0,-.25,-422],false,false);sea.rotation.x=-Math.PI/2;box(scene,[6,.06,42],[0,.04,-353],mat('waterfrontPier',0x8a6b49,.9),true,true);for(const x of [-60,-30,30,60]){createBench(x,-317.5,Math.PI);createPlanter(x+8,-317.5);}createSign(9.8,-300,'FRONT DE MER');createSign(-9.8,-218,'FRONT DE MER',Math.PI);}
+createWaterfront();
 
 // New explorable landmarks: an illuminated urban plaza and a public game charging hub.
 function createChargingHub(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);chargingStations.push({x,z,group:g});
@@ -698,7 +701,7 @@ for(const side of [-1,1]){
 let vehicleTuning=getScooterById('street-x1').tuning;
 const state={
   mode:'menu',speed:0,speedMode:1,heading:0,steer:0,steerAngle:0,yawRate:0,lateralVelocity:0,
-  longitudinalAccel:0,roll:0,riderLean:0,riderPitch:0,cameraShake:0,wheelieAngle:0,wheelieBalance:0,wheelieCharge:0,traction:1,hopHeight:0,hopVelocity:0,hopInputLast:false,frontSuspension:0,rearSuspension:0,dismountBlend:0,stoppedTimer:0,
+  longitudinalAccel:0,roll:0,riderLean:0,riderPitch:0,cameraShake:0,wheelieAngle:0,wheelieBalance:0,wheelieCharge:0,wheelie:createWheelie(),traction:1,hopHeight:0,hopVelocity:0,hopInputLast:false,frontSuspension:0,rearSuspension:0,dismountBlend:0,stoppedTimer:0,
   frontSuspensionVelocity:0,rearSuspensionVelocity:0,
   battery:98,gameMinutes:14*60+30,quality:'high',sound:true,vibration:true,
   lookEnabled:true,lookYaw:0,lookPitch:0,lookPointerId:null,lookLastX:0,lookLastY:0,raceActive:false,raceCheckpoint:0,raceElapsed:0,
@@ -725,11 +728,11 @@ function renderKeyBindings(){
   ui.keybindList.querySelectorAll('[data-bind-action]').forEach(button=>button.addEventListener('click',()=>{state.waitingForBinding=button.dataset.bindAction;renderKeyBindings();toast('Appuyez sur la nouvelle touche du clavier.');}));
 }
 function applyActiveScooter(){
-  const scooter=getScooterById(profile.activeScooterId);vehicleTuning=scooter.tuning;setSpeedMode(state.speedMode,false);
+  const scooter=getScooterById(profile.activeScooterId);vehicleTuning=getEffectiveTuning(scooter,profile.parts?.[scooter.id]);setSpeedMode(state.speedMode,false);
   scooterPaint.color.set(profile.colors[scooter.id]||scooter.defaultColor);scooterBody.scale.set(...scooter.visualScale);state.battery=98;
   document.querySelectorAll('.swatch').forEach(button=>button.classList.toggle('active',button.dataset.color.toLowerCase()===String(profile.colors[scooter.id]||scooter.defaultColor).toLowerCase()));
   const name=document.querySelector('#hud-scooter-name');if(name)name.textContent=scooter.name;
-  for(const [id,value] of [['garage-speed',scooter.maxSpeedKmh+' KM/H'],['garage-range',scooter.rangeKm+' KM'],['garage-power',scooter.powerW.toLocaleString('fr-FR')+' W']]){const el=document.getElementById(id);if(el)el.textContent=value;}
+  const stats=getEffectiveStats(scooter,profile.parts?.[scooter.id]);for(const [id,value] of [['garage-speed',stats.maxSpeedKmh+' KM/H'],['garage-range',stats.rangeKm+' KM'],['garage-power',scooter.powerW.toLocaleString('fr-FR')+' W']]){const el=document.getElementById(id);if(el)el.textContent=value;}
   const activeName=document.querySelector('#garage-active-name');if(activeName)activeName.textContent=scooter.name+' · '+scooter.category;
 }
 function updateProgressionLabels(){
@@ -764,8 +767,10 @@ function renderGarage(){
     else{action.textContent='ACHETER · '+scooter.price.toLocaleString('fr-FR')+' CR';action.disabled=profile.level<scooter.requiredLevel||profile.credits<scooter.price;action.addEventListener('click',()=>{const result=purchaseScooter(profile,scooter.id);if(!result.ok){toast(result.reason);return;}profile=result.profile;persistProfile();renderGarage();toast(result.reason);});}
     const note=document.createElement('small');note.textContent=owned?'Possédé':'Niveau '+scooter.requiredLevel+' requis';card.append(heading,description,stats,action,note);ui.catalog.append(card);
   }
+  renderParts();
   updateProgressionLabels();
 }
+function renderParts(){const box=document.getElementById('garage-parts');if(!box)return;box.replaceChildren();const scooter=getScooterById(profile.activeScooterId),levels=profile.parts?.[scooter.id]||{};for(const part of PART_CATALOG){const level=levels[part.id]||0,card=document.createElement('article');card.className='catalog-card';const heading=document.createElement('div');heading.className='catalog-card-heading';const title=document.createElement('h3');title.textContent=part.name+' · niveau '+level+'/'+PART_MAX_LEVEL;const sub=document.createElement('span');sub.textContent=part.description;heading.append(title,sub);const action=document.createElement('button');action.type='button';action.className='catalog-action';if(level>=PART_MAX_LEVEL){action.textContent='NIVEAU MAXIMAL';action.disabled=true;}else{const price=partPrice(part.id,level+1);action.textContent='AMÉLIORER · '+price.toLocaleString('fr-FR')+' CR';action.disabled=profile.credits<price||profile.level<level+1;action.addEventListener('click',()=>{const result=purchasePart(profile,scooter.id,part.id);if(!result.ok){toast(result.reason);return;}profile=result.profile;persistProfile();applyActiveScooter();renderGarage();toast(result.reason);});}const note=document.createElement('small');note.textContent=level>=PART_MAX_LEVEL?'Installé':'Niveau joueur '+(level+1)+' requis';card.append(heading,action,note);box.append(card);}}
 function renderMissions(){
   updateProgressionLabels();
   if(!ui.missionList)return;ui.missionList.replaceChildren();
@@ -842,7 +847,7 @@ canvas.addEventListener('pointercancel',endLookPointer);
 canvas.addEventListener('lostpointercapture',event=>{if(state.lookPointerId===event.pointerId)state.lookPointerId=null;});
 function startRide(){
   state.raceActive=false;raceGates.forEach(g=>g.visible=false);document.querySelector('#race-status').classList.add('hidden');document.querySelector('#race-button').textContent='◷ COURSE';
-  state.mode='playing';state.speed=0;state.speedMode=1;state.steer=0;state.steerAngle=0;state.yawRate=0;state.wheelieAngle=0;state.wheelieBalance=0;state.wheelieCharge=0;state.dismountBlend=0;state.stoppedTimer=0;state.hopHeight=0;state.hopVelocity=0;state.hopInputLast=false;rider.rotation.set(0,0,0);rider.position.set(0,0,0);
+  state.mode='playing';state.speed=0;state.speedMode=1;state.steer=0;state.steerAngle=0;state.yawRate=0;state.wheelieAngle=0;state.wheelieBalance=0;state.wheelieCharge=0;state.wheelie=createWheelie();state.dismountBlend=0;state.stoppedTimer=0;state.hopHeight=0;state.hopVelocity=0;state.hopInputLast=false;rider.rotation.set(0,0,0);rider.position.set(0,0,0);
   state.lookYaw=0;state.lookPitch=0;releaseLookPointer();updateLookToggle();
   state.lateralVelocity=0;state.longitudinalAccel=0;state.roll=0;
   state.frontSuspension=0;state.rearSuspension=0;state.frontSuspensionVelocity=0;state.rearSuspensionVelocity=0;
@@ -1010,9 +1015,9 @@ function updateDriving(dt){
   const chargeTarget=wheelieEligible?THREE.MathUtils.clamp((state.speed-3.2)/7,0,1):0;
   state.wheelieCharge=THREE.MathUtils.damp(state.wheelieCharge,chargeTarget,wheelieEligible?1.35:2.6,dt);
   const accelAssist=THREE.MathUtils.clamp(state.longitudinalAccel/vehicleTuning.acceleration,0,1);
-  const riderBalance=pressed('left')?-0.12:pressed('right')?0.12:0;\n  const wheelieTarget=wheelieEligible?THREE.MathUtils.clamp(.055+state.wheelieCharge*.29+accelAssist*.065+riderBalance*.10,0,.39):0;
-  const wheelieStability=wheelieEligible?1.9+state.wheelieCharge*1.35:4.4;\n  state.wheelieAngle=THREE.MathUtils.damp(state.wheelieAngle,wheelieTarget,wheelieTarget>state.wheelieAngle?wheelieStability:4.8,dt);
-  state.wheelieBalance=THREE.MathUtils.damp(state.wheelieBalance,wheelieEligible?THREE.MathUtils.clamp(.12+state.wheelieCharge*.34,0,.46):0,2.7,dt);
+  const riderBalance=pressed('left')?-0.12:pressed('right')?0.12:0;\n  state.wheelie=stepWheelie(state.wheelie,{dt,speed:state.speed,request:pressed('wheelie')&&!brake,throttle,brake});const wheelieEvent=state.wheelie.event;if(wheelieEvent){if(wheelieEvent.type==='fail'){state.speed*=.82;state.cameraShake=.018;toast('Perte d’équilibre ! Relâchez les gaz plus tôt.');}else{const reward=awardWheelie(profile,wheelieEvent.time);if(reward.event){profile=reward.profile;persistProfile();updateProgressionLabels();toast('Wheelie '+wheelieEvent.time.toFixed(1)+' s · +'+reward.event.rewardCredits+' CR · +'+reward.event.rewardXp+' XP');}}const wheelieTarget=state.wheelie.angle;
+  const wheelieStability=state.wheelie.active?1.9+state.wheelie.time*.1:4.4;\n  state.wheelieAngle=THREE.MathUtils.damp(state.wheelieAngle,wheelieTarget,wheelieTarget>state.wheelieAngle?wheelieStability:4.8,dt);
+  state.wheelieBalance=THREE.MathUtils.damp(state.wheelieBalance,state.wheelie.active?THREE.MathUtils.clamp(.12+state.wheelie.offset*.34,0,.46):0,2.7,dt);
   state.traction=THREE.MathUtils.damp(state.traction,getSurfaceGrip(scooterRoot.position.x,scooterRoot.position.z),4,dt);
   state.longitudinalAccel=(state.speed-previousSpeed)/Math.max(dt,.0001);
 
@@ -1037,7 +1042,7 @@ function updateDriving(dt){
   scooterRoot.position.x+=(forwardX*state.speed+rightX*state.lateralVelocity)*dt;
   scooterRoot.position.z+=(forwardZ*state.speed+rightZ*state.lateralVelocity)*dt;
   scooterRoot.position.x=THREE.MathUtils.clamp(scooterRoot.position.x,-88,88);
-  scooterRoot.position.z=THREE.MathUtils.clamp(scooterRoot.position.z,-133,133);
+  scooterRoot.position.z=THREE.MathUtils.clamp(scooterRoot.position.z,-330,133);
 
   // Resolve static obstacle overlaps and remove most of the impact energy.
   let collided=false;
@@ -1162,10 +1167,11 @@ function updateCamera(dt){
   camera.position.lerp(desired,1-Math.pow(.18,dt*60));
   camera.lookAt(look);
 }
+function getGpsTarget(){const mission=profile.activeMission?getMissionById(profile.activeMission.id):null;if(!mission)return null;if(mission.target.type==='visit')return{x:mission.target.x,z:mission.target.z};if(mission.target.type==='tokens'){let best=null,bestDistance=Infinity;for(const token of cityTokens){if(!token.visible)continue;const d=Math.hypot(token.position.x-scooterRoot.position.x,token.position.z-scooterRoot.position.z);if(d<bestDistance){bestDistance=d;best={x:token.position.x,z:token.position.z};}}return best;}return null;}
 function drawMinimap(){
   const c=ui.minimap,ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
   ctx.fillStyle='rgba(25,39,42,.96)';ctx.fillRect(0,0,c.width,c.height);
-  const scale=0.52,cx=c.width/2,cy=c.height/2;
+  const scale=0.52,cx=c.width/2,cy=c.height/2;const px0=scooterRoot.position.x,pz0=scooterRoot.position.z,toX=x=>cx+(x-px0)*scale,toY=z=>cy-(z-pz0)*scale;
   // Street grid and blocks, in world-relative coordinates.
   ctx.strokeStyle='#65716d';ctx.lineWidth=7;
   ctx.beginPath();ctx.moveTo(cx-45,cy);ctx.lineTo(cx+45,cy);ctx.moveTo(cx,cy-68);ctx.lineTo(cx,cy+68);ctx.moveTo(cx-45,cy-33);ctx.lineTo(cx+45,cy-33);ctx.moveTo(cx-45,cy+34);ctx.lineTo(cx+45,cy+34);ctx.stroke();
@@ -1173,6 +1179,7 @@ function drawMinimap(){
   for(const bx of [-25,25,-52,52])for(const bz of [-108,-57,-1,66,119]){const xx=cx+(bx-scooterRoot.position.x)*scale,yy=cy-(bz-scooterRoot.position.z)*scale;ctx.fillRect(xx-4,yy-5,8,10);}
   for(const gate of raceGates){if(!gate.visible)continue;const gx=cx+(gate.position.x-scooterRoot.position.x)*scale,gy=cy-(gate.position.z-scooterRoot.position.z)*scale;ctx.fillStyle='#65e5ff';ctx.beginPath();ctx.arc(gx,gy,4,0,Math.PI*2);ctx.fill();}
   for(const token of cityTokens){if(!token.visible)continue;const tx=cx+(token.position.x-scooterRoot.position.x)*scale,ty=cy-(token.position.z-scooterRoot.position.z)*scale;ctx.fillStyle='#d4ff64';ctx.beginPath();ctx.arc(tx,ty,3,0,Math.PI*2);ctx.fill();}
+  const gps=getGpsTarget(),gpsEl=document.getElementById('gps-line');if(gps){const gx=(gps.x-px0)*scale,gy=-(gps.z-pz0)*scale,far=Math.max(Math.abs(gx),Math.abs(gy)),limit=c.width/2-9,k=far>limit?limit/far:1;ctx.strokeStyle='rgba(101,229,255,.55)';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+gx*k,cy+gy*k);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#65e5ff';ctx.beginPath();ctx.arc(cx+gx*k,cy+gy*k,5,0,Math.PI*2);ctx.fill();if(gpsEl){gpsEl.textContent='GPS · '+Math.round(Math.hypot(gps.x-px0,gps.z-pz0))+' m';gpsEl.classList.remove('hidden');}}else if(gpsEl)gpsEl.classList.add('hidden');
   const px=cx,py=cy;ctx.save();ctx.translate(px,py);ctx.rotate(-state.heading);ctx.fillStyle='#d4ff64';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
   ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.strokeRect(.5,.5,c.width-1,c.height-1);
 }
