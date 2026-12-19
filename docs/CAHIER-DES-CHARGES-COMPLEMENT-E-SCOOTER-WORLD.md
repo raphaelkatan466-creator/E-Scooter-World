@@ -646,3 +646,11 @@ Une fonctionnalité ne peut pas passer à « terminé » uniquement parce qu'un 
 - Vérification visuelle navigateur : à effectuer.
 - Collision scooter/piéton : non incluse dans cette première étape.
 - Apparition dynamique de foule et navigation multi-nœuds : planifiées, non implémentées.
+
+
+## 85. Collision simple avec les piétons mobiles
+- Le scooter détecte les piétons d'ambiance présents dans le monde et utilise une distance de collision simplifiée.
+- En cas de contact, le véhicule est repoussé hors du volume du PNJ et perd une partie de sa vitesse pour éviter les traversées et les rebonds violents.
+- Le feedback de collision est temporisé pour ne pas saturer l'écran de messages.
+- Cette collision reste une première approximation : animation de réaction, évitement autonome, foule dense et règles de traversée ne sont pas encore implémentés.
+- Le comportement doit être vérifié en jeu pour s'assurer qu'il ne crée pas de blocage injuste dans les zones étroites.
