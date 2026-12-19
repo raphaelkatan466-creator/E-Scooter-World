@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
-import { CONTROL_ACTIONS } from '../src/gameplay/progression.mjs';
+import { CONTROL_ACTIONS, DEFAULT_CONTROLS } from '../src/gameplay/progression.mjs';
 
 const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
 const js = await readFile(new URL('../src/main.js', import.meta.url), 'utf8');
@@ -37,7 +37,7 @@ test('Les commandes tactiles principales existent une fois chacune', () => {
 });
 
 test('Le remappage couvre toutes les actions configurées', () => {
-  assert.deepEqual(CONTROL_ACTIONS, ['accelerate','brake','left','right','wheelie','eco','normal','sport','pause']);
+  assert.deepEqual(CONTROL_ACTIONS, ['accelerate','brake','left','right','wheelie','eco','normal','sport','charge','pause']);
   assert.ok(js.includes('assignControl(profile,binding,e.code)'));
   assert.ok(js.includes("document.querySelector('#reset-keybinds')"));
   assert.ok(js.includes('rebuildKeyMap()'));
@@ -123,7 +123,7 @@ test('La conduite gagne une physique de roue avant levée et une commande de stu
   assert.ok(html.includes('id="garage-parts"'), 'L’atelier doit être présent');
   assert.ok(html.includes('id="gps-line"')&&js.includes('getGpsTarget'), 'Le GPS de mission doit être présent');
   assert.ok(js.includes('state.wheelieCharge=THREE.MathUtils.damp'), 'La montée progressive de charge du wheelie manque');
-  assert.ok(js.includes('wheelieEligible?THREE.MathUtils.clamp(.055+state.wheelieCharge*.29+accelAssist*.065+riderBalance*.10,0,.39):0'), 'Le wheelie doit dépendre de la vitesse, de la montée en charge et de l’équilibre');
+  assert.ok(js.includes('state.wheelie=stepWheelie(state.wheelie'), 'Le wheelie doit calculer son équilibre à chaque pas');
   assert.ok(js.includes('state.wheelieAngle*1.12,-.055,.43'), 'Le châssis doit réagir visuellement à la roue avant levée');
   assert.ok(js.includes("if(action==='wheelie'&&state.mode==='playing')"), 'La touche du wheelie doit déclencher la commande en jeu');
   assert.ok(html.includes('data-control="wheelie"'), 'Commande tactile de wheelie manquante');
@@ -207,7 +207,7 @@ test('Les trois modes de vitesse sont visibles et équilibrent plafond, accélé
   assert.ok(js.includes("name:'NORMAL',label:'NORMAL',cap:1,accel:1,drain:1"),'Le mode normal doit conserver le réglage de base');
   assert.ok(js.includes("name:'SPORT',label:'SPORT BOOST',cap:1.92,accel:1.22,drain:2.35"),'Le boost sport doit ouvrir un plafond supérieur à 50 km/h et consommer plus');
   assert.ok(js.includes('state.speedMode=1'),'La conduite doit démarrer en mode normal');
-  assert.ok(js.includes("['Digit1','Digit2','Digit3']"),'Les trois modes doivent être accessibles au clavier');
+  assert.ok(DEFAULT_CONTROLS.eco==='Digit1'&&DEFAULT_CONTROLS.normal==='Digit2'&&DEFAULT_CONTROLS.sport==='Digit3','Les trois modes doivent être configurables avec les touches 1/2/3');
   assert.ok(js.includes("document.querySelector('#touch-speed-mode')?.addEventListener('click'"),'Le changement de mode tactile doit fonctionner');
   assert.ok(js.includes('state.speed=THREE.MathUtils.clamp(state.speed,-vehicleTuning.maxReverseSpeed,getModeSpeedLimit())'),'La vitesse doit respecter le plafond choisi');
 });
