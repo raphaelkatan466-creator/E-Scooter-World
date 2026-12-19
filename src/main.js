@@ -1,15 +1,19 @@
 import * as THREE from 'three';
-import {SCOOTER_CATALOG,MISSION_CATALOG,TOKEN_CATALOG,ACHIEVEMENT_CATALOG,getScooterById,getMissionById,DEFAULT_CONTROLS,CONTROL_ACTIONS,normalizeControls,loadProfile,saveProfile,purchaseScooter,selectScooter,setScooterColor as updateScooterColor,startMission as acceptMission,cancelMission,updateMissionProgress,collectToken,completeCityRace,assignControl} from './gameplay/progression.mjs';
+import {createVehicleDynamics,stepVehicleDynamics} from './gameplay/vehicle-dynamics.mjs';
+import {createRiderPose,stepRiderPose,getRiderPoseOffsets} from './gameplay/ride-animation.mjs';
+import {createSuspension,stepSuspension} from './gameplay/suspension.mjs';
+import {createWheelie,stepWheelie} from './gameplay/wheelie.mjs';
+import {SCOOTER_CATALOG,MISSION_CATALOG,TOKEN_CATALOG,ACHIEVEMENT_CATALOG,getEffectiveTuning,getEffectiveStats,PART_CATALOG,PART_MAX_LEVEL,partPrice,purchasePart,awardWheelie,getScooterById,getMissionById,DEFAULT_CONTROLS,CONTROL_ACTIONS,normalizeControls,loadProfile,saveProfile,purchaseScooter,selectScooter,setScooterColor as updateScooterColor,startMission as acceptMission,cancelMission,updateMissionProgress,collectToken,completeCityRace,assignControl} from './gameplay/progression.mjs';
 
 const canvas = document.querySelector('#game-canvas');
 const shell = document.querySelector('#game-shell');
 const ui = {
   boot: document.querySelector('#boot-screen'), menu: document.querySelector('#main-menu'), garage: document.querySelector('#garage-panel'),
   settings: document.querySelector('#settings-panel'), hud: document.querySelector('#hud'), pause: document.querySelector('#pause-panel'),
-  touch: document.querySelector('#touch-controls'), pauseButton: document.querySelector('#pause-button'), lookToggle: document.querySelector('#look-toggle-button'), speed: document.querySelector('#speed-value'),
+  touch: document.querySelector('#touch-controls'), pauseButton: document.querySelector('#pause-button'), lookToggle: document.querySelector('#look-toggle-button'), settingsClose: document.querySelector('#hud-settings-close'), speed: document.querySelector('#speed-value'),
   missions: document.querySelector('#missions-panel'), catalog: document.querySelector('#scooter-catalog'), missionList: document.querySelector('#mission-list'), keybindList: document.querySelector('#keybind-list'),
   speedFill: document.querySelector('#speed-meter-fill'), state: document.querySelector('#drive-state'), battery: document.querySelector('#battery-value'),
-  clock: document.querySelector('#clock-label'), minimap: document.querySelector('#minimap'), toast: document.querySelector('#toast'),
+  clock: document.querySelector('#clock-label'), district: document.querySelector('#district-label'), minimap: document.querySelector('#minimap'), toast: document.querySelector('#toast'),
 };
 
 const scene = new THREE.Scene();
@@ -159,6 +163,7 @@ function makeLabelTexture(text, background = '#26363a', foreground = '#eaf2e9') 
 
 // --- World: a compact, coherent first neighbourhood built from reusable pieces. ---
 const collisionCircles = [];
+const chargingStations = [];
 const groundMaterial = new THREE.MeshStandardMaterial({ color: 0xffffff, map: grassTexture, roughness: 1 });
 const ground = mesh(new THREE.PlaneGeometry(430,430), groundMaterial, scene, [0,-0.13,0], false, true);
 ground.rotation.x = -Math.PI/2;
@@ -294,7 +299,53 @@ const buildingSpecs = [
   [-52,67,18,19,13,3,'home'],[52,67,18,19,18,5,'home'],
   [-52,119,18,19,15,6,'home'],[52,119,18,19,12,0,'home'],
 ];
+
 buildingSpecs.forEach((s,i)=>createBuilding(...s,i));
+
+// --- East district: an additional connected residential / shopping quarter. ---
+// The existing central avenue meets this extension through overlapping junctions;
+// roads, sidewalks and buildings are placed from one small, consistent street grid.
+function createEastDistrict(){
+  road(105,-2,14,260);
+  road(145,-2,18,260);
+  for(const z of [-82,-24,42,105]){
+    road(95,z,16,12); // Short connector closes the 8 m gap between the original avenue and the extension.
+    road(145,z,95,12);
+    for(let x=112;x<184;x+=8)marking(x,z,3.8,.13);
+    for(const side of [-1,1])box(scene,[95,.08,.32],[145,.04,z+side*6.35],curbMat,false,true);
+  }
+  for(const x of [105,145]){
+    for(let z=-130;z<137;z+=9)marking(x,z,.16,4.2);
+    for(const side of [-1,1]){
+      box(scene,[.25,.08,260],[x+side*7.15,.035,-2],curbMat,false,true);
+      const walk=mesh(new THREE.PlaneGeometry(4.2,260),sidewalkMat,scene,[x+side*10,-.005,-2],false,true);
+      walk.rotation.x=-Math.PI/2;
+    }
+  }
+  const eastBlocks=[
+    [125,-108,14,17,11,1,'home'],[175,-108,16,17,16,3,'home'],
+    [125,-57,16,18,12,4,'shop'],[175,-57,16,18,14,2,'shop'],
+    [125,-1,16,18,18,0,'home'],[175,-1,16,18,21,5,'home'],
+    [125,66,16,18,13,6,'shop'],[175,66,16,18,17,1,'home'],
+    [125,119,14,17,12,2,'home'],[175,119,16,17,19,4,'home']
+  ];
+  eastBlocks.forEach((spec,index)=>createBuilding(...spec,buildingSpecs.length+index));
+  // A small green pocket park with a paved path, benches and correctly grounded trees.
+  const park=mesh(new THREE.PlaneGeometry(42,34),mat('eastPocketPark',0x617b58,.95),scene,[160,-.025,157],false,true);
+  park.rotation.x=-Math.PI/2;
+  const path=mesh(new THREE.PlaneGeometry(3.2,30),sidewalkMat,scene,[160,.002,157],false,true);
+  path.rotation.x=-Math.PI/2;
+  for(const [x,z,s,v] of [[143,145,.9,1],[177,145,1.05,2],[143,169,1,0],[177,169,.92,3],[160,174,.85,1]])createTree(x,z,s,v);
+  for(const x of [151,169]){
+    box(scene,[3.2,.16,1.05],[x,.38,153],curbMat,false,true);
+    box(scene,[3.2,.12,.12],[x,.76,152.5],darkMetal,false,false);
+  }
+  // Wayfinding marker announces the new district without obstructing the riding lane.
+  const sign=box(scene,[.22,2.4,1.6],[115,1.2,3],darkMetal,false,true);
+  box(scene,[.08,1.25,1.35],[114.86,2.05,3],mat('eastDistrictSign',0xd4ff64,.5,.1),false,false);
+}
+createEastDistrict();
+
 
 function createTree(x,z,scale=1,variant=0) {
   const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(scale);scene.add(g);
@@ -309,13 +360,12 @@ for(const side of [-1,1]) {
   for(let z=-125,i=0;z<130;z+=19,i++) createTree(side*16,z+(i%2?3:0),.9+(i%3)*.13,i);
 }
 
-function createLamp(x,z) {
+function createLamp(x,z,withLight=true) {
   const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
   cylinderBetween(g,[0,0,0],[0,5.2,0],.075,darkMetal,10);
   cylinderBetween(g,[0,5.15,0],[0,5.15,1.0],.055,darkMetal,10);
   mesh(new THREE.BoxGeometry(.28,.2,.55),whiteLight,g,[0,5.06,.83],false,false);
-  const glow=new THREE.PointLight(0xffe6ba,.42,12,2);glow.position.set(0,4.9,.85);g.add(glow);
-  scene.userData.streetLamps ||= []; scene.userData.streetLamps.push(glow);
+  if(withLight){const glow=new THREE.PointLight(0xffe6ba,.42,12,2);glow.position.set(0,4.9,.85);g.add(glow);scene.userData.streetLamps ||= [];scene.userData.streetLamps.push(glow);}
 }
 for(const side of [-1,1]) for(let z=-112;z<120;z+=34) createLamp(side*10.9,z);
 
@@ -372,9 +422,12 @@ function createPlanter(x,z,rotation=0){
   }
 }
 createPlanter(-14,-66);createPlanter(14,24,Math.PI/2);createPlanter(-14,91);
+const waterfrontSpecs=[[-25,-162,14,18,11,2,'shop'],[25,-162,14,18,13,4,'shop'],[-52,-162,18,19,14,0,'home'],[52,-162,18,19,16,5,'home'],[-25,-226,14,20,16,1,'shop'],[25,-226,14,20,12,3,'shop'],[-52,-226,18,19,20,6,'home'],[52,-226,18,19,15,2,'home'],[-25,-296,14,16,9,5,'shop'],[25,-296,14,16,10,0,'shop'],[-52,-296,18,19,11,4,'home'],[52,-296,18,19,13,1,'home']];
+function createWaterfront(){const turf=mesh(new THREE.PlaneGeometry(430,230),groundMaterial,scene,[0,-.14,-325],false,true);turf.rotation.x=-Math.PI/2;road(0,-236,20,190);for(let z=-147;z>-328;z-=9)marking(0,z,.16,4.2);for(const side of [-1,1]){box(scene,[.25,.08,190],[side*10.15,.035,-236],curbMat,false,true);const walk=mesh(new THREE.PlaneGeometry(5.2,190),sidewalkMat,scene,[side*12.8,-.005,-236],false,true);walk.rotation.x=-Math.PI/2;}for(const z of [-190,-262]){road(0,z,180,13,Math.PI/2);for(let x=-78;x<82;x+=8)marking(x,z,3.8,.13);for(const side of [-1,1])box(scene,[180,.08,.32],[0,.04,z+side*6.9],curbMat,false,true);}waterfrontSpecs.forEach((s,i)=>createBuilding(...s,100+i));for(const side of [-1,1]){for(let z=-146;z>-320;z-=29)createLamp(side*10.9,z,false);for(let z=-150,i=0;z>-318;z-=19,i++)createTree(side*16,z+(i%2?3:0),.9+(i%3)*.13,i);}const deck=mesh(new THREE.PlaneGeometry(176,16),mat('waterfrontDeck',0x9b7b55,.9),scene,[0,.012,-323],false,true);deck.rotation.x=-Math.PI/2;for(let x=-80;x<=80;x+=8)box(scene,[.07,.02,16],[x,.03,-323],mat('waterfrontDeckJoint',0x6f573a,.95),false,false);const sand=mesh(new THREE.PlaneGeometry(430,26),mat('waterfrontSand',0xd7c79d,1),scene,[0,-.05,-344],false,true);sand.rotation.x=-Math.PI/2;const sea=mesh(new THREE.PlaneGeometry(430,130),new THREE.MeshStandardMaterial({color:0x2f7f95,roughness:.18,metalness:.05}),scene,[0,-.25,-422],false,false);sea.rotation.x=-Math.PI/2;box(scene,[6,.06,42],[0,.04,-353],mat('waterfrontPier',0x8a6b49,.9),true,true);for(const x of [-60,-30,30,60]){createBench(x,-317.5,Math.PI);createPlanter(x+8,-317.5);}createSign(9.8,-300,'FRONT DE MER');createSign(-9.8,-218,'FRONT DE MER',Math.PI);}
+createWaterfront();
 
 // New explorable landmarks: an illuminated urban plaza and a public game charging hub.
-function createChargingHub(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
+function createChargingHub(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);chargingStations.push({x,z,group:g});
   box(g,[2.8,.22,1.25],[0,.11,0],mat('hubBase',0x65736d,.8),false,true);
   box(g,[1.15,1.9,.62],[0,1.05,0],mat('hubBody',0x35434a,.48,.28),true,true);
   box(g,[.82,.48,.04],[0,1.48,.33],new THREE.MeshStandardMaterial({color:0x233d43,emissive:0x2a8790,emissiveIntensity:.75,roughness:.25}),false,false);
@@ -384,6 +437,7 @@ function createChargingHub(x,z){const g=new THREE.Group();g.position.set(x,0,z);
   const glow=new THREE.PointLight(0x9fe5ba,.45,8,2);glow.position.set(0,1.8,0);g.add(glow);
 }
 createChargingHub(-70,118);
+createChargingHub(185,157); // Public charging point beside the new east pocket park.
 function createPlaza(x,z){const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
   const base=mesh(new THREE.CircleGeometry(8,32),sidewalkMat,g,[0,.018,0],false,true);base.rotation.x=-Math.PI/2;
   const center=mesh(new THREE.CylinderGeometry(1.45,1.65,.45,20),curbMat,g,[0,.23,0],false,true);
@@ -559,10 +613,28 @@ for(const x of [-.51,.51]){
   const grip=paintMesh(new THREE.CylinderGeometry(.052,.052,.23,14),[x,1.72,.66],blackPlastic);grip.rotation.z=Math.PI/2;
   cylinderBetween(scooterBody,[x*.86,1.72,.65],[x*.86,1.59,.83],.018,metal,8);
 }
-// Display with a simple glass screen.
-paintMesh(new THREE.BoxGeometry(.28,.18,.09),[0,1.82,.64],blackPlastic);
-const screenMat=new THREE.MeshStandardMaterial({color:0x9fe0c8,emissive:0x4cae91,emissiveIntensity:.8,roughness:.2});
-paintMesh(new THREE.BoxGeometry(.21,.105,.012),[0,1.824,.587],screenMat, scooterBody);
+// Cockpit LCD with a live digital speed and battery readout.
+paintMesh(new THREE.BoxGeometry(.31,.205,.095),[0,1.825,.64],blackPlastic);
+const dashCanvas=document.createElement('canvas');dashCanvas.width=512;dashCanvas.height=256;
+const dashCtx=dashCanvas.getContext('2d');
+const dashTexture=new THREE.CanvasTexture(dashCanvas);dashTexture.colorSpace=THREE.SRGBColorSpace;
+dashTexture.anisotropy=Math.min(renderer.capabilities.getMaxAnisotropy(),8);
+const screenMat=new THREE.MeshStandardMaterial({map:dashTexture,color:0xffffff,emissive:0x5cae91,emissiveMap:dashTexture,emissiveIntensity:.5,roughness:.18,metalness:.08});
+paintMesh(new THREE.PlaneGeometry(.245,.132),[0,1.827,.588],screenMat,scooterBody);
+function updateCockpitDisplay(){
+  const kmh=Math.round(Math.abs(state.speed)*3.6),battery=Math.round(state.battery);
+  dashCtx.clearRect(0,0,512,256);dashCtx.fillStyle='#071a1c';dashCtx.fillRect(0,0,512,256);
+  dashCtx.strokeStyle='#4b9d8b';dashCtx.lineWidth=5;dashCtx.strokeRect(8,8,496,240);
+  dashCtx.fillStyle='#a7f4d0';dashCtx.font='bold 34px Arial';dashCtx.fillText('E-SCOOTER · '+getSpeedMode().name,28,48);
+  dashCtx.fillStyle='#effff8';dashCtx.font='bold 112px Arial';dashCtx.fillText(String(kmh).padStart(2,'0'),26,164);
+  dashCtx.fillStyle='#8cdcc0';dashCtx.font='bold 31px Arial';dashCtx.fillText('km/h',330,158);
+  dashCtx.fillStyle='#a7f4d0';dashCtx.font='bold 27px Arial';dashCtx.fillText('BAT',30,218);
+  dashCtx.fillStyle='#8cdcc0';dashCtx.font='bold 22px Arial';dashCtx.fillText('MAX '+Math.round(getModeSpeedLimit()*3.6)+' KM/H',270,48);
+  dashCtx.fillStyle='#294c47';dashCtx.fillRect(100,190,300,36);
+  dashCtx.fillStyle=battery<20?'#ff6c54':'#8de6b9';dashCtx.fillRect(104,194,292*(battery/100),28);
+  dashCtx.fillStyle='#effff8';dashCtx.font='bold 28px Arial';dashCtx.fillText(battery+'%',420,218);
+  dashTexture.needsUpdate=true;
+}
 // Headlight and front reflector.
 paintMesh(new THREE.BoxGeometry(.24,.15,.11),[0,1.47,.73],blackPlastic);
 const headlight=mesh(new THREE.BoxGeometry(.18,.09,.025),whiteLight,scooterBody,[0,1.47,.79],false,false);
@@ -611,15 +683,20 @@ mesh(new THREE.SphereGeometry(.25,16,14),riderJacket,rider,[0,1.4,-.19]);
 cylinderBetween(rider,[0,1.62,-.25],[0,1.83,-.27],.09,skinMat,12);
 // Helmeted head.
 mesh(new THREE.SphereGeometry(.205,20,16),skinMat,rider,[0,1.96,-.24]);
+const riderHeadSkin=rider.children[rider.children.length-1]; riderHeadSkin.userData.riderHead=true;
 mesh(new THREE.SphereGeometry(.24,20,16,0,Math.PI*2,0,Math.PI*.61),helmetMat,rider,[0,2.02,-.25]);
+const riderHelmet=rider.children[rider.children.length-1]; riderHelmet.userData.riderHead=true;
 const visor=mesh(new THREE.SphereGeometry(.19,16,10,0,Math.PI,0,Math.PI*.38),glass,rider,[0,1.99,-.07],false,false);visor.scale.set(1,.55,.48);
+visor.userData.riderHead=true;
 // Jacket seams, shoulder panels and helmet trim.
 for(const side of [-1,1]){
   capsuleBetween(rider,[side*.19,1.57,-.25],[side*.22,1.34,-.24],.018,metal);
   mesh(new THREE.SphereGeometry(.245,14,10),darkMetal,rider,[side*.13,2.04,-.25]).scale.set(.8,.22,.78);
+const helmetSide=rider.children[rider.children.length-1]; helmetSide.userData.riderHead=true;
 }
 // A subtle reflective strip around the helmet shell.
 const helmetBand=mesh(new THREE.TorusGeometry(.218,.012,7,28),metal,rider,[0,2.02,-.25]); helmetBand.rotation.x=Math.PI/2;
+helmetBand.userData.riderHead=true;
 // Arms reach forward to the grips.
 for(const side of [-1,1]){
   const shoulder=[side*.22,1.58,-.26], elbow=[side*.31,1.46,.12], hand=[side*.46,1.72,.65];
@@ -631,8 +708,8 @@ for(const side of [-1,1]){
 
 let vehicleTuning=getScooterById('street-x1').tuning;
 const state={
-  mode:'menu',speed:0,heading:0,steer:0,steerAngle:0,yawRate:0,lateralVelocity:0,
-  longitudinalAccel:0,roll:0,riderLean:0,riderPitch:0,cameraShake:0,wheelieAngle:0,wheelieBalance:0,traction:1,hopHeight:0,hopVelocity:0,hopInputLast:false,frontSuspension:0,rearSuspension:0,
+  mode:'menu',settingsOpenedFromRide:false,speed:0,speedMode:1,heading:0,steer:0,steerAngle:0,yawRate:0,lateralVelocity:0,
+  longitudinalAccel:0,roll:0,riderLean:0,riderPitch:0,cameraShake:0,wheelieAngle:0,wheelieBalance:0,wheelieCharge:0,wheelie:createWheelie(),vehicleDynamics:createVehicleDynamics(),riderPose:createRiderPose(),suspension:createSuspension(),traction:1,hopHeight:0,hopVelocity:0,hopInputLast:false,frontSuspension:0,rearSuspension:0,dismountBlend:0,stoppedTimer:0,
   frontSuspensionVelocity:0,rearSuspensionVelocity:0,
   battery:98,gameMinutes:14*60+30,quality:'high',sound:true,vibration:true,
   lookEnabled:true,lookYaw:0,lookPitch:0,lookPointerId:null,lookLastX:0,lookLastY:0,raceActive:false,raceCheckpoint:0,raceElapsed:0,
@@ -643,10 +720,10 @@ for(const token of cityTokens)if(profile.collectedTokens.includes(token.userData
 state.quality=profile.settings.quality;state.sound=profile.settings.sound;state.vibration=profile.settings.vibration;
 state.controls=normalizeControls(profile.settings.controls);
 let keyMap={};
-function rebuildKeyMap(){keyMap={};for(const action of ['accelerate','brake','left','right'])keyMap[state.controls[action]]=action;for(const [code,action] of [['ArrowUp','accelerate'],['ArrowDown','brake'],['ArrowLeft','left'],['ArrowRight','right']])if(!keyMap[code])keyMap[code]=action;}
+function rebuildKeyMap(){keyMap={};for(const action of ['accelerate','brake','left','right','wheelie'])keyMap[state.controls[action]]=action;for(const [code,action] of [['ArrowUp','accelerate'],['ArrowDown','brake'],['ArrowLeft','left'],['ArrowRight','right']])if(!keyMap[code])keyMap[code]=action;}
 function persistProfile(){profile.settings={quality:state.quality,sound:state.sound,vibration:state.vibration,controls:{...state.controls}};saveProfile(profile);}
 function formatKey(code){const labels={ArrowUp:'↑',ArrowDown:'↓',ArrowLeft:'←',ArrowRight:'→',Space:'Espace',Escape:'Échap',ShiftLeft:'Maj gauche',ShiftRight:'Maj droite',ControlLeft:'Ctrl gauche',ControlRight:'Ctrl droite',AltLeft:'Alt gauche',AltRight:'Alt droite'};if(labels[code])return labels[code];return code.startsWith('Key')?code.slice(3):code.startsWith('Digit')?code.slice(5):code;}
-const controlNames={accelerate:'Accélérer',brake:'Freiner',left:'Tourner à gauche',right:'Tourner à droite',pause:'Pause'};
+const controlNames={accelerate:'Accélérer',brake:'Freiner',left:'Tourner à gauche',right:'Tourner à droite',wheelie:'Lever la roue avant',eco:'Mode ÉCO',normal:'Mode NORMAL',sport:'Mode SPORT BOOST',pause:'Pause'};
 function renderKeyBindings(){
   if(!ui.keybindList)return;ui.keybindList.replaceChildren();
   for(const action of CONTROL_ACTIONS){
@@ -659,11 +736,15 @@ function renderKeyBindings(){
   ui.keybindList.querySelectorAll('[data-bind-action]').forEach(button=>button.addEventListener('click',()=>{state.waitingForBinding=button.dataset.bindAction;renderKeyBindings();toast('Appuyez sur la nouvelle touche du clavier.');}));
 }
 function applyActiveScooter(){
-  const scooter=getScooterById(profile.activeScooterId);vehicleTuning=scooter.tuning;
-  scooterPaint.color.set(profile.colors[scooter.id]||scooter.defaultColor);scooterBody.scale.set(...scooter.visualScale);state.battery=98;
+  const scooter=getScooterById(profile.activeScooterId);
+  vehicleTuning=getEffectiveTuning(scooter,profile.parts?.[scooter.id]);
+  state.speedMode=1;setSpeedMode(state.speedMode,false);syncTouchSpeedMode();
+  scooterPaint.color.set(profile.colors[scooter.id]||scooter.defaultColor);
+  scooterBody.scale.set(...scooter.visualScale);state.battery=98;
   document.querySelectorAll('.swatch').forEach(button=>button.classList.toggle('active',button.dataset.color.toLowerCase()===String(profile.colors[scooter.id]||scooter.defaultColor).toLowerCase()));
   const name=document.querySelector('#hud-scooter-name');if(name)name.textContent=scooter.name;
-  for(const [id,value] of [['garage-speed',scooter.maxSpeedKmh+' KM/H'],['garage-range',scooter.rangeKm+' KM'],['garage-power',scooter.powerW.toLocaleString('fr-FR')+' W']]){const el=document.getElementById(id);if(el)el.textContent=value;}
+  const stats=getEffectiveStats(scooter,profile.parts?.[scooter.id]);
+  for(const [id,value] of [['garage-speed',stats.maxSpeedKmh+' KM/H'],['garage-range',stats.rangeKm+' KM'],['garage-power',scooter.powerW.toLocaleString('fr-FR')+' W']]){const el=document.getElementById(id);if(el)el.textContent=value;}
   const activeName=document.querySelector('#garage-active-name');if(activeName)activeName.textContent=scooter.name+' · '+scooter.category;
 }
 function updateProgressionLabels(){
@@ -698,8 +779,10 @@ function renderGarage(){
     else{action.textContent='ACHETER · '+scooter.price.toLocaleString('fr-FR')+' CR';action.disabled=profile.level<scooter.requiredLevel||profile.credits<scooter.price;action.addEventListener('click',()=>{const result=purchaseScooter(profile,scooter.id);if(!result.ok){toast(result.reason);return;}profile=result.profile;persistProfile();renderGarage();toast(result.reason);});}
     const note=document.createElement('small');note.textContent=owned?'Possédé':'Niveau '+scooter.requiredLevel+' requis';card.append(heading,description,stats,action,note);ui.catalog.append(card);
   }
+  renderParts();
   updateProgressionLabels();
 }
+function renderParts(){const box=document.getElementById('garage-parts');if(!box)return;box.replaceChildren();const scooter=getScooterById(profile.activeScooterId),levels=profile.parts?.[scooter.id]||{};for(const part of PART_CATALOG){const level=levels[part.id]||0,card=document.createElement('article');card.className='catalog-card';const heading=document.createElement('div');heading.className='catalog-card-heading';const title=document.createElement('h3');title.textContent=part.name+' · niveau '+level+'/'+PART_MAX_LEVEL;const sub=document.createElement('span');sub.textContent=part.description;heading.append(title,sub);const action=document.createElement('button');action.type='button';action.className='catalog-action';if(level>=PART_MAX_LEVEL){action.textContent='NIVEAU MAXIMAL';action.disabled=true;}else{const price=partPrice(part.id,level+1);action.textContent='AMÉLIORER · '+price.toLocaleString('fr-FR')+' CR';action.disabled=profile.credits<price||profile.level<level+1;action.addEventListener('click',()=>{const result=purchasePart(profile,scooter.id,part.id);if(!result.ok){toast(result.reason);return;}profile=result.profile;persistProfile();applyActiveScooter();renderGarage();toast(result.reason);});}const note=document.createElement('small');note.textContent=level>=PART_MAX_LEVEL?'Installé':'Niveau joueur '+(level+1)+' requis';card.append(heading,action,note);box.append(card);}}
 function renderMissions(){
   updateProgressionLabels();
   if(!ui.missionList)return;ui.missionList.replaceChildren();
@@ -776,10 +859,10 @@ canvas.addEventListener('pointercancel',endLookPointer);
 canvas.addEventListener('lostpointercapture',event=>{if(state.lookPointerId===event.pointerId)state.lookPointerId=null;});
 function startRide(){
   state.raceActive=false;raceGates.forEach(g=>g.visible=false);document.querySelector('#race-status').classList.add('hidden');document.querySelector('#race-button').textContent='◷ COURSE';
-  state.mode='playing';state.speed=0;state.steer=0;state.steerAngle=0;state.yawRate=0;state.wheelieAngle=0;state.wheelieBalance=0;state.hopHeight=0;state.hopVelocity=0;state.hopInputLast=false;rider.rotation.set(0,0,0);rider.position.set(0,0,0);
+  state.mode='playing';state.speed=0;state.speedMode=1;state.keys={};state.touch={};state.pad={};state.hopInputLast=false;state.profileSaveTimer=0;state.steerAngle=0;state.yawRate=0;state.wheelieAngle=0;state.wheelieBalance=0;state.wheelieCharge=0;state.wheelie=createWheelie();state.dismountBlend=0;state.stoppedTimer=0;state.hopHeight=0;state.hopVelocity=0;state.hopInputLast=false;rider.rotation.set(0,0,0);rider.position.set(0,0,0);
   state.lookYaw=0;state.lookPitch=0;releaseLookPointer();updateLookToggle();
   state.lateralVelocity=0;state.longitudinalAccel=0;state.roll=0;
-  state.frontSuspension=0;state.rearSuspension=0;state.frontSuspensionVelocity=0;state.rearSuspensionVelocity=0;
+  state.frontSuspension=0;state.rearSuspension=0;state.frontSuspensionVelocity=0;state.rearSuspensionVelocity=0;state.suspension=createSuspension();
   frontPivot.position.y=.36;rearWheel.position.y=.36;scooterBody.position.set(0,0,0);scooterBody.rotation.set(0,0,0);
   persistProfile();ui.menu.classList.add('hidden');ui.garage.classList.add('hidden');ui.missions.classList.add('hidden');ui.pause.classList.add('hidden');ui.settings.classList.add('hidden');
   ui.hud.classList.remove('hidden');ui.pauseButton.classList.remove('hidden');
@@ -788,23 +871,31 @@ function startRide(){
   initAudio();if(audioContext?.state==='suspended')audioContext.resume();
   toast(profile.activeMission?'Mission active : '+getMissionById(profile.activeMission.id).title+'.':'Bonne route ! Explorez librement le quartier.');
 }
-function pauseGame(){if(state.mode!=='playing')return;releaseLookPointer();state.mode='paused';ui.pause.classList.remove('hidden');ui.touch.classList.add('hidden');}
-function resumeGame(){if(state.mode!=='paused')return;state.mode='playing';ui.pause.classList.add('hidden');if(matchMedia('(pointer:coarse)').matches)ui.touch.classList.remove('hidden');}
-function showMenu(){persistProfile();releaseLookPointer();state.lookYaw=0;state.lookPitch=0;state.mode='menu';state.speed=0;ui.pause.classList.add('hidden');ui.hud.classList.add('hidden');ui.pauseButton.classList.add('hidden');ui.touch.classList.add('hidden');ui.settings.classList.add('hidden');ui.garage.classList.add('hidden');ui.missions.classList.add('hidden');ui.menu.classList.remove('hidden');}
-
-document.querySelector('#play-button').addEventListener('click',startRide);
+function pauseGame(){if(state.mode!=='playing')return;releaseLookPointer();state.keys={};state.touch={};state.pad={};physicsAccumulator=0;state.mode='paused';ui.pause.classList.remove('hidden');ui.touch.classList.add('hidden');}
+function resumeGame(){if(state.mode!=='paused')return;state.keys={};state.touch={};state.pad={};physicsAccumulator=0;state.mode='playing';ui.pause.classList.add('hidden');if(matchMedia('(pointer:coarse)').matches)ui.touch.classList.remove('hidden');}
+function showMenu(){
+  state.settingsOpenedFromRide=false;ui.settingsClose?.classList.add('hidden');
+  persistProfile();releaseLookPointer();state.lookYaw=0;state.lookPitch=0;state.mode='menu';state.speed=0;
+  state.keys={};state.touch={};state.pad={};state.raceActive=false;raceGates.forEach(g=>g.visible=false);
+  document.querySelector('#race-status').classList.add('hidden');document.querySelector('#race-button').textContent='◷ COURSE';
+  ui.pause.classList.add('hidden');ui.hud.classList.add('hidden');ui.pauseButton.classList.add('hidden');ui.touch.classList.add('hidden');
+  ui.settings.classList.add('hidden');ui.garage.classList.add('hidden');ui.missions.classList.add('hidden');ui.menu.classList.remove('hidden');
+}
+document.querySelector('#play-button').addEventListener('click',()=>{ui.garage.classList.add('hidden');ui.missions.classList.add('hidden');startRide();});
+document.querySelector('#main-menu').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===document.querySelector('#main-menu'))startRide();});
 document.querySelector('#race-button').addEventListener('click',()=>{if(state.mode!=='playing'){toast('Lancez une balade pour démarrer la course.');return;}if(state.raceActive){state.raceActive=false;raceGates.forEach(g=>g.visible=false);document.querySelector('#race-status').classList.add('hidden');document.querySelector('#race-button').textContent='◷ COURSE';toast('Course annulée.');return;}state.raceActive=true;state.raceCheckpoint=0;state.raceElapsed=0;raceGates.forEach(g=>g.visible=true);document.querySelector('#race-status').classList.remove('hidden');document.querySelector('#race-checkpoint').textContent='CHECKPOINT 1 / '+raceRoute.length;document.querySelector('#race-time').textContent='00:00.0';document.querySelector('#race-button').textContent='ANNULER';toast('Course urbaine lancée ! Suivez les arches bleues.');});
-document.querySelector('#garage-ride-button').addEventListener('click',startRide);
-document.querySelector('#garage-button').addEventListener('click',()=>{renderGarage();ui.garage.classList.remove('hidden');});
-document.querySelector('#missions-button').addEventListener('click',()=>{renderMissions();ui.missions.classList.remove('hidden');});
-document.querySelector('#hud-missions-button').addEventListener('click',()=>{state.missionsOpenedFromRide=state.mode==='playing';if(state.missionsOpenedFromRide){releaseLookPointer();state.mode='paused';ui.pause.classList.add('hidden');ui.touch.classList.add('hidden');}renderMissions();ui.missions.classList.remove('hidden');});
-document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{document.getElementById(b.dataset.close).classList.add('hidden');if(b.dataset.close==='missions-panel'&&state.missionsOpenedFromRide){state.missionsOpenedFromRide=false;resumeGame();}else if(state.mode==='paused'&&b.dataset.close==='garage-panel'){ui.pause.classList.remove('hidden');}}));
+document.querySelector('#garage-ride-button').addEventListener('click',()=>{ui.garage.classList.add('hidden');startRide();});
+document.querySelector('#garage-button').addEventListener('click',()=>{renderGarage();ui.missions.classList.add('hidden');ui.garage.classList.remove('hidden');});
+document.querySelector('#missions-button').addEventListener('click',()=>{renderMissions();ui.garage.classList.add('hidden');ui.missions.classList.remove('hidden');});
+document.querySelector('#hud-missions-button').addEventListener('click',()=>{state.missionsOpenedFromRide=state.mode==='playing';if(state.missionsOpenedFromRide)pauseGame();renderMissions();ui.missions.classList.remove('hidden');});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>{document.getElementById(b.dataset.close).classList.add('hidden');if(b.dataset.close==='missions-panel'&&state.missionsOpenedFromRide){state.missionsOpenedFromRide=false;resumeGame();}else if(b.dataset.close==='garage-panel'&&state.mode==='paused'){ui.pause.classList.remove('hidden');}else if(b.dataset.close==='settings-panel'&&state.settingsOpenedFromRide){state.settingsOpenedFromRide=false;ui.settingsClose?.classList.add('hidden');resumeGame();}}));
 document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>setScooterColor(b.dataset.color)));
 document.querySelector('#pause-button').addEventListener('click',pauseGame);
 document.querySelector('#resume-button').addEventListener('click',resumeGame);
-document.querySelector('#pause-garage-button').addEventListener('click',()=>{ui.pause.classList.add('hidden');ui.garage.classList.remove('hidden');});
+document.querySelector('#pause-garage-button').addEventListener('click',()=>{ui.pause.classList.add('hidden');renderGarage();ui.garage.classList.remove('hidden');});
 document.querySelector('#quit-button').addEventListener('click',showMenu);
-document.querySelector('#settings-button').addEventListener('click',()=>{ui.settings.classList.remove('hidden');});
+document.querySelector('#settings-button').addEventListener('click',()=>{if(state.mode==='playing'){pauseGame();state.settingsOpenedFromRide=true;}renderKeyBindings();ui.settings.classList.remove('hidden');ui.settingsClose?.classList.toggle('hidden',!state.settingsOpenedFromRide);});
+ui.settingsClose?.addEventListener('click',()=>{ui.settings.classList.add('hidden');ui.settingsClose?.classList.add('hidden');if(state.settingsOpenedFromRide){state.settingsOpenedFromRide=false;resumeGame();}});
 document.querySelector('#quality-select').addEventListener('change',e=>{setQuality(e.target.value);persistProfile();});
 document.querySelector('#sound-toggle').addEventListener('change',e=>{state.sound=e.target.checked;if(!state.sound&&engineGain&&audioContext)engineGain.gain.setTargetAtTime(.0001,audioContext.currentTime,.1);if(state.sound)initAudio();persistProfile();});
 document.querySelector('#vibration-toggle').addEventListener('change',e=>{state.vibration=e.target.checked;persistProfile();});
@@ -816,10 +907,16 @@ function applyRenderScale(){
 }
 function setQuality(q,announce=true){
   state.quality=['high','medium','low'].includes(q)?q:'medium';
-  renderer.shadowMap.enabled=state.quality!=='low';
+  const low=state.quality==='low',medium=state.quality==='medium';
+  renderer.shadowMap.enabled=!low;
   renderer.shadowMap.type=state.quality==='high'?THREE.PCFSoftShadowMap:THREE.BasicShadowMap;
-  sun.shadow.mapSize.setScalar(state.quality==='high'?2048:state.quality==='medium'?1024:512);
+  sun.shadow.mapSize.setScalar(state.quality==='high'?2048:medium?1024:512);
+  renderer.toneMappingExposure=state.quality==='high'?1.06:medium?1.02:.98;
+  scene.fog.near=low?65:85;scene.fog.far=low?175:medium?210:245;
   applyRenderScale();
+  if(announce)toast('Qualité graphique : '+({high:'élevée',medium:'moyenne',low:'économique'}[state.quality]));
+}
+
   if(announce)toast('Qualité graphique : '+({high:'élevée',medium:'moyenne',low:'économique'}[state.quality]));
 }
 applyRenderScale();
@@ -840,25 +937,28 @@ window.addEventListener('keydown',e=>{
   if(e.target instanceof HTMLElement&&['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return;
   const action=CONTROL_ACTIONS.find(name=>state.controls[name]===e.code);
   if(action==='pause'){
-    if(state.mode==='playing')pauseGame();
+    if(state.settingsOpenedFromRide&&!ui.settings.classList.contains('hidden')){ui.settings.classList.add('hidden');ui.settingsClose?.classList.add('hidden');state.settingsOpenedFromRide=false;resumeGame();}
+    else if(state.mode==='playing')pauseGame();
     else if(state.mode==='paused')resumeGame();
     else if(!ui.garage.classList.contains('hidden'))ui.garage.classList.add('hidden');
     else if(!ui.settings.classList.contains('hidden'))ui.settings.classList.add('hidden');
     else if(!ui.missions.classList.contains('hidden')){ui.missions.classList.add('hidden');if(state.missionsOpenedFromRide){state.missionsOpenedFromRide=false;resumeGame();}}
     e.preventDefault();return;
   }
-  if(e.code==='Space'&&state.mode==='playing'){state.keys.wheelie=true;e.preventDefault();}
+  if(state.mode==='playing'&&['eco','normal','sport'].includes(action)){setSpeedMode({eco:0,normal:1,sport:2}[action]);e.preventDefault();return;}
+  if(action==='charge'&&state.mode==='playing'){rechargeAtStation();e.preventDefault();return;}
+  if(action==='wheelie'&&state.mode==='playing'){state.keys.wheelie=true;e.preventDefault();}
   if((e.code==='ShiftLeft'||e.code==='ShiftRight')&&state.mode==='playing'){state.keys.hop=true;e.preventDefault();}
   if(keyMap[e.code]){state.keys[keyMap[e.code]]=true;e.preventDefault();}
 });
-window.addEventListener('keyup',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight')state.keys.hop=false;if(e.code==='Space')state.keys.wheelie=false;if(keyMap[e.code])state.keys[keyMap[e.code]]=false;});
+window.addEventListener('keyup',e=>{if(e.code==='ShiftLeft'||e.code==='ShiftRight')state.keys.hop=false;if(keyMap[e.code])state.keys[keyMap[e.code]]=false;});
 window.addEventListener('blur',()=>{
   releaseLookPointer();state.keys={};state.touch={};
   if(state.waitingForBinding){state.waitingForBinding=null;renderKeyBindings();}
   if(state.mode==='playing')pauseGame();
 });
 document.querySelector('#reset-keybinds').addEventListener('click',()=>{profile.settings.controls={...DEFAULT_CONTROLS};state.controls={...DEFAULT_CONTROLS};rebuildKeyMap();persistProfile();state.waitingForBinding=null;renderKeyBindings();toast('Touches par défaut restaurées.');});
-document.querySelector('#settings-button').addEventListener('click',renderKeyBindings);
+
 document.querySelector('#touch-pause-button').addEventListener('click',pauseGame);
 for(const btn of document.querySelectorAll('[data-control]')){
   const control=btn.dataset.control;
@@ -871,14 +971,38 @@ function updateGamepad(){
   const pad=Array.from(pads).find(item=>item&&item.connected);
   if(!pad){state.pad={};return;}
   const axisX=pad.axes?.[0]||0,axisY=pad.axes?.[1]||0;
+  const deadZone=value=>Math.abs(value)<.16?0:Math.sign(value)*(Math.abs(value)-.16)/.84;
+  const steer=deadZone(axisX),drive=deadZone(axisY);
   state.pad={
-    accelerate:!!(pad.buttons?.[7]?.pressed||pad.buttons?.[0]?.pressed||axisY<-.55),
-    brake:!!(pad.buttons?.[6]?.pressed||pad.buttons?.[1]?.pressed||axisY>.55),
-    left:!!(pad.buttons?.[14]?.pressed||axisX<-.35),
-    right:!!(pad.buttons?.[15]?.pressed||axisX>.35),
+    accelerate:!!(pad.buttons?.[7]?.pressed||pad.buttons?.[0]?.pressed||drive<-.55),
+    brake:!!(pad.buttons?.[6]?.pressed||pad.buttons?.[1]?.pressed||drive>.55),
+    left:!!(pad.buttons?.[14]?.pressed||steer<-.35),
+    right:!!(pad.buttons?.[15]?.pressed||steer>.35),
+    wheelie:!!(pad.buttons?.[4]?.pressed||pad.buttons?.[5]?.pressed),
+    hop:!!pad.buttons?.[3]?.pressed,
   };
 }
 function pressed(control){return !!(state.keys[control]||state.touch[control]||state.pad[control]);}
+function rechargeAtStation(){
+  if(state.mode!=='playing')return;
+  const px=scooterRoot.position.x,pz=scooterRoot.position.z;
+  let nearest=null,nearestDistance=Infinity;
+  for(const station of chargingStations){const distance=Math.hypot(px-station.x,pz-station.z);if(distance<nearestDistance){nearest=station;nearestDistance=distance;}}
+  if(!nearest||nearestDistance>6){toast('Approchez-vous d’une borne de recharge.');return;}
+  if(Math.abs(state.speed)>.35||pressed('accelerate')||pressed('brake')){toast('Arrêtez la trottinette pour recharger.');return;}
+  if(state.battery>=99.5){toast('Batterie déjà pleine.');return;}
+  state.battery=100;ui.battery.textContent='100%';updateCockpitDisplay();toast('Recharge terminée · Batterie à 100%.');
+}
+
+const SPEED_MODES=[{id:0,name:'ECO',label:'ÉCONOMIE',cap:.82,accel:.72,drain:.62},{id:1,name:'NORMAL',label:'NORMAL',cap:1,accel:1,drain:1},{id:2,name:'SPORT',label:'SPORT BOOST',cap:1.92,accel:1.22,drain:2.35}];
+function getSpeedMode(){return SPEED_MODES[state.speedMode]||SPEED_MODES[1];}
+function getModeSpeedLimit(){return vehicleTuning.maxForwardSpeed*getSpeedMode().cap;}
+function setSpeedMode(mode,announce=true){state.speedMode=THREE.MathUtils.clamp(Number(mode)||0,0,2);const data=getSpeedMode();document.querySelectorAll('[data-speed-mode]').forEach(button=>{button.classList.toggle('active',Number(button.dataset.speedMode)===state.speedMode);button.setAttribute('aria-pressed',String(Number(button.dataset.speedMode)===state.speedMode));});const label=document.querySelector('#speed-mode-label');if(label)label.textContent=data.name+' · MAX '+Math.round(getModeSpeedLimit()*3.6)+' KM/H';if(announce)toast('Mode de vitesse : '+data.label+' · '+Math.round(getModeSpeedLimit()*3.6)+' km/h max');}
+document.querySelectorAll('[data-speed-mode]').forEach(button=>button.addEventListener('click',()=>setSpeedMode(button.dataset.speedMode)));
+function syncTouchSpeedMode(){const button=document.querySelector('#touch-speed-mode');if(button)button.textContent='MODE VITESSE · '+getSpeedMode().name;}
+document.querySelector('#touch-speed-mode')?.addEventListener('click',()=>{setSpeedMode((state.speedMode+1)%3);syncTouchSpeedMode();});
+setSpeedMode(state.speedMode,false);
+syncTouchSpeedMode();
 
 function getSurfaceGrip(x,z){
   const onMainRoad=Math.abs(x)<=10.2&&z>=-142&&z<=138;
@@ -890,6 +1014,8 @@ function getSurfaceGrip(x,z){
 
 function updateDriving(dt){
   const throttle=pressed('accelerate'),brake=pressed('brake'),wheelieRequest=pressed('wheelie')&&throttle&&!brake,hopRequest=pressed('hop');
+
+
   if(hopRequest&&!state.hopInputLast&&Math.abs(state.speed)>1.5&&state.hopHeight<.03)state.hopVelocity=2.15;
   state.hopInputLast=hopRequest;
   state.hopVelocity-=9.81*dt;
@@ -905,9 +1031,10 @@ function updateDriving(dt){
   }else if(throttle){
     if(state.speed<0)state.speed=Math.min(0,state.speed+vehicleTuning.serviceBrake*dt);
     else{
-      const ratio=THREE.MathUtils.clamp(state.speed/vehicleTuning.maxForwardSpeed,0,1);
+      const mode=getSpeedMode(),modeLimit=getModeSpeedLimit();
+      const ratio=THREE.MathUtils.clamp(state.speed/modeLimit,0,1);
       const motorFactor=1-.48*ratio*ratio;
-      state.speed+=vehicleTuning.acceleration*motorFactor*dt;
+      state.speed+=vehicleTuning.acceleration*mode.accel*motorFactor*dt;
     }
   }else{
     const rolling=vehicleTuning.rollingResistance;
@@ -915,29 +1042,30 @@ function updateDriving(dt){
     state.speed-=(Math.sign(state.speed)*rolling+aerodynamic)*dt;
     if(Math.abs(state.speed)<.035)state.speed=0;
   }
-  state.speed=THREE.MathUtils.clamp(state.speed,-vehicleTuning.maxReverseSpeed,vehicleTuning.maxForwardSpeed);
+  state.speed=THREE.MathUtils.clamp(state.speed,-vehicleTuning.maxReverseSpeed,getModeSpeedLimit());
   // Wheelie is a game-only balance mechanic: it lifts the front end gradually at useful speed,
   // and settles naturally when throttle is released, braking begins, or speed drops.
-  const wheelieTarget=wheelieRequest&&state.speed>3.2?THREE.MathUtils.clamp((state.speed-3.2)/5.5,0,1)*.19:0;
-  state.wheelieAngle=THREE.MathUtils.damp(state.wheelieAngle,wheelieTarget,wheelieTarget>state.wheelieAngle?2.8:5.2,dt);
-  state.wheelieBalance=THREE.MathUtils.damp(state.wheelieBalance,wheelieRequest?0.12:0,2.4,dt);
+  // Progressive game wheelie: speed, sustained throttle and balance input build lift.
+  const wheelieEligible=wheelieRequest&&state.speed>3.2;
+  const chargeTarget=wheelieEligible?THREE.MathUtils.clamp((state.speed-3.2)/7,0,1):0;
+  state.wheelieCharge=THREE.MathUtils.damp(state.wheelieCharge,chargeTarget,wheelieEligible?1.35:2.6,dt);
+  const accelAssist=THREE.MathUtils.clamp(state.longitudinalAccel/vehicleTuning.acceleration,0,1);
+  const riderBalance=pressed('left')?-0.12:pressed('right')?0.12:0;
+  state.wheelie=stepWheelie(state.wheelie,{dt,speed:state.speed,request:pressed('wheelie')&&!brake,throttle,brake});const wheelieEvent=state.wheelie.event;if(wheelieEvent){if(wheelieEvent.type==='fail'){state.speed*=.82;state.cameraShake=.018;toast('Perte d’équilibre ! Relâchez les gaz plus tôt.');}else{const reward=awardWheelie(profile,wheelieEvent.time);if(reward.event){profile=reward.profile;persistProfile();updateProgressionLabels();toast('Wheelie '+wheelieEvent.time.toFixed(1)+' s · +'+reward.event.rewardCredits+' CR · +'+reward.event.rewardXp+' XP');}}}const wheelieTarget=state.wheelie.angle;
+  const wheelieStability=state.wheelie.active?1.9+state.wheelie.time*.1:4.4;
+  state.wheelieAngle=THREE.MathUtils.damp(state.wheelieAngle,wheelieTarget,wheelieTarget>state.wheelieAngle?wheelieStability:4.8,dt);
+  state.wheelieBalance=THREE.MathUtils.damp(state.wheelieBalance,state.wheelie.active?THREE.MathUtils.clamp(.12+state.wheelie.offset*.34,0,.46):0,2.7,dt);
   state.traction=THREE.MathUtils.damp(state.traction,getSurfaceGrip(scooterRoot.position.x,scooterRoot.position.z),4,dt);
   state.longitudinalAccel=(state.speed-previousSpeed)/Math.max(dt,.0001);
 
-  // The steering angle progressively tightens at low speed and softens at high speed.
-  state.steer=THREE.MathUtils.damp(state.steer,steerInput,vehicleTuning.steeringResponse,dt);
-  const speedRatio=THREE.MathUtils.clamp(Math.abs(state.speed)/vehicleTuning.maxForwardSpeed,0,1);
-  const maxSteerAngle=THREE.MathUtils.lerp(.46,.19,speedRatio);
-  state.steerAngle=state.steer*maxSteerAngle;
-  state.yawRate=(state.speed/vehicleTuning.wheelbase)*Math.tan(state.steerAngle);
-  state.heading+=state.yawRate*dt;
-
-  // Small, controlled tyre slip varies with the surface instead of being identical everywhere.
+  // Speed-aware steering, grip saturation, controlled tyre slip and chassis lean.
+  // This module models a coherent bicycle-style turn response instead of a fixed tank-like yaw.
   const grip=getSurfaceGrip(scooterRoot.position.x,scooterRoot.position.z);
-  const slipTarget=Math.sin(state.steerAngle)*state.speed*(1-state.traction)*.2*(1+state.wheelieAngle*1.8);
-  state.lateralVelocity=THREE.MathUtils.damp(
-    state.lateralVelocity,slipTarget,vehicleTuning.lateralRecovery*grip,dt
-  );
+  const dynamics=stepVehicleDynamics(state.vehicleDynamics,{dt,speed:state.speed,steerInput,grip,wheelbase:vehicleTuning.wheelbase,steeringResponse:vehicleTuning.steeringResponse});
+  state.steer=dynamics.steer;state.steerAngle=dynamics.steeringAngle;
+  state.yawRate=dynamics.yawRate;state.lateralVelocity=dynamics.lateralVelocity;
+  const speedRatio=THREE.MathUtils.clamp(Math.abs(state.speed)/vehicleTuning.maxForwardSpeed,0,1);
+  state.heading+=state.yawRate*dt;
 
   const forwardX=Math.sin(state.heading),forwardZ=Math.cos(state.heading);
   const rightX=Math.cos(state.heading),rightZ=-Math.sin(state.heading);
@@ -945,7 +1073,7 @@ function updateDriving(dt){
   scooterRoot.position.x+=(forwardX*state.speed+rightX*state.lateralVelocity)*dt;
   scooterRoot.position.z+=(forwardZ*state.speed+rightZ*state.lateralVelocity)*dt;
   scooterRoot.position.x=THREE.MathUtils.clamp(scooterRoot.position.x,-88,88);
-  scooterRoot.position.z=THREE.MathUtils.clamp(scooterRoot.position.z,-133,133);
+  scooterRoot.position.z=THREE.MathUtils.clamp(scooterRoot.position.z,-330,133);
 
   // Resolve static obstacle overlaps and remove most of the impact energy.
   let collided=false;
@@ -965,7 +1093,7 @@ function updateDriving(dt){
   }
   // Prevent a collision response from leaving the scooter outside the playable district.
   scooterRoot.position.x=THREE.MathUtils.clamp(scooterRoot.position.x,-88,88);
-  scooterRoot.position.z=THREE.MathUtils.clamp(scooterRoot.position.z,-133,133);
+  scooterRoot.position.z=THREE.MathUtils.clamp(scooterRoot.position.z,-330,133);
   scooterRoot.rotation.y=state.heading;
 
   // Collectible exploration loop: tokens are visible map objectives and persist in the solo profile.
@@ -991,45 +1119,52 @@ function updateDriving(dt){
     else if(state.profileSaveTimer>=1){state.profileSaveTimer=0;saveProfile(profile);updateProgressionLabels();}
   }
 
-  // Spring-damper suspension reacts to braking, acceleration and subtle surface variation.
-  const brakingLoad=THREE.MathUtils.clamp(-state.longitudinalAccel/9,0,1);
-  const accelerationLoad=THREE.MathUtils.clamp(state.longitudinalAccel/5,0,1);
-  const surfaceRipple=(1-grip)*Math.sin(scooterRoot.position.x*1.7+scooterRoot.position.z*2.1)*.008;
-  const frontTarget=THREE.MathUtils.clamp(brakingLoad*.052-accelerationLoad*.018+surfaceRipple-state.wheelieAngle*.22,-.02,.055);
-  const rearTarget=THREE.MathUtils.clamp(accelerationLoad*.042-brakingLoad*.012+surfaceRipple*.8+state.wheelieAngle*.035,-.018,.045);
-  const springOmega=2*Math.PI*4.2,damping=2*.88*springOmega;
-  state.frontSuspensionVelocity+=((frontTarget-state.frontSuspension)*springOmega*springOmega-damping*state.frontSuspensionVelocity)*dt;
-  state.rearSuspensionVelocity+=((rearTarget-state.rearSuspension)*springOmega*springOmega-damping*state.rearSuspensionVelocity)*dt;
-  state.frontSuspension=THREE.MathUtils.clamp(state.frontSuspension+state.frontSuspensionVelocity*dt,-.025,.06);
-  state.rearSuspension=THREE.MathUtils.clamp(state.rearSuspension+state.rearSuspensionVelocity*dt,-.025,.05);
-  frontPivot.position.y=.36+state.frontSuspension+state.wheelieAngle*.72;
+  // Reusable, tested spring-damper suspension: load transfer, road ripple and wheelie posture.
+  const suspension=stepSuspension(state.suspension,{dt,longitudinalAccel:state.longitudinalAccel,grip,x:scooterRoot.position.x,z:scooterRoot.position.z,wheelieAngle:state.wheelieAngle});
+  state.frontSuspension=suspension.front;
+  state.rearSuspension=suspension.rear;
+  state.frontSuspensionVelocity=suspension.frontVelocity;
+  state.rearSuspensionVelocity=suspension.rearVelocity;
+  frontPivot.position.y=.36+state.frontSuspension+state.wheelieAngle*1.05;
+  frontPivot.rotation.z=state.wheelieAngle*.18;
   rearWheel.position.y=.36+state.rearSuspension;
   scooterBody.position.y=.012-(state.frontSuspension+state.rearSuspension)*.3+state.wheelieAngle*.08+state.hopHeight;
 
   // Chassis lean follows the simulated lateral acceleration, with a comfortable limit.
-  const leanTarget=THREE.MathUtils.clamp(-Math.atan2(state.speed*state.yawRate,9.81),-.42,.42);
+  const leanTarget=state.vehicleDynamics.rollTarget;
   state.roll=THREE.MathUtils.damp(state.roll,leanTarget,8.5,dt);
   scooterBody.rotation.z=state.roll;
-  const riderLeanTarget=THREE.MathUtils.clamp(-state.roll*.58-state.steer*speedRatio*.045,-.28,.28);
-  state.riderLean=THREE.MathUtils.damp(state.riderLean,riderLeanTarget,4.8,dt);
-  const riderPitchTarget=THREE.MathUtils.clamp(-state.longitudinalAccel*.0022+state.wheelieAngle*.36,-.09,.12);
-  state.riderPitch=THREE.MathUtils.damp(state.riderPitch,riderPitchTarget,3.8,dt);
-  rider.rotation.z=state.riderLean;
-  rider.rotation.x=state.riderPitch;
-  rider.position.x=THREE.MathUtils.damp(rider.position.x,-state.steer*.025,3.2,dt);
+  const pose=stepRiderPose(state.riderPose,{dt,speed:state.speed,steer:state.steer,roll:state.roll,longitudinalAccel:state.longitudinalAccel,wheelieAngle:state.wheelieAngle,airborne:state.hopHeight>0?THREE.MathUtils.clamp(state.hopHeight/.45,0,1):0});
+  const poseOffsets=getRiderPoseOffsets(pose);
+  state.riderLean=pose.lean;state.riderPitch=pose.pitch;
+  rider.rotation.z=poseOffsets.torsoRoll;
+  rider.rotation.x=poseOffsets.torsoPitch;
+  rider.position.x=THREE.MathUtils.damp(rider.position.x,-state.steer*.025+poseOffsets.balanceShift,3.2,dt);
+  rider.position.y=THREE.MathUtils.damp(rider.position.y,pose.airborne*.035,4.5,dt);
+  // Counter-roll at the helmet makes the rider look less rigid during cornering.
+  rider.children.forEach((part)=>{if(part.userData.riderHead)part.rotation.z=poseOffsets.headCounterRoll;});
   state.cameraShake=THREE.MathUtils.damp(state.cameraShake,Math.min(.018,Math.abs(state.longitudinalAccel)*.0007+Math.abs(state.speed)*.00045),5,dt);
-  const pitchTarget=THREE.MathUtils.clamp(-state.longitudinalAccel*.004+state.wheelieAngle,-.055,.22);
+  const pitchTarget=THREE.MathUtils.clamp(-state.longitudinalAccel*.004-state.wheelieAngle*1.12,-.055,.43);
   scooterBody.rotation.x=THREE.MathUtils.damp(scooterBody.rotation.x,pitchTarget,6.5,dt);
-  ui.state.textContent=state.wheelieAngle>.055?'ÉQUILIBRE · ROUE AVANT LEVÉE':state.speed<-.1?'MARCHE ARRIÈRE':state.speed>.8?'EN MOUVEMENT':'À L\'ARRÊT';
+  // Automatic first-person step-off after stopping; acceleration blends back to the cockpit.
+  const fullyStopped=Math.abs(state.speed)<.22&&!throttle&&!brake;
+  state.stoppedTimer=fullyStopped?state.stoppedTimer+dt:0;
+  const dismountTarget=state.stoppedTimer>1.65?1:0;
+  state.dismountBlend=THREE.MathUtils.damp(state.dismountBlend,dismountTarget,dismountTarget>state.dismountBlend?1.45:3.8,dt);
+  if(state.dismountBlend>.82)ui.state.textContent='À PIED · TROTTINETTE À L’ARRÊT';
+  if(state.dismountBlend<=.82)ui.state.textContent=state.wheelieAngle>.055?'ÉQUILIBRE · ROUE AVANT LEVÉE '+Math.round(state.wheelieAngle/.39*100)+'%':state.speed<-.1?'MARCHE ARRIÈRE':state.speed>.8?'EN MOUVEMENT':'À L\'ARRÊT';
   frontPivot.rotation.y=state.steerAngle;
   for(const wheel of wheelMeshes)wheel.rotation.x-=state.speed/.345*dt;
 
-  state.battery=Math.max(0,state.battery-(throttle?vehicleTuning.batteryDrainOnThrottle:vehicleTuning.batteryDrainAtCoast)*dt*60);
+  const activeMode=getSpeedMode();
+  state.battery=Math.max(0,state.battery-(throttle?vehicleTuning.batteryDrainOnThrottle*activeMode.drain:vehicleTuning.batteryDrainAtCoast)*dt*60);
   if(state.battery<1&&state.speed>5)state.speed=THREE.MathUtils.damp(state.speed,4,1,dt);
   const kmh=Math.round(Math.abs(state.speed)*3.6);
   ui.speed.textContent=String(kmh).padStart(2,'0');
-  ui.speedFill.style.width=(kmh/(vehicleTuning.maxForwardSpeed*3.6)*100)+'%';
-  ui.state.textContent=state.wheelieAngle>.055?'ÉQUILIBRE · ROUE AVANT LEVÉE':state.speed<-.1?'MARCHE ARRIÈRE':state.speed>.8?'EN MOUVEMENT':'À L\'ARRÊT';
+  if(ui.district){const x=scooterRoot.position.x;ui.district.textContent=x>96?'QUARTIER EST':x< -42?'QUARTIER OUEST':'QUARTIER CENTRAL';}
+  updateCockpitDisplay();
+  ui.speedFill.style.width=(kmh/(getModeSpeedLimit()*3.6)*100)+'%';
+  ui.state.textContent=state.wheelieAngle>.055?'ÉQUILIBRE · ROUE AVANT LEVÉE '+Math.round(state.wheelieAngle/.39*100)+'%':state.speed<-.1?'MARCHE ARRIÈRE':state.speed>.8?'EN MOUVEMENT':'À L\'ARRÊT';
   ui.battery.textContent=Math.round(state.battery)+'%';
   brakeLampMat.emissiveIntensity=brake?2.8:1.4;
   headSpot.intensity=state.gameMinutes%1440<360||state.gameMinutes%1440>1180?3.5:0;
@@ -1042,48 +1177,66 @@ function updateDriving(dt){
 }
 
 function updateCamera(dt){
-  // Permanent first-person cockpit view. The camera follows the scooter body,
-  // including its suspension and lean, while the rider can look around independently.
+  // Permanent cockpit view with bounded free-look, small suspension feedback and safe interpolation.
   const heading=scooterRoot.rotation.y+state.lookYaw;
   const pitch=state.lookPitch,horizontal=Math.cos(pitch);
   const forward=new THREE.Vector3(Math.sin(heading)*horizontal,Math.sin(pitch),Math.cos(heading)*horizontal);
-  const bob=state.mode==='playing'
-    ? Math.sin(performance.now()*.007)*Math.min(Math.abs(state.speed)*.002, .024)
-    : 0;
+  const speed=Math.abs(state.speed),bob=state.mode==='playing'?Math.sin(performance.now()*.007)*Math.min(speed*.0012,.014):0;
   const shake=state.mode==='playing'?state.cameraShake:0;
-  const desired=scooterBody.localToWorld(new THREE.Vector3(Math.sin(performance.now()*.037)*shake,2.12+bob+Math.sin(performance.now()*.053)*shake,.42));
-  const look=desired.clone().addScaledVector(forward,27).add(new THREE.Vector3(0,-.58,0));
-  camera.position.lerp(desired,1-Math.pow(.18,dt*60));
+  const cockpitPos=new THREE.Vector3(Math.sin(performance.now()*.037)*shake,2.12+bob+Math.sin(performance.now()*.053)*shake,.42);
+  const standingPos=new THREE.Vector3(-.92,1.72,.05);
+  const desired=scooterBody.localToWorld(cockpitPos.lerp(standingPos,state.dismountBlend));
+  const cockpitLook=desired.clone().addScaledVector(forward,27).add(new THREE.Vector3(0,-.58,0));
+  const standingLook=scooterRoot.localToWorld(new THREE.Vector3(.05,1.58,3.8));
+  const look=cockpitLook.lerp(standingLook,state.dismountBlend);
+  const blend=1-Math.exp(-Math.max(0,Math.min(dt,.1))*9.5);
+  camera.position.lerp(desired,blend);
   camera.lookAt(look);
 }
+function getGpsTarget(){const mission=profile.activeMission?getMissionById(profile.activeMission.id):null;if(!mission)return null;if(mission.target.type==='visit')return{x:mission.target.x,z:mission.target.z};if(mission.target.type==='tokens'){let best=null,bestDistance=Infinity;for(const token of cityTokens){if(!token.visible)continue;const d=Math.hypot(token.position.x-scooterRoot.position.x,token.position.z-scooterRoot.position.z);if(d<bestDistance){bestDistance=d;best={x:token.position.x,z:token.position.z};}}return best;}return null;}
 function drawMinimap(){
   const c=ui.minimap,ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);
-  ctx.fillStyle='rgba(25,39,42,.96)';ctx.fillRect(0,0,c.width,c.height);
-  const scale=0.52,cx=c.width/2,cy=c.height/2;
-  // Street grid and blocks, in world-relative coordinates.
-  ctx.strokeStyle='#65716d';ctx.lineWidth=7;
-  ctx.beginPath();ctx.moveTo(cx-45,cy);ctx.lineTo(cx+45,cy);ctx.moveTo(cx,cy-68);ctx.lineTo(cx,cy+68);ctx.moveTo(cx-45,cy-33);ctx.lineTo(cx+45,cy-33);ctx.moveTo(cx-45,cy+34);ctx.lineTo(cx+45,cy+34);ctx.stroke();
+  const cx=c.width/2,cy=c.height/2,scale=.48,px0=scooterRoot.position.x,pz0=scooterRoot.position.z;
+  const toX=x=>cx+(x-px0)*scale,toY=z=>cy-(z-pz0)*scale;
+  ctx.fillStyle='#19272a';ctx.fillRect(0,0,c.width,c.height);
+  // Draw simplified connected streets and district outline in map space.
+  ctx.strokeStyle='#465650';ctx.lineWidth=7;ctx.lineCap='round';
+  ctx.beginPath();
+  for(const z of [-82,-24,42,105,-190,-262]){ctx.moveTo(toX(-90),toY(z));ctx.lineTo(toX(190),toY(z));}
+  for(const x of [0,105,145]){ctx.moveTo(toX(x),toY(-330));ctx.lineTo(toX(x),toY(140));}
+  ctx.stroke();
   ctx.fillStyle='rgba(182,194,175,.22)';
-  for(const bx of [-25,25,-52,52])for(const bz of [-108,-57,-1,66,119]){const xx=cx+(bx-scooterRoot.position.x)*scale,yy=cy-(bz-scooterRoot.position.z)*scale;ctx.fillRect(xx-4,yy-5,8,10);}
-  for(const gate of raceGates){if(!gate.visible)continue;const gx=cx+(gate.position.x-scooterRoot.position.x)*scale,gy=cy-(gate.position.z-scooterRoot.position.z)*scale;ctx.fillStyle='#65e5ff';ctx.beginPath();ctx.arc(gx,gy,4,0,Math.PI*2);ctx.fill();}
-  for(const token of cityTokens){if(!token.visible)continue;const tx=cx+(token.position.x-scooterRoot.position.x)*scale,ty=cy-(token.position.z-scooterRoot.position.z)*scale;ctx.fillStyle='#d4ff64';ctx.beginPath();ctx.arc(tx,ty,3,0,Math.PI*2);ctx.fill();}
-  const px=cx,py=cy;ctx.save();ctx.translate(px,py);ctx.rotate(-state.heading);ctx.fillStyle='#d4ff64';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
+  for(const [x,z,w,d] of [...buildingSpecs.map(s=>[s[0],s[1],s[2],s[3]]),...waterfrontSpecs.map(s=>[s[0],s[1],s[2],s[3]])]){
+    const xx=toX(x),yy=toY(z);ctx.fillRect(xx-w*scale/2,yy-d*scale/2,w*scale,d*scale);
+  }
+  for(const gate of raceGates){if(!gate.visible)continue;const gx=toX(gate.position.x),gy=toY(gate.position.z);ctx.fillStyle='#65e5ff';ctx.beginPath();ctx.arc(gx,gy,4,0,Math.PI*2);ctx.fill();}
+  for(const token of cityTokens){if(!token.visible)continue;const tx=toX(token.position.x),ty=toY(token.position.z);ctx.fillStyle='#d4ff64';ctx.beginPath();ctx.arc(tx,ty,3,0,Math.PI*2);ctx.fill();}
+  const gps=getGpsTarget(),gpsEl=document.getElementById('gps-line');
+  if(gps){const gx=(gps.x-px0)*scale,gy=-(gps.z-pz0)*scale,far=Math.max(Math.abs(gx),Math.abs(gy)),limit=c.width/2-9,k=far>limit?limit/far:1;ctx.strokeStyle='rgba(101,229,255,.55)';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+gx*k,cy+gy*k);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#65e5ff';ctx.beginPath();ctx.arc(cx+gx*k,cy+gy*k,5,0,Math.PI*2);ctx.fill();if(gpsEl){gpsEl.textContent='GPS · '+Math.round(Math.hypot(gps.x-px0,gps.z-pz0))+' m';gpsEl.classList.remove('hidden');}}else if(gpsEl)gpsEl.classList.add('hidden');
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(-state.heading);ctx.fillStyle='#d4ff64';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
   ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.strokeRect(.5,.5,c.width-1,c.height-1);
 }
 function updateClock(dt){
   state.gameMinutes=(state.gameMinutes+dt*.45)%1440;
   const hrs=Math.floor(state.gameMinutes/60),mins=Math.floor(state.gameMinutes%60);
   ui.clock.textContent=String(hrs).padStart(2,'0')+':'+String(mins).padStart(2,'0');
-  const daylight=Math.max(0,Math.sin((state.gameMinutes/1440)*Math.PI));
-  sun.intensity=1.0+daylight*2.35;hemi.intensity=.7+daylight*1.25;fill.intensity=.15+daylight*.45;
-  const dusk=THREE.MathUtils.clamp((daylight-.08)/.25,0,1);
-  const nightSky=new THREE.Color(0x172b3b), daySky=new THREE.Color(0xa6c2c8);
-  const sky=nightSky.lerp(daySky,dusk);
+  // Smooth daylight curve with a long night, morning/evening transition and midday peak.
+  const dayPhase=state.gameMinutes/1440;
+  const sunHeight=Math.sin((dayPhase-.25)*Math.PI*2);
+  const daylight=THREE.MathUtils.clamp((sunHeight+.16)/.82,0,1);
+  const dusk=THREE.MathUtils.smoothstep(daylight,.06,.42);
+  sun.intensity=.12+daylight*2.85;
+  hemi.intensity=.34+daylight*1.48;
+  fill.intensity=.08+daylight*.52;
+  const nightSky=new THREE.Color(0x101c2a),daySky=new THREE.Color(0xa6c2c8),horizon=new THREE.Color(0xe4b99a);
+  const sky=nightSky.clone().lerp(daySky,dusk).lerp(horizon,Math.max(0,1-Math.abs(daylight-.22)/.22)*.18);
   scene.background.copy(sky);scene.fog.color.copy(sky);
-  sun.position.set(-65,25+daylight*80,-35);
-  for(const lamp of scene.userData.streetLamps||[]) lamp.intensity=(1-daylight)*.95;
+  sun.position.set(-65,8+daylight*92,-35);
+  for(const lamp of scene.userData.streetLamps||[])lamp.intensity=THREE.MathUtils.damp(lamp.intensity,(1-daylight)*1.05,2.4,dt);
+  headSpot.intensity=daylight<.22?3.5:0;
+  headlight.emissiveIntensity=daylight<.22?1.8:.35;
+  redLight.emissiveIntensity=state.mode==='playing'&&pressed('brake')?2.8:1.4;
 }
-
 // Menu camera shows the vehicle before entering the game.
 const clock=new THREE.Clock();
 const PHYSICS_STEP=1/120;
@@ -1092,7 +1245,7 @@ function animate(){
   const frameDt=Math.min(clock.getDelta(),.1);
   updateGamepad();
   if(state.mode==='playing'){
-    if(state.raceActive){state.raceElapsed+=frameDt;document.querySelector('#race-time').textContent=formatRaceTime(state.raceElapsed);}
+    if(state.raceActive){state.raceElapsed+=frameDt;const timer=document.querySelector('#race-time');if(timer)timer.textContent=formatRaceTime(state.raceElapsed);}
     physicsAccumulator=Math.min(physicsAccumulator+frameDt,PHYSICS_STEP*8);
     while(physicsAccumulator>=PHYSICS_STEP){updateDriving(PHYSICS_STEP);physicsAccumulator-=PHYSICS_STEP;}
     updateClock(frameDt);
@@ -1106,17 +1259,14 @@ function animate(){
   for(const token of cityTokens){if(!token.visible)continue;const phase=walkTime*1.35+token.userData.phase;token.rotation.y=phase;token.position.y=1.28+Math.sin(phase*1.7)*.16;token.userData.core.rotation.x=phase*.6;token.userData.halo.rotation.z=phase*.4;}
   for(const npc of pedestrians){
     const phase=npc.userData.phase,step=Math.sin(walkTime*npc.userData.walkSpeed*3+phase);
-    npc.userData.legs[0].rotation.x=step*.28;
-    npc.userData.legs[1].rotation.x=-step*.28;
-    npc.userData.arms[0].rotation.x=-step*.2;
-    npc.userData.arms[1].rotation.x=step*.2;
+    npc.userData.legs[0].rotation.x=step*.28;npc.userData.legs[1].rotation.x=-step*.28;
+    npc.userData.arms[0].rotation.x=-step*.2;npc.userData.arms[1].rotation.x=step*.2;
   }
   updateCamera(frameDt);
   if(state.mode==='playing')drawMinimap();
   renderer.render(scene,camera);
   requestAnimationFrame(animate);
 }
-
 function onResize(){
   camera.aspect=window.innerWidth/window.innerHeight;
   camera.updateProjectionMatrix();
@@ -1136,6 +1286,7 @@ camera.position.copy(scooterBody.localToWorld(new THREE.Vector3(0,2.12,.42)));
 camera.lookAt(camera.position.clone().add(new THREE.Vector3(0,-.58,27)));
 renderGarage();renderMissions();renderKeyBindings();updateProgressionLabels();updateLookToggle();
 document.querySelector('#quality-select').value=state.quality;
+
 document.querySelector('#sound-toggle').checked=state.sound;
 document.querySelector('#vibration-toggle').checked=state.vibration;
 setQuality(state.quality,false);
