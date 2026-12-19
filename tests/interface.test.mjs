@@ -26,6 +26,7 @@ test('Les écrans et fonctions d’interface essentiels sont présents', () => {
     'pause-panel','touch-controls','scooter-catalog','mission-list','keybind-list',
     'reset-keybinds','garage-vehicle-count','garage-mission-count','minimap','settings-button','hud-missions-button',
     'touch-pause-button','look-toggle-button','touch-speed-mode','speed-mode-label','garage-parts','gps-line','race-button','race-status','race-time','race-record','district-label','hud-token-count','achievement-list',
+    'hud-settings-close',
   ];
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
   for (const id of requiredIds) assert.ok(ids.has(id), 'Élément essentiel manquant : ' + id);
@@ -145,6 +146,8 @@ test('La simulation enrichit le châssis, le pilote et le ressenti cockpit', () 
   assert.ok(js.includes('const deadZone=value=>Math.abs(value)<.16?0'), 'La manette doit filtrer les petits mouvements de stick');
   assert.ok(js.includes('ctx.fillRect(xx-w*scale/2,yy-d*scale/2,w*scale,d*scale)'), 'La mini-carte doit représenter les vrais blocs de ville');
   assert.ok(js.includes('state.keys={};state.touch={};state.pad={};state.hopInputLast=false'), 'Une nouvelle session doit réinitialiser les entrées bloquées');
+  assert.ok(js.includes('ui.settingsClose?.addEventListener(\'click\''), 'Les paramètres en conduite doivent avoir une commande explicite pour reprendre');
+  assert.ok(js.includes('state.settingsOpenedFromRide=true')&&js.includes('resumeGame()'), 'L’ouverture des options en conduite doit suspendre puis reprendre proprement');
   assert.ok(js.includes('createSuspension()')&&js.includes('stepSuspension(state.suspension'), 'Le module de suspension doit être initialisé et intégré');
   assert.ok(js.includes('riderHeadSkin.userData.riderHead=true'), 'Le casque doit être marqué pour son animation secondaire');
   assert.ok(js.includes('const blend=1-Math.exp(-Math.max(0,Math.min(dt,.1))*9.5)'), 'La caméra doit utiliser un amortissement indépendant du FPS');
