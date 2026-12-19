@@ -1138,8 +1138,14 @@ function updateDriving(dt){
   state.frontSuspensionVelocity=suspension.frontVelocity;
   state.rearSuspensionVelocity=suspension.rearVelocity;
   frontPivot.position.y=.36+state.frontSuspension+state.wheelieAngle*1.05;
+  // The fork steers around its vertical axis; wheelie tilt is a separate pitch effect.
+  frontPivot.rotation.y=state.steerAngle;
   frontPivot.rotation.z=state.wheelieAngle*.18;
   rearWheel.position.y=.36+state.rearSuspension;
+  // Tyres visibly roll with travelled distance, including reverse movement.
+  const wheelSpin=state.speed*dt/.345;
+  rearWheel.rotation.x+=wheelSpin;
+  frontWheel.rotation.x+=wheelSpin;
   scooterBody.position.y=.012-(state.frontSuspension+state.rearSuspension)*.3+state.wheelieAngle*.08+state.hopHeight;
 
   // Chassis lean follows the simulated lateral acceleration, with a comfortable limit.
