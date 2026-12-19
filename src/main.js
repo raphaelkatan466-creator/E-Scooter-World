@@ -1204,8 +1204,11 @@ function updateCamera(dt){
   const standingPos=new THREE.Vector3(-.92,1.72,.05);
   const desired=scooterBody.localToWorld(cockpitPos.lerp(standingPos,state.dismountBlend));
   const cockpitLook=desired.clone().addScaledVector(forward,27).add(new THREE.Vector3(0,-.58,0));
+  // Slightly widen the cockpit framing so both grips and brake levers remain in view.
+  const cockpitForward=new THREE.Vector3(Math.sin(heading)*horizontal,Math.sin(pitch),Math.cos(heading)*horizontal);
+  const cockpitLookWide=desired.clone().addScaledVector(cockpitForward,25).add(new THREE.Vector3(0,-.88,0));
   const standingLook=scooterRoot.localToWorld(new THREE.Vector3(.05,1.58,3.8));
-  const look=cockpitLook.lerp(standingLook,state.dismountBlend);
+  const look=cockpitLookWide.lerp(standingLook,state.dismountBlend);
   const blend=1-Math.exp(-Math.max(0,Math.min(dt,.1))*9.5);
   camera.position.lerp(desired,blend);
   camera.lookAt(look);
