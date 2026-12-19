@@ -1013,7 +1013,11 @@ function getSurfaceGrip(x,z){
 }
 
 function updateDriving(dt){
-  const throttle=pressed('accelerate'),brake=pressed('brake'),wheelieRequest=pressed('wheelie')&&throttle&&!brake,hopRequest=pressed('hop');
+  const rawThrottle=pressed('accelerate'),brake=pressed('brake');
+  // Re-mount before motor input is accepted; while standing, throttle only starts the mount animation.
+  const throttle=rawThrottle&&state.mountPhase!=='standing'&&state.mountPhase!=='dismounting';
+  if(rawThrottle&&state.mountPhase==='standing')state.mountPhase='mounting';
+  const wheelieRequest=pressed('wheelie')&&throttle&&!brake,hopRequest=pressed('hop');
 
 
   if(hopRequest&&!state.hopInputLast&&Math.abs(state.speed)>1.5&&state.hopHeight<.03)state.hopVelocity=2.15;
