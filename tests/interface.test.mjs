@@ -25,7 +25,7 @@ test('Les écrans et fonctions d’interface essentiels sont présents', () => {
     'game-canvas','main-menu','garage-panel','missions-panel','settings-panel','hud',
     'pause-panel','touch-controls','scooter-catalog','mission-list','keybind-list',
     'reset-keybinds','garage-vehicle-count','garage-mission-count','minimap','settings-button','hud-missions-button',
-    'touch-pause-button','look-toggle-button',
+    'touch-pause-button','look-toggle-button','touch-speed-mode','speed-mode-label',
   ];
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
   for (const id of requiredIds) assert.ok(ids.has(id), 'Élément essentiel manquant : ' + id);
@@ -173,3 +173,5 @@ test('La course urbaine possède ses checkpoints, son chronomètre et ses récom
   assert.ok(html.includes('id="race-time"'),'Chronomètre visible absent');
   assert.ok(css.includes('.race-status'),'Style du HUD de course absent');
 });
+
+test('Les trois modes de vitesse sont visibles et équilibrent plafond, accélération et batterie',()=>{\n  assert.ok(html.includes('data-speed-mode=\"0\"')&&html.includes('data-speed-mode=\"1\"')&&html.includes('data-speed-mode=\"2\"'),'Les trois sélecteurs ECO/NORMAL/SPORT manquent');\n  assert.ok(js.includes(\"name:'ECO',label:'ÉCONOMIE',cap:.82,accel:.72,drain:.62\"),'Le mode économie doit réduire vitesse, accélération et consommation');\n  assert.ok(js.includes(\"name:'NORMAL',label:'NORMAL',cap:1,accel:1,drain:1\"),'Le mode normal doit conserver le réglage de base');\n  assert.ok(js.includes(\"name:'SPORT',label:'SPORT BOOST',cap:1.92,accel:1.22,drain:2.35\"),'Le boost sport doit ouvrir un plafond supérieur à 50 km/h et consommer plus');\n  assert.ok(js.includes('state.speedMode=1'),'La conduite doit démarrer en mode normal');\n  assert.ok(js.includes(\"['Digit1','Digit2','Digit3']\"),'Les trois modes doivent être accessibles au clavier');\n  assert.ok(js.includes(\"document.querySelector('#touch-speed-mode')?.addEventListener('click'\"),'Le changement de mode tactile doit fonctionner');\n  assert.ok(js.includes('state.speed=THREE.MathUtils.clamp(state.speed,-vehicleTuning.maxReverseSpeed,getModeSpeedLimit())'),'La vitesse doit respecter le plafond choisi');\n});\n
