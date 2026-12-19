@@ -72,6 +72,13 @@ Sur téléphone et tablette, les commandes tactiles comprennent la direction, le
 - Ajout d'une mission de découverte du parc Est avec destination et récompense.
 - La collection et son badge final s'adaptent maintenant au catalogue complet de 18 jetons.
 
+## Version 0.4.14 — Recharge en borne
+
+- Les bornes de recharge deviennent interactives : arrêt à proximité puis touche R ou bouton tactile.
+- La batterie passe à 100 % avec un retour HUD, cockpit et notification.
+- Ajout d'une borne supplémentaire près du parc Est et d'une commande configurable dans les réglages.
+- Recharge refusée si le joueur est trop loin, roule encore ou si la batterie est déjà pleine.
+
 ## Feuille de route
 
 1. Continuer de stabiliser les sensations de conduite, les collisions et les contrôles sur chaque appareil.
