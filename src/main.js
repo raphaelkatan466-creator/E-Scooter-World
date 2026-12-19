@@ -922,9 +922,6 @@ function setQuality(q,announce=true){
   applyRenderScale();
   if(announce)toast('Qualité graphique : '+({high:'élevée',medium:'moyenne',low:'économique'}[state.quality]));
 }
-
-  if(announce)toast('Qualité graphique : '+({high:'élevée',medium:'moyenne',low:'économique'}[state.quality]));
-}
 applyRenderScale();
 
 
