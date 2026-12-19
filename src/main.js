@@ -873,8 +873,13 @@ function startRide(){
 }
 function pauseGame(){if(state.mode!=='playing')return;releaseLookPointer();state.mode='paused';ui.pause.classList.remove('hidden');ui.touch.classList.add('hidden');}
 function resumeGame(){if(state.mode!=='paused')return;state.mode='playing';ui.pause.classList.add('hidden');if(matchMedia('(pointer:coarse)').matches)ui.touch.classList.remove('hidden');}
-function showMenu(){persistProfile();releaseLookPointer();state.lookYaw=0;state.lookPitch=0;state.mode='menu';state.speed=0;ui.pause.classList.add('hidden');ui.hud.classList.add('hidden');ui.pauseButton.classList.add('hidden');ui.touch.classList.add('hidden');ui.settings.classList.add('hidden');ui.garage.classList.add('hidden');ui.missions.classList.add('hidden');ui.menu.classList.remove('hidden');}
-
+function showMenu(){
+  persistProfile();releaseLookPointer();state.lookYaw=0;state.lookPitch=0;state.mode='menu';state.speed=0;
+  state.keys={};state.touch={};state.pad={};state.raceActive=false;raceGates.forEach(g=>g.visible=false);
+  document.querySelector('#race-status').classList.add('hidden');document.querySelector('#race-button').textContent='◷ COURSE';
+  ui.pause.classList.add('hidden');ui.hud.classList.add('hidden');ui.pauseButton.classList.add('hidden');ui.touch.classList.add('hidden');
+  ui.settings.classList.add('hidden');ui.garage.classList.add('hidden');ui.missions.classList.add('hidden');ui.menu.classList.remove('hidden');
+}
 document.querySelector('#play-button').addEventListener('click',startRide);
 document.querySelector('#main-menu').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target===document.querySelector('#main-menu'))startRide();});
 document.querySelector('#race-button').addEventListener('click',()=>{if(state.mode!=='playing'){toast('Lancez une balade pour démarrer la course.');return;}if(state.raceActive){state.raceActive=false;raceGates.forEach(g=>g.visible=false);document.querySelector('#race-status').classList.add('hidden');document.querySelector('#race-button').textContent='◷ COURSE';toast('Course annulée.');return;}state.raceActive=true;state.raceCheckpoint=0;state.raceElapsed=0;raceGates.forEach(g=>g.visible=true);document.querySelector('#race-status').classList.remove('hidden');document.querySelector('#race-checkpoint').textContent='CHECKPOINT 1 / '+raceRoute.length;document.querySelector('#race-time').textContent='00:00.0';document.querySelector('#race-button').textContent='ANNULER';toast('Course urbaine lancée ! Suivez les arches bleues.');});
