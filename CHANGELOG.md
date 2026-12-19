@@ -2,6 +2,55 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.4.15 — 19 décembre 2026
+
+### Repérage de quartier dynamique
+- Ajout d'un nom de quartier mis à jour en temps réel dans le HUD selon la position du joueur.
+- Distinction du centre, de l'est et de l'ouest pour rendre l'exploration de la carte étendue plus lisible.
+- Test de régression sur le marqueur de quartier.
+
+## 0.4.14 — 19 décembre 2026
+
+### Recharge interactive aux bornes
+- Ajout de l'action de recharge configurable au clavier (R par défaut) et d'un bouton tactile.
+- La recharge ne s'effectue qu'à proximité d'une borne, à l'arrêt, et met à jour HUD et compteur LCD.
+- Ajout d'une borne près du parc Est et de tests de régression pour la proximité, la commande et l'interface.
+
+## 0.4.13 — 19 décembre 2026
+
+### Activités et collection du quartier Est
+- Ajout de six jetons lumineux supplémentaires au quartier Est et à son parc, pour un total de 18 collectibles persistants.
+- Badge de complétion mis à jour pour dépendre du catalogue complet plutôt que d'un nombre codé en dur.
+- Ajout d'une mission de découverte du parc Est avec objectif de visite, récompense et progression persistante.
+- Ajout de tests de régression pour les collectibles et la mission du nouveau secteur.
+
+## 0.4.12 — 19 décembre 2026
+
+### Extension urbaine : quartier Est
+- Ajout d'un nouveau secteur résidentiel et commercial, relié au réseau existant par des avenues et intersections.
+- Construction cohérente des routes, trottoirs, marquages et bâtiments, en conservant les couloirs de conduite dégagés.
+- Ajout d'un parc de poche avec chemin piéton, bancs et arbres.
+- Ajout d'un test de régression qui vérifie la présence et l'instanciation du quartier.
+- Extension de carte encore limitée au prototype ; la ville ouverte complète est à construire par étapes.
+
+## 0.4.10 — 19 décembre 2026
+
+### Trois modes de vitesse et boost calibré
+- Ajout des modes ECO, NORMAL et SPORT BOOST, sélectionnables depuis le HUD, au clavier (1/2/3) et par un bouton cyclique mobile.
+- ECO réduit le plafond, l'accélération et la consommation ; NORMAL conserve le réglage standard ; SPORT ouvre un plafond de vitesse nettement supérieur à 50 km/h, accélère plus fort et vide la batterie plus rapidement.
+- Plafond de vitesse, courbe d'accélération, jauge de vitesse et compteur cockpit s'adaptent au mode sélectionné.
+- Le compteur 3D indique aussi le mode et la vitesse maximale du réglage.
+- Ajout de tests de régression sur les trois profils et les commandes desktop/mobile.
+
+## 0.4.9 — 19 décembre 2026
+
+### Cockpit, arrêt et équilibre de conduite
+- Remplacement du petit écran statique par un compteur LCD 3D animé affichant vitesse en km/h et batterie en direct, dans un boîtier de cockpit plus détaillé.
+- Après un arrêt complet et un court délai, transition douce de la caméra vers une position à côté de la trottinette pour simuler la descente du pilote ; l'accélération fait remonter progressivement vers la vue cockpit.
+- Wheelie de jeu plus progressif : seuil de vitesse, montée en charge, maintien de l'accélération et dosage de la commande d'équilibre, avec retour naturel de l'avant quand on relâche.
+- Le châssis et la vue cockpit réagissent davantage à l'inclinaison de la roue avant levée.
+- Tests d'interface enrichis pour le compteur LCD, la sortie à pied et la montée progressive du wheelie.
+
 ## 0.4.8 — 18 décembre 2026
 
 ### Exploration façon jeu d'aventure

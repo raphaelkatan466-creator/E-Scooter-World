@@ -25,7 +25,7 @@ test('Les écrans et fonctions d’interface essentiels sont présents', () => {
     'game-canvas','main-menu','garage-panel','missions-panel','settings-panel','hud',
     'pause-panel','touch-controls','scooter-catalog','mission-list','keybind-list',
     'reset-keybinds','garage-vehicle-count','garage-mission-count','minimap','settings-button','hud-missions-button',
-    'touch-pause-button','look-toggle-button',
+    'touch-pause-button','look-toggle-button','touch-speed-mode','speed-mode-label',
   ];
   const ids = new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(match => match[1]));
   for (const id of requiredIds) assert.ok(ids.has(id), 'Élément essentiel manquant : ' + id);
@@ -37,7 +37,7 @@ test('Les commandes tactiles principales existent une fois chacune', () => {
 });
 
 test('Le remappage couvre toutes les actions configurées', () => {
-  assert.deepEqual(CONTROL_ACTIONS, ['accelerate','brake','left','right','pause']);
+  assert.deepEqual(CONTROL_ACTIONS, ['accelerate','brake','left','right','wheelie','eco','normal','sport','pause']);
   assert.ok(js.includes('assignControl(profile,binding,e.code)'));
   assert.ok(js.includes("document.querySelector('#reset-keybinds')"));
   assert.ok(js.includes('rebuildKeyMap()'));
@@ -119,9 +119,10 @@ test('Le tactile prend en charge les zones sûres et le mode paysage', () => {
 
 test('La conduite gagne une physique de roue avant levée et une commande de stunt', () => {
   assert.ok(js.includes("pressed('wheelie')&&throttle&&!brake"), 'La figure doit demander accélération et commande dédiée');
-  assert.ok(js.includes('state.wheelieAngle=THREE.MathUtils.damp'), 'L’angle de wheelie doit évoluer progressivement');
-  assert.ok(js.includes('state.wheelieAngle*.72'), 'La suspension avant doit se relever visuellement');
-  assert.ok(js.includes("if(e.code==='Space'&&state.mode==='playing')"), 'La touche Espace doit déclencher la commande en jeu');
+  assert.ok(js.includes('state.wheelieCharge=THREE.MathUtils.damp'), 'La montée progressive de charge du wheelie manque');
+  assert.ok(js.includes('wheelieEligible?THREE.MathUtils.clamp(.055+state.wheelieCharge*.29+accelAssist*.065+riderBalance*.10,0,.39):0'), 'Le wheelie doit dépendre de la vitesse, de la montée en charge et de l’équilibre');
+  assert.ok(js.includes('state.wheelieAngle*1.12,-.055,.43'), 'Le châssis doit réagir visuellement à la roue avant levée');
+  assert.ok(js.includes("if(action==='wheelie'&&state.mode==='playing')"), 'La touche du wheelie doit déclencher la commande en jeu');
   assert.ok(html.includes('data-control="wheelie"'), 'Commande tactile de wheelie manquante');
   assert.ok(css.includes('.wheelie-button'), 'La commande tactile doit avoir un style dédié et responsive');
   assert.ok(js.includes('state.traction=THREE.MathUtils.damp'), 'La simulation doit suivre progressivement l’adhérence de surface');
@@ -138,6 +139,11 @@ test('La simulation enrichit le châssis, le pilote et le ressenti cockpit', () 
   assert.ok(js.includes('frontPivot.rotation.y=state.steerAngle'), 'La fourche avant doit suivre l’angle de direction');
   assert.ok(js.includes('wheel.rotation.x-=state.speed/.345*dt'), 'Rotation des roues liée à la vitesse manquante');
   assert.ok(js.includes('2.12+bob'), 'La vue cockpit doit être relevée pour mieux voir la route');
+  assert.ok(js.includes('function updateCockpitDisplay()'), 'Le compteur LCD 3D dynamique manque');
+  assert.ok(js.includes('dashCtx.fillText(String(kmh).padStart(2,\'0\')'), 'La vitesse doit apparaître sur le compteur physique du cockpit');
+  assert.ok(js.includes('state.stoppedTimer>1.65'), 'La transition de descente à l’arrêt doit être temporisée');
+  assert.ok(js.includes('state.dismountBlend=THREE.MathUtils.damp'), 'L’animation de descente/remontée doit être progressive');
+  assert.ok(js.includes('standingPos=new THREE.Vector3(-.92,1.72,.05)'), 'La vue doit passer sur le côté de la trottinette à pied');
   assert.ok(js.includes('addScaledVector(forward,27)'), 'Le regard doit porter plus loin sur la route');
   assert.ok(html.includes('class="speed-scale"'), 'Graduations de vitesse absentes');
   assert.ok(html.includes('data-control="hop"'), 'Commande tactile de saut absente');
@@ -166,4 +172,39 @@ test('La course urbaine possède ses checkpoints, son chronomètre et ses récom
   assert.ok(html.includes('id="race-status"'),'HUD de course absent');
   assert.ok(html.includes('id="race-time"'),'Chronomètre visible absent');
   assert.ok(css.includes('.race-status'),'Style du HUD de course absent');
+});
+
+test('Le HUD affiche dynamiquement le quartier exploré',()=>{
+  assert.ok(html.includes('id="district-label"'),'Le libellé de quartier manque');
+  assert.ok(js.includes("ui.district.textContent=x>96?'QUARTIER EST':x< -42?'QUARTIER OUEST':'QUARTIER CENTRAL'"),'Le HUD ne détecte pas les quartiers selon la position');
+});
+test('La recharge possède une commande configurable et des bornes interactives',()=>{
+  assert.ok(js.includes('const chargingStations = []'),'Le registre des bornes manque');
+  assert.ok(js.includes('chargingStations.push({x,z,group:g})'),'Les bornes ne sont pas enregistrées');
+  assert.ok(js.includes('function rechargeAtStation()'),'La recharge à proximité ne fonctionne pas');
+  assert.ok(js.includes('nearestDistance>6'),'La recharge doit exiger la proximité d’une borne');
+  assert.ok(js.includes('state.battery=100'),'La recharge doit remplir la batterie du jeu');
+  assert.ok(js.includes("action==='charge'&&state.mode==='playing'"),'La touche configurable de recharge n’est pas branchée');
+  assert.ok(html.includes('id="touch-charge-button"'),'Le bouton de recharge tactile manque');
+  assert.ok(js.includes('createChargingHub(185,157)'),'La borne du quartier Est manque');
+});
+test('Le quartier Est ajoute un réseau routier connecté, des bâtiments et un parc',()=>{
+  assert.ok(js.includes('function createEastDistrict()'),'La construction du quartier Est manque');
+  assert.ok(js.includes('road(105,-2,14,260)')&&js.includes('road(145,-2,18,260)'),'Les avenues du quartier Est manquent');
+  assert.ok(js.includes('const eastBlocks=['),'Le plan de bâtiments du quartier Est manque');
+  assert.ok(js.includes('createBuilding(...spec,buildingSpecs.length+index)'),'Les bâtiments du nouveau quartier ne sont pas instanciés');
+  assert.ok(js.includes('eastPocketPark'),'Le petit parc du quartier Est manque');
+  assert.ok(js.includes('createTree(x,z,s,v)'),'La végétation du parc manque');
+  assert.ok(js.includes('createEastDistrict();'),'Le quartier doit être réellement ajouté à la scène');
+});
+
+test('Les trois modes de vitesse sont visibles et équilibrent plafond, accélération et batterie',()=>{
+  assert.ok(html.includes('data-speed-mode="0"')&&html.includes('data-speed-mode="1"')&&html.includes('data-speed-mode="2"'),'Les trois sélecteurs ECO/NORMAL/SPORT manquent');
+  assert.ok(js.includes("name:'ECO',label:'ÉCONOMIE',cap:.82,accel:.72,drain:.62"),'Le mode économie doit réduire vitesse, accélération et consommation');
+  assert.ok(js.includes("name:'NORMAL',label:'NORMAL',cap:1,accel:1,drain:1"),'Le mode normal doit conserver le réglage de base');
+  assert.ok(js.includes("name:'SPORT',label:'SPORT BOOST',cap:1.92,accel:1.22,drain:2.35"),'Le boost sport doit ouvrir un plafond supérieur à 50 km/h et consommer plus');
+  assert.ok(js.includes('state.speedMode=1'),'La conduite doit démarrer en mode normal');
+  assert.ok(js.includes("['Digit1','Digit2','Digit3']"),'Les trois modes doivent être accessibles au clavier');
+  assert.ok(js.includes("document.querySelector('#touch-speed-mode')?.addEventListener('click'"),'Le changement de mode tactile doit fonctionner');
+  assert.ok(js.includes('state.speed=THREE.MathUtils.clamp(state.speed,-vehicleTuning.maxReverseSpeed,getModeSpeedLimit())'),'La vitesse doit respecter le plafond choisi');
 });
