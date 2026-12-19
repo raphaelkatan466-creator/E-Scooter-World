@@ -3,6 +3,7 @@ import {createVehicleDynamics,stepVehicleDynamics} from './gameplay/vehicle-dyna
 import {createRiderPose,stepRiderPose,getRiderPoseOffsets} from './gameplay/ride-animation.mjs';
 import {createSuspension,stepSuspension} from './gameplay/suspension.mjs';
 import {createPedestrianAgent,stepPedestrianAgent} from './gameplay/pedestrian-ai.mjs';
+import {getSurfaceAt,getSurfaceGripValue} from './gameplay/surface-materials.mjs';
 import {createWheelie,stepWheelie} from './gameplay/wheelie.mjs';
 import {SCOOTER_CATALOG,MISSION_CATALOG,TOKEN_CATALOG,ACHIEVEMENT_CATALOG,getEffectiveTuning,getEffectiveStats,PART_CATALOG,PART_MAX_LEVEL,partPrice,purchasePart,awardWheelie,getScooterById,getMissionById,DEFAULT_CONTROLS,CONTROL_ACTIONS,normalizeControls,loadProfile,saveProfile,purchaseScooter,selectScooter,setScooterColor as updateScooterColor,startMission as acceptMission,cancelMission,updateMissionProgress,collectToken,completeCityRace,assignControl} from './gameplay/progression.mjs';
 
@@ -479,7 +480,7 @@ createBikeRack(14,-37);
 
 // A few pedestrians give the neighbourhood scale and life without crowding the road.
 const pedestrians=[];
-const pedestrianRouteObstacles=[];
+
 const cityTokens=[];
 const raceRoute=[{x:0,z:42},{x:68,z:42},{x:68,z:105},{x:-68,z:105},{x:-68,z:-24}];
 const raceGates=[];
@@ -519,7 +520,7 @@ function createPedestrian(x,z,rotation=0,shirt=0x536d70,trousers=0x343b3c,phase=
   const agent=createPedestrianAgent({x,z,minZ:z-13,maxZ:z+13,speed:.48+((phase%3)*.1),direction:phase%2?1:-1});
   g.userData={legs,arms,phase,walkSpeed:.8+((phase%3)*.12),agent};
   pedestrians.push(g);
-  pedestrianRouteObstacles.push({x,z,r:.42});
+
 }
 createPedestrian(-13.55,-72,.2,0x687d75,0x303a44,1);
 createPedestrian(13.45,34,Math.PI-.15,0x8a5d4a,0x343a3c,2);
@@ -1009,11 +1010,8 @@ setSpeedMode(state.speedMode,false);
 syncTouchSpeedMode();
 
 function getSurfaceGrip(x,z){
-  const onMainRoad=Math.abs(x)<=10.2&&z>=-142&&z<=138;
-  const onCrossStreet=[-82,-24,42,105].some(level=>Math.abs(z-level)<=6.9)&&Math.abs(x)<=90;
-  if(onMainRoad||onCrossStreet)return .98;
-  const onSidewalk=Math.abs(Math.abs(x)-12.8)<=2.65&&z>=-142&&z<=138;
-  return onSidewalk ? 0.84 : 0.58;
+  const surface=getSurfaceAt(x,z);
+  return getSurfaceGripValue(surface);
 }
 
 function updateDriving(dt){
