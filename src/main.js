@@ -576,7 +576,19 @@ function makeWheel(parent,x,y,z,front=false){
     const rim=mesh(new THREE.CylinderGeometry(.245,.245,.152,32,1),darkMetal,group,[side*.004,0,0]);rim.rotation.z=Math.PI/2;
     const inner=mesh(new THREE.CylinderGeometry(.185,.185,.157,32,1),metal,group,[side*.006,0,0]);inner.rotation.z=Math.PI/2;
     const hub=mesh(new THREE.CylinderGeometry(.075,.075,.17,20),blackPlastic,group,[side*.01,0,0]);hub.rotation.z=Math.PI/2;
-    const disc=mesh(new THREE.CylinderGeometry(.145,.145,.16,32),mat('disc',0x737e80,.35,.85),group,[side*.012,0,0]);disc.rotation.z=Math.PI/2;
+    // Floating ventilated brake rotor: thin metal ring, cooling slots and mounting bolts.
+    const disc=mesh(new THREE.CylinderGeometry(.145,.145,.035,40),mat('disc',0x879193,.3,.86),group,[side*.012,0,0]);disc.rotation.z=Math.PI/2;
+    const rotorRim=mesh(new THREE.TorusGeometry(.132,.009,7,36),metal,group,[side*.034,0,0]);rotorRim.rotation.y=Math.PI/2;
+    const rotorHub=mesh(new THREE.CylinderGeometry(.066,.066,.045,24),darkMetal,group,[side*.036,0,0]);rotorHub.rotation.z=Math.PI/2;
+    for(let slot=0;slot<12;slot++){
+      const a=slot/12*Math.PI*2;
+      const vent=mesh(new THREE.SphereGeometry(.012,6,5),blackPlastic,group,[side*.037,Math.sin(a)*.108,Math.cos(a)*.108],false,false);
+      vent.scale.set(.55,1.35,.8);
+    }
+    for(let bolt=0;bolt<6;bolt++){
+      const a=bolt/6*Math.PI*2;
+      mesh(new THREE.CylinderGeometry(.012,.012,.05,8),metal,group,[side*.04,Math.sin(a)*.062,Math.cos(a)*.062]).rotation.z=Math.PI/2;
+    }
     const rimRing=mesh(new THREE.TorusGeometry(.205,.012,8,32),metal,group,[side*.079,0,0]);rimRing.rotation.y=Math.PI/2;
     for(let hole=0;hole<10;hole++){
       const a=hole/10*Math.PI*2;
@@ -600,7 +612,16 @@ function makeWheel(parent,x,y,z,front=false){
     rib.rotation.x=a;
   }
   if(front){
-    for(const side of [-1,1])cylinderBetween(group,[side*.075,-.30,0],[side*.075,.42,0],.045,metal,10);
+    // Dual telescopic fork tubes with lower casting, dust seals and visible spring caps.
+    for(const side of [-1,1]){
+      cylinderBetween(group,[side*.075,-.30,0],[side*.075,.42,0],.045,metal,12);
+      cylinderBetween(group,[side*.075,-.29,0],[side*.075,.02,0],.058,darkMetal,12);
+      const forkSeal=mesh(new THREE.TorusGeometry(.048,.009,7,16),blackPlastic,group,[side*.075,.035,0]);forkSeal.rotation.y=Math.PI/2;
+      const springPts=[];
+      for(let j=0;j<=28;j++){const t=j/28,a=t*Math.PI*8;springPts.push(new THREE.Vector3(side*.075+Math.cos(a)*.035,-.19+t*.27,Math.sin(a)*.035));}
+      const forkSpring=new THREE.CatmullRomCurve3(springPts);
+      mesh(new THREE.TubeGeometry(forkSpring,36,.009,6,false),metal,group,[0,0,0]);
+    }
   }
   return group;
 }
@@ -643,8 +664,19 @@ for(const x of [-.105,.105])cylinderBetween(frontPivot,[x,-.27,0],[x,.60,-.12],.
 paintMesh(new THREE.BoxGeometry(.22,.15,.18),[0,1.67,.67],darkMetal);
 paintMesh(new THREE.CylinderGeometry(.035,.035,.94,16),[0,1.72,.66],metal).rotation.z=Math.PI/2;
 for(const x of [-.51,.51]){
-  const grip=paintMesh(new THREE.CylinderGeometry(.052,.052,.23,14),[x,1.72,.66],blackPlastic);grip.rotation.z=Math.PI/2;
-  cylinderBetween(scooterBody,[x*.86,1.72,.65],[x*.86,1.59,.83],.018,metal,8);
+  const grip=paintMesh(new THREE.CylinderGeometry(.052,.058,.23,18),[x,1.72,.66],blackPlastic);grip.rotation.z=Math.PI/2;
+  // Fine raised grip ribs and end caps, spaced evenly to read as real rubber texture.
+  for(let rib=0;rib<11;rib++){
+    const gx=x+(rib-5)*.018;
+    const ridge=paintMesh(new THREE.TorusGeometry(.052,.0045,5,18),darkMetal,[gx,1.72,.66]);
+    ridge.rotation.y=Math.PI/2;
+  }
+  paintMesh(new THREE.CylinderGeometry(.061,.061,.025,16),[x+(x>0?.125:-.125),1.72,.66],metal).rotation.z=Math.PI/2;
+  // Brake master cylinder, hinged lever blade and cable/line.
+  const leverBase=[x*.82,1.75,.65],leverTip=[x*.72,1.61,.91];
+  cylinderBetween(scooterBody,leverBase,[x*.78,1.7,.76],.026,darkMetal,10);
+  cylinderBetween(scooterBody,[x*.78,1.7,.76],leverTip,.012,metal,7);
+  cylinderBetween(scooterBody,[x*.82,1.74,.65],[x*.86,1.52,.55],.009,blackPlastic,6);
 }
 // Cockpit LCD with a live digital speed and battery readout.
 paintMesh(new THREE.BoxGeometry(.31,.205,.095),[0,1.825,.64],blackPlastic);
