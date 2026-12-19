@@ -690,6 +690,18 @@ for(const x of [-.51,.51]){
   cylinderBetween(scooterBody,[x*.78,1.7,.76],leverTip,.012,metal,7);
   cylinderBetween(scooterBody,[x*.82,1.74,.65],[x*.86,1.52,.55],.009,blackPlastic,6);
 }
+// Compact rear-view mirrors: raised stalks, rounded housings and reflective glass.
+for(const side of [-1,1]){
+  const mirrorBase=[side*.47,1.76,.66];
+  const mirrorJoint=[side*.61,1.88,.43];
+  const mirrorTip=[side*.73,1.98,.22];
+  cylinderBetween(scooterBody,mirrorBase,mirrorJoint,.014,darkMetal,8);
+  cylinderBetween(scooterBody,mirrorJoint,mirrorTip,.012,metal,8);
+  const mirrorHousing=mesh(new THREE.SphereGeometry(.105,18,12),blackPlastic,scooterBody,mirrorTip,false,false);
+  mirrorHousing.scale.set(1.25,.78,.34);
+  const mirrorGlass=mesh(new THREE.SphereGeometry(.082,18,12),mat('mirrorGlass',0x9cb8c1,.16,.12),scooterBody,[mirrorTip[0],mirrorTip[1],mirrorTip[2]-.026],false,false);
+  mirrorGlass.scale.set(1.18,.72,.24);
+}
 // Cockpit LCD with a live digital speed and battery readout.
 paintMesh(new THREE.BoxGeometry(.31,.205,.095),[0,1.825,.64],blackPlastic);
 const dashCanvas=document.createElement('canvas');dashCanvas.width=512;dashCanvas.height=256;
