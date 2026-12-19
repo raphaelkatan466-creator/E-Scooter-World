@@ -259,3 +259,6 @@ test('La caméra première personne est reculée pour cadrer guidon, poignées e
   assert.ok(js.includes('Cockpit LCD with a live digital speed and battery readout'),'Le tableau de bord 3D en direct doit être présent');
   assert.ok(js.includes('Handlebar clamp, grips and brake levers'),'Le guidon et ses poignées/freins doivent être modélisés');
 });
+
+
+test('automatic stop dismount and throttle remount are implemented',()=>{const src=readFileSync(new URL('../src/main.js',import.meta.url),'utf8');assert.match(src,/state\.stoppedTimer>1\.15/);assert.match(src,/state\.mountPhase='dismounting'/);assert.match(src,/state\.mountPhase==='standing'/);assert.match(src,/rawThrottle&&state\.mountPhase==='standing'/);assert.match(src,/state\.dismountBlend/);});
