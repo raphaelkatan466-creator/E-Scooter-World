@@ -232,3 +232,14 @@ test('Les trois modes de vitesse sont visibles et équilibrent plafond, accélé
   assert.ok(js.includes("document.querySelector('#touch-speed-mode')?.addEventListener('click'"),'Le changement de mode tactile doit fonctionner');
   assert.ok(js.includes('state.speed=THREE.MathUtils.clamp(state.speed,-vehicleTuning.maxReverseSpeed,getModeSpeedLimit())'),'La vitesse doit respecter le plafond choisi');
 });
+
+
+test('Le GPS de minimap utilise un planificateur routier et affiche une distance d’itinéraire',()=>{
+  assert.ok(js.includes("import {planCityRoute,routeLength} from './gameplay/route-planner.mjs'"),'Le module GPS routier manque');
+  assert.ok(js.includes('const route=planCityRoute({x:px0,z:pz0},gps)'),'La minimap doit calculer un itinéraire');
+  assert.ok(js.includes("gpsEl.textContent='GPS · '+Math.round(routeLength(route||[{x:px0,z:pz0},gps]))+' m'"),'La distance doit être liée à la longueur du trajet estimé');
+});
+test('Les PNJ d’ambiance se figent hors conduite',()=>{
+  assert.ok(js.includes("const activeWalkDt=state.mode==='playing'?frameDt:0"),'Le delta piéton doit être nul hors conduite');
+  assert.ok(js.includes("step=state.mode==='playing'?Math.sin(walkTime*npc.userData.walkSpeed*3+phase):0"),'Les animations de marche doivent être figées en pause');
+});
