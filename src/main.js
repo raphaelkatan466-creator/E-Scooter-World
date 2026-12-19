@@ -4,6 +4,7 @@ import {createRiderPose,stepRiderPose,getRiderPoseOffsets} from './gameplay/ride
 import {createSuspension,stepSuspension} from './gameplay/suspension.mjs';
 import {createPedestrianAgent,stepPedestrianAgent} from './gameplay/pedestrian-ai.mjs';
 import {getSurfaceAt,getSurfaceGripValue} from './gameplay/surface-materials.mjs';
+import {planCityRoute,routeLength} from './gameplay/route-planner.mjs';
 import {createWheelie,stepWheelie} from './gameplay/wheelie.mjs';
 import {SCOOTER_CATALOG,MISSION_CATALOG,TOKEN_CATALOG,ACHIEVEMENT_CATALOG,getEffectiveTuning,getEffectiveStats,PART_CATALOG,PART_MAX_LEVEL,partPrice,purchasePart,awardWheelie,getScooterById,getMissionById,DEFAULT_CONTROLS,CONTROL_ACTIONS,normalizeControls,loadProfile,saveProfile,purchaseScooter,selectScooter,setScooterColor as updateScooterColor,startMission as acceptMission,cancelMission,updateMissionProgress,collectToken,completeCityRace,assignControl} from './gameplay/progression.mjs';
 
@@ -1225,7 +1226,7 @@ function drawMinimap(){
   for(const gate of raceGates){if(!gate.visible)continue;const gx=toX(gate.position.x),gy=toY(gate.position.z);ctx.fillStyle='#65e5ff';ctx.beginPath();ctx.arc(gx,gy,4,0,Math.PI*2);ctx.fill();}
   for(const token of cityTokens){if(!token.visible)continue;const tx=toX(token.position.x),ty=toY(token.position.z);ctx.fillStyle='#d4ff64';ctx.beginPath();ctx.arc(tx,ty,3,0,Math.PI*2);ctx.fill();}
   const gps=getGpsTarget(),gpsEl=document.getElementById('gps-line');
-  if(gps){const gx=(gps.x-px0)*scale,gy=-(gps.z-pz0)*scale,far=Math.max(Math.abs(gx),Math.abs(gy)),limit=c.width/2-9,k=far>limit?limit/far:1;ctx.strokeStyle='rgba(101,229,255,.55)';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+gx*k,cy+gy*k);ctx.stroke();ctx.setLineDash([]);ctx.fillStyle='#65e5ff';ctx.beginPath();ctx.arc(cx+gx*k,cy+gy*k,5,0,Math.PI*2);ctx.fill();if(gpsEl){gpsEl.textContent='GPS · '+Math.round(Math.hypot(gps.x-px0,gps.z-pz0))+' m';gpsEl.classList.remove('hidden');}}else if(gpsEl)gpsEl.classList.add('hidden');
+  if(gps){const route=planCityRoute({x:px0,z:pz0},gps);ctx.strokeStyle='rgba(101,229,255,.7)';ctx.lineWidth=2;ctx.setLineDash([4,4]);ctx.beginPath();if(route){route.forEach((point,index)=>{const x=toX(point.x),y=toY(point.z);if(index===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});}else{ctx.moveTo(cx,cy);ctx.lineTo(toX(gps.x),toY(gps.z));}ctx.stroke();ctx.setLineDash([]);const gx=(gps.x-px0)*scale,gy=-(gps.z-pz0)*scale,far=Math.max(Math.abs(gx),Math.abs(gy)),limit=c.width/2-9,k=far>limit?limit/far:1;ctx.fillStyle='#65e5ff';ctx.beginPath();ctx.arc(cx+gx*k,cy+gy*k,5,0,Math.PI*2);ctx.fill();if(gpsEl){gpsEl.textContent='GPS · '+Math.round(routeLength(route||[{x:px0,z:pz0},gps]))+' m';gpsEl.classList.remove('hidden');}}else if(gpsEl)gpsEl.classList.add('hidden');
   ctx.save();ctx.translate(cx,cy);ctx.rotate(-state.heading);ctx.fillStyle='#d4ff64';ctx.beginPath();ctx.moveTo(0,-8);ctx.lineTo(5,6);ctx.lineTo(0,3);ctx.lineTo(-5,6);ctx.closePath();ctx.fill();ctx.restore();
   ctx.strokeStyle='rgba(255,255,255,.25)';ctx.lineWidth=1;ctx.strokeRect(.5,.5,c.width-1,c.height-1);
 }
@@ -1271,8 +1272,9 @@ function animate(){
   const walkTime=performance.now()*.001;
   for(const token of cityTokens){if(!token.visible)continue;const phase=walkTime*1.35+token.userData.phase;token.rotation.y=phase;token.position.y=1.28+Math.sin(phase*1.7)*.16;token.userData.core.rotation.x=phase*.6;token.userData.halo.rotation.z=phase*.4;}
   for(const npc of pedestrians){
-    const phase=npc.userData.phase,step=Math.sin(walkTime*npc.userData.walkSpeed*3+phase);
-    const agent=stepPedestrianAgent(npc.userData.agent,frameDt);
+    const activeWalkDt=state.mode==='playing'?frameDt:0;
+    const phase=npc.userData.phase,step=state.mode==='playing'?Math.sin(walkTime*npc.userData.walkSpeed*3+phase):0;
+    const agent=stepPedestrianAgent(npc.userData.agent,activeWalkDt);
     npc.position.z=agent.z;
     npc.rotation.y=agent.direction>0?0:Math.PI;
     npc.userData.legs[0].rotation.x=step*.28;npc.userData.legs[1].rotation.x=-step*.28;
