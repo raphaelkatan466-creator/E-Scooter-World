@@ -874,6 +874,7 @@ function startRide(){
 function pauseGame(){if(state.mode!=='playing')return;releaseLookPointer();state.keys={};state.touch={};state.pad={};physicsAccumulator=0;state.mode='paused';ui.pause.classList.remove('hidden');ui.touch.classList.add('hidden');}
 function resumeGame(){if(state.mode!=='paused')return;state.keys={};state.touch={};state.pad={};physicsAccumulator=0;state.mode='playing';ui.pause.classList.add('hidden');if(matchMedia('(pointer:coarse)').matches)ui.touch.classList.remove('hidden');}
 function showMenu(){
+  state.settingsOpenedFromRide=false;ui.settingsClose?.classList.add('hidden');
   persistProfile();releaseLookPointer();state.lookYaw=0;state.lookPitch=0;state.mode='menu';state.speed=0;
   state.keys={};state.touch={};state.pad={};state.raceActive=false;raceGates.forEach(g=>g.visible=false);
   document.querySelector('#race-status').classList.add('hidden');document.querySelector('#race-button').textContent='◷ COURSE';
@@ -894,7 +895,7 @@ document.querySelector('#resume-button').addEventListener('click',resumeGame);
 document.querySelector('#pause-garage-button').addEventListener('click',()=>{ui.pause.classList.add('hidden');renderGarage();ui.garage.classList.remove('hidden');});
 document.querySelector('#quit-button').addEventListener('click',showMenu);
 document.querySelector('#settings-button').addEventListener('click',()=>{if(state.mode==='playing'){pauseGame();state.settingsOpenedFromRide=true;}renderKeyBindings();ui.settings.classList.remove('hidden');ui.settingsClose?.classList.toggle('hidden',!state.settingsOpenedFromRide);});
-ui.settingsClose?.addEventListener('click',()=>{ui.settings.classList.add('hidden');if(state.settingsOpenedFromRide){state.settingsOpenedFromRide=false;resumeGame();}});
+ui.settingsClose?.addEventListener('click',()=>{ui.settings.classList.add('hidden');ui.settingsClose?.classList.add('hidden');if(state.settingsOpenedFromRide){state.settingsOpenedFromRide=false;resumeGame();}});
 document.querySelector('#quality-select').addEventListener('change',e=>{setQuality(e.target.value);persistProfile();});
 document.querySelector('#sound-toggle').addEventListener('change',e=>{state.sound=e.target.checked;if(!state.sound&&engineGain&&audioContext)engineGain.gain.setTargetAtTime(.0001,audioContext.currentTime,.1);if(state.sound)initAudio();persistProfile();});
 document.querySelector('#vibration-toggle').addEventListener('change',e=>{state.vibration=e.target.checked;persistProfile();});
