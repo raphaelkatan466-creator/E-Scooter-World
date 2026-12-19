@@ -952,11 +952,15 @@ function updateGamepad(){
   const pad=Array.from(pads).find(item=>item&&item.connected);
   if(!pad){state.pad={};return;}
   const axisX=pad.axes?.[0]||0,axisY=pad.axes?.[1]||0;
+  const deadZone=value=>Math.abs(value)<.16?0:Math.sign(value)*(Math.abs(value)-.16)/.84;
+  const steer=deadZone(axisX),drive=deadZone(axisY);
   state.pad={
-    accelerate:!!(pad.buttons?.[7]?.pressed||pad.buttons?.[0]?.pressed||axisY<-.55),
-    brake:!!(pad.buttons?.[6]?.pressed||pad.buttons?.[1]?.pressed||axisY>.55),
-    left:!!(pad.buttons?.[14]?.pressed||axisX<-.35),
-    right:!!(pad.buttons?.[15]?.pressed||axisX>.35),
+    accelerate:!!(pad.buttons?.[7]?.pressed||pad.buttons?.[0]?.pressed||drive<-.55),
+    brake:!!(pad.buttons?.[6]?.pressed||pad.buttons?.[1]?.pressed||drive>.55),
+    left:!!(pad.buttons?.[14]?.pressed||steer<-.35),
+    right:!!(pad.buttons?.[15]?.pressed||steer>.35),
+    wheelie:!!(pad.buttons?.[4]?.pressed||pad.buttons?.[5]?.pressed),
+    hop:!!pad.buttons?.[3]?.pressed,
   };
 }
 function pressed(control){return !!(state.keys[control]||state.touch[control]||state.pad[control]);}
