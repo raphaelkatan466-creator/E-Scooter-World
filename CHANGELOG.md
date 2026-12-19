@@ -2,6 +2,15 @@
 
 Toutes les modifications importantes du projet sont consignées ici.
 
+## 0.4.10 — 19 décembre 2026
+
+### Trois modes de vitesse et boost calibré
+- Ajout des modes ECO, NORMAL et SPORT BOOST, sélectionnables depuis le HUD, au clavier (1/2/3) et par un bouton cyclique mobile.
+- ECO réduit le plafond, l'accélération et la consommation ; NORMAL conserve le réglage standard ; SPORT ouvre un plafond de vitesse nettement supérieur à 50 km/h, accélère plus fort et vide la batterie plus rapidement.
+- Plafond de vitesse, courbe d'accélération, jauge de vitesse et compteur cockpit s'adaptent au mode sélectionné.
+- Le compteur 3D indique aussi le mode et la vitesse maximale du réglage.
+- Ajout de tests de régression sur les trois profils et les commandes desktop/mobile.
+
 ## 0.4.9 — 19 décembre 2026
 
 ### Cockpit, arrêt et équilibre de conduite
