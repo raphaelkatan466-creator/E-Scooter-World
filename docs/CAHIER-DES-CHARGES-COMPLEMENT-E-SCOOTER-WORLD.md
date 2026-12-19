@@ -686,3 +686,85 @@ Une fonctionnalité ne peut pas passer à « terminé » uniquement parce qu'un 
 - Le delta de simulation doit être nul pendant la pause.
 - À la reprise, aucun PNJ, véhicule ou timer ne doit sauter de plusieurs secondes.
 - Le test de pause doit vérifier les positions et timers avant et après l'ouverture du panneau.
+
+
+## 90. Carte des routes comme source de vérité
+- Le graphe GPS doit correspondre aux axes réellement présents dans la scène et dans la minimap.
+- Les rues transversales et les avenues longitudinales doivent être définies par des données communes ou des coordonnées documentées.
+- Ne pas créer de connexion GPS à travers un bâtiment, une place fermée ou un secteur sans route.
+- Les points isolés doivent être détectés par un test de connectivité.
+- Toute modification du réseau routier doit déclencher les tests du planificateur et une vérification visuelle de minimap.
+
+## 91. Recalcul de navigation
+- Recalculer l'itinéraire quand la destination change, quand la mission est annulée ou quand le joueur s'éloigne du chemin de manière significative.
+- Éviter de recalculer le graphe complet à chaque frame.
+- Prévoir un cooldown ou une mise à jour par événement.
+- Afficher un message clair si une cible n'est pas reliée au réseau routier.
+- Garder un fallback visuel honnête, sans annoncer un itinéraire routier si aucun chemin n'a été calculé.
+
+## 92. Feedback d'interaction et de mission
+- Chaque interaction possède un état : disponible, trop loin, en cours, réussie, échouée ou verrouillée.
+- L'état doit être visible par un texte ou un indicateur accessible.
+- Les boutons désactivés doivent expliquer brièvement pourquoi.
+- Les objectifs terminés doivent être retirés ou marqués comme terminés sans délai confus.
+- Les récompenses doivent afficher une confirmation et actualiser les valeurs de profil.
+
+## 93. Gestion des états du jeu
+- Définir les états menu, garage, conduite, pause, mission, recharge et transition.
+- Les transitions doivent avoir une fonction dédiée et remettre à zéro les entrées temporaires.
+- Interdire la conduite quand un écran modal bloque le jeu.
+- Interdire le double lancement d'une mission ou d'une recharge.
+- Au changement de véhicule, réinitialiser les paramètres spécifiques qui ne sont pas compatibles.
+- Un retour au menu doit nettoyer les marqueurs, timers et interactions en cours.
+
+## 94. Contrôle qualité du HUD
+- Vérifier le HUD à 16:9, 16:10, 4:3 et sur écran mobile vertical.
+- Aucun élément ne doit sortir du viewport ou recouvrir un bouton essentiel.
+- Les informations critiques doivent rester visibles en conduite.
+- Les éléments secondaires peuvent être masqués ou regroupés.
+- Le HUD doit refléter l'état réel du gameplay et se mettre à jour à chaque changement important.
+- Les unités et nombres doivent être cohérents entre les panneaux, le cockpit et la sauvegarde.
+
+## 95. Contrôle qualité de la ville
+- Parcourir chaque axe principal et chaque intersection en conduite.
+- Vérifier les collisions des bâtiments, bordures, lampadaires et décorations.
+- Vérifier les raccords de route, l'alignement des trottoirs et les pentes.
+- Vérifier la lisibilité de jour, de nuit et sous la pluie.
+- Vérifier que les points de mission, collectibles et bornes ne sont pas placés dans des volumes inaccessibles.
+- Garder une liste de zones validées et de zones encore en prototype.
+
+## 96. Contrôle qualité des scooters
+- Examiner chaque modèle à courte et longue distance.
+- Vérifier roues, direction, freins, lumières, cockpit, matériaux et proportions.
+- Vérifier la posture du pilote dans les virages, freinages, sauts et figures.
+- Vérifier les différences de comportement entre modèles.
+- Vérifier le garage, le changement de couleur, les pièces et les sauvegardes.
+- Toute pièce achetée doit apparaître réellement ou modifier une caractéristique documentée.
+
+## 97. Gestion des erreurs et journal de diagnostic
+- Les erreurs critiques doivent être capturées et identifiées par module.
+- Le journal doit contenir la version, l'état de jeu et le système concerné sans données personnelles inutiles.
+- Les erreurs récupérables doivent afficher un message utile.
+- Les erreurs de sauvegarde doivent préserver la dernière donnée valide.
+- Le jeu doit proposer un retour au menu ou une réinitialisation sûre si une session est bloquée.
+- Les diagnostics détaillés restent cachés au joueur normal.
+
+## 98. Checklist avant publication
+- Parcours de lancement, garage, conduite, pause, mission, recharge et sauvegarde validé.
+- Tests automatisés réussis sur la version candidate.
+- Aucun bug bloquant connu.
+- HUD et commandes vérifiés sur les appareils annoncés.
+- Contrôles de caméra, son, performance et accessibilité effectués.
+- Mise à jour des documents et changelog.
+- Publication sur la branche attendue, puis vérification du site en ligne.
+- Plan de retour arrière préparé en cas de régression.
+
+## 99. Communication de l'état du projet
+- Les annonces doivent distinguer les fonctionnalités intégrées, testées, visibles en jeu et publiées.
+- Ne jamais confondre une PR ouverte avec une mise à jour du site live.
+- Mentionner les limitations et les bugs connus.
+- Donner une version et une date aux changements importants.
+- La liste de tâches doit refléter le vrai état du dépôt.
+
+## 100. Principe de qualité finale
+E-Scooter World doit viser un monde ouvert cohérent, une conduite agréable, des scooters distincts, des missions intéressantes et une expérience stable. La quantité de contenu ne doit jamais être obtenue au prix de systèmes cassés, d'une ville incohérente ou de fonctions annoncées mais absentes. Toute nouvelle fonctionnalité doit renforcer le jeu existant, être testée et rester clairement documentée.
