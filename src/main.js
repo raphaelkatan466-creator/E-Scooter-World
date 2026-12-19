@@ -895,10 +895,16 @@ function applyRenderScale(){
 }
 function setQuality(q,announce=true){
   state.quality=['high','medium','low'].includes(q)?q:'medium';
-  renderer.shadowMap.enabled=state.quality!=='low';
+  const low=state.quality==='low',medium=state.quality==='medium';
+  renderer.shadowMap.enabled=!low;
   renderer.shadowMap.type=state.quality==='high'?THREE.PCFSoftShadowMap:THREE.BasicShadowMap;
-  sun.shadow.mapSize.setScalar(state.quality==='high'?2048:state.quality==='medium'?1024:512);
+  sun.shadow.mapSize.setScalar(state.quality==='high'?2048:medium?1024:512);
+  renderer.toneMappingExposure=state.quality==='high'?1.06:medium?1.02:.98;
+  scene.fog.near=low?65:85;scene.fog.far=low?175:medium?210:245;
   applyRenderScale();
+  if(announce)toast('Qualité graphique : '+({high:'élevée',medium:'moyenne',low:'économique'}[state.quality]));
+}
+
   if(announce)toast('Qualité graphique : '+({high:'élevée',medium:'moyenne',low:'économique'}[state.quality]));
 }
 applyRenderScale();
