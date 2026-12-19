@@ -1190,6 +1190,31 @@ function updateDriving(dt){
   headSpot.intensity=state.gameMinutes%1440<360||state.gameMinutes%1440>1180?3.5:0;
   updateAudio();
 
+  // Stop, mount and dismount state machine: never leave the rider standing over the deck.
+  const throttleHeld=Boolean(accelerate);
+  if(Math.abs(state.speed)<.08&&!throttleHeld){state.stoppedTimer+=dt;}else{state.stoppedTimer=0;state.exitScooterBlend=0;state.mountPhase='mounted';}
+  if(state.mountPhase==='mounted'&&state.stoppedTimer>1.15){state.mountPhase='dismounting';state.exitScooterBlend=0;}
+  if(state.mountPhase==='dismounting'){
+    state.exitScooterBlend=THREE.MathUtils.clamp(state.exitScooterBlend+dt/1.05,0,1);
+    state.dismountBlend=THREE.MathUtils.damp(state.dismountBlend,1,7,dt);
+    const p=state.exitScooterBlend;
+    rider.position.x=THREE.MathUtils.damp(rider.position.x, .52*Math.sin(p*Math.PI*.5),5,dt);
+    rider.position.y=THREE.MathUtils.damp(rider.position.y,0,5,dt);
+    rider.rotation.z=THREE.MathUtils.damp(rider.rotation.z,-.12*Math.sin(p*Math.PI),4,dt);
+    if(p>=1){state.mountPhase='standing';state.dismountBlend=1;}
+  }else if(state.mountPhase==='standing'){
+    state.dismountBlend=THREE.MathUtils.damp(state.dismountBlend,1,8,dt);
+    rider.position.x=THREE.MathUtils.damp(rider.position.x,.52,6,dt);
+    rider.rotation.z=THREE.MathUtils.damp(rider.rotation.z,0,5,dt);
+    if(throttleHeld){state.mountPhase='mounting';state.exitScooterBlend=1;state.stoppedTimer=0;}
+  }else if(state.mountPhase==='mounting'){
+    state.exitScooterBlend=THREE.MathUtils.clamp(state.exitScooterBlend-dt/1.05,0,1);
+    state.dismountBlend=THREE.MathUtils.damp(state.dismountBlend,0,7,dt);
+    const p=state.exitScooterBlend;
+    rider.position.x=THREE.MathUtils.damp(rider.position.x,.52*Math.sin(p*Math.PI*.5),5,dt);
+    rider.rotation.z=THREE.MathUtils.damp(rider.rotation.z,-.12*Math.sin(p*Math.PI),4,dt);
+    if(p<=0){state.mountPhase='mounted';rider.position.set(0,0,0);rider.rotation.set(0,0,0);}
+  }
   // Keep the original bounds as a final safety net if the player reaches the edge.
   if(Math.abs(oldX-scooterRoot.position.x)+Math.abs(oldZ-scooterRoot.position.z)>.7){
     state.lateralVelocity=THREE.MathUtils.clamp(state.lateralVelocity,-1.6,1.6);
