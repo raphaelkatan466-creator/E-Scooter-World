@@ -1,3 +1,9 @@
+## 0.6.9 — Cockpit scooter enrichi (branche de travail, non publiée)
+
+- Ajout de deux rétroviseurs 3D assortis : tiges métalliques, boîtiers arrondis et surfaces réfléchissantes.
+- Ajout d'un test de régression qui vérifie la présence des deux éléments de construction du rétroviseur.
+- Cette amélioration visuelle est un modèle procédural stylisé ; elle reste à valider en vue cockpit et à pied dans le navigateur.
+
 ## 0.6.1 — 19 décembre 2026 (branche de travail, non publiée)
 
 ### Audit de l'interface et correctifs de navigation
