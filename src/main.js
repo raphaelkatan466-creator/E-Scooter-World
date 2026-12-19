@@ -305,6 +305,7 @@ function createEastDistrict(){
   road(105,-2,14,260);
   road(145,-2,18,260);
   for(const z of [-82,-24,42,105]){
+    road(95,z,16,12); // Short connector closes the 8 m gap between the original avenue and the extension.
     road(145,z,95,12);
     for(let x=112;x<184;x+=8)marking(x,z,3.8,.13);
     for(const side of [-1,1])box(scene,[95,.08,.32],[145,.04,z+side*6.35],curbMat,false,true);
