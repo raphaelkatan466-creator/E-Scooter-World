@@ -1154,23 +1154,20 @@ function updateDriving(dt){
 }
 
 function updateCamera(dt){
-  // Permanent first-person cockpit view. The camera follows the scooter body,
-  // including its suspension and lean, while the rider can look around independently.
+  // Permanent cockpit view with bounded free-look, small suspension feedback and safe interpolation.
   const heading=scooterRoot.rotation.y+state.lookYaw;
   const pitch=state.lookPitch,horizontal=Math.cos(pitch);
   const forward=new THREE.Vector3(Math.sin(heading)*horizontal,Math.sin(pitch),Math.cos(heading)*horizontal);
-  const bob=state.mode==='playing'
-    ? Math.sin(performance.now()*.007)*Math.min(Math.abs(state.speed)*.002, .024)
-    : 0;
+  const speed=Math.abs(state.speed),bob=state.mode==='playing'?Math.sin(performance.now()*.007)*Math.min(speed*.0012,.014):0;
   const shake=state.mode==='playing'?state.cameraShake:0;
   const cockpitPos=new THREE.Vector3(Math.sin(performance.now()*.037)*shake,2.12+bob+Math.sin(performance.now()*.053)*shake,.42);
-  // Standing beside the parked scooter: lower and lateral camera transition, with cockpit visible.
   const standingPos=new THREE.Vector3(-.92,1.72,.05);
   const desired=scooterBody.localToWorld(cockpitPos.lerp(standingPos,state.dismountBlend));
   const cockpitLook=desired.clone().addScaledVector(forward,27).add(new THREE.Vector3(0,-.58,0));
   const standingLook=scooterRoot.localToWorld(new THREE.Vector3(.05,1.58,3.8));
   const look=cockpitLook.lerp(standingLook,state.dismountBlend);
-  camera.position.lerp(desired,1-Math.pow(.18,dt*60));
+  const blend=1-Math.exp(-Math.max(0,Math.min(dt,.1))*9.5);
+  camera.position.lerp(desired,blend);
   camera.lookAt(look);
 }
 function getGpsTarget(){const mission=profile.activeMission?getMissionById(profile.activeMission.id):null;if(!mission)return null;if(mission.target.type==='visit')return{x:mission.target.x,z:mission.target.z};if(mission.target.type==='tokens'){let best=null,bestDistance=Infinity;for(const token of cityTokens){if(!token.visible)continue;const d=Math.hypot(token.position.x-scooterRoot.position.x,token.position.z-scooterRoot.position.z);if(d<bestDistance){bestDistance=d;best={x:token.position.x,z:token.position.z};}}return best;}return null;}
