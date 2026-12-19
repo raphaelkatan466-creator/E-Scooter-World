@@ -1085,6 +1085,9 @@ function getSurfaceGrip(x,z){
 
 function updateDriving(dt){
   const rawThrottle=pressed('accelerate'),brake=pressed('brake');
+  // Rear LED responds to braking input instead of staying at one static brightness.
+  brakeLampMat.emissiveIntensity=brake?3.2:1.15;
+  brakeLampMat.color.set(brake?0xff251d:0xff3d35);
   // Re-mount before motor input is accepted; while standing, throttle only starts the mount animation.
   const throttle=rawThrottle&&state.mountPhase==='mounted';
   if(rawThrottle&&state.mountPhase==='standing')state.mountPhase='mounting';
