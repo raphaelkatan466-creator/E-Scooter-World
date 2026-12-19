@@ -1091,6 +1091,17 @@ function updateDriving(dt){
       state.speed*=.22;state.lateralVelocity*=.12;collided=true;
     }
   }
+  // Gentle game collision with moving pedestrians: push the scooter away and reduce speed.
+  for(const npc of pedestrians){
+    const dx=scooterRoot.position.x-npc.position.x,dz=scooterRoot.position.z-npc.position.z;
+    const distance=Math.hypot(dx,dz),minimumDistance=.88;
+    if(distance<minimumDistance){
+      const inverseDistance=distance>.0001?1/distance:1;
+      scooterRoot.position.x=npc.position.x+dx*inverseDistance*minimumDistance;
+      scooterRoot.position.z=npc.position.z+dz*inverseDistance*minimumDistance;
+      state.speed*=.3;state.lateralVelocity*=.15;collided=true;
+    }
+  }
   if(collided&&performance.now()-(state.lastCollisionToast||0)>1800){
     toast('Obstacle : ralentissez et contournez-le.');
     state.lastCollisionToast=performance.now();
