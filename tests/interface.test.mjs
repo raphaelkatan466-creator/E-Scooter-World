@@ -118,7 +118,10 @@ test('Le tactile prend en charge les zones sûres et le mode paysage', () => {
 
 
 test('La conduite gagne une physique de roue avant levée et une commande de stunt', () => {
-  assert.ok(js.includes("pressed('wheelie')&&throttle&&!brake"), 'La figure doit demander accélération et commande dédiée');
+  assert.ok(js.includes("pressed('wheelie')&&!brake"), 'La figure doit demander la commande dédiée sans frein');
+  assert.ok(js.includes('stepWheelie(state.wheelie'), 'Le wheelie doit utiliser le module d’équilibre');
+  assert.ok(html.includes('id="garage-parts"'), 'L’atelier doit être présent');
+  assert.ok(html.includes('id="gps-line"')&&js.includes('getGpsTarget'), 'Le GPS de mission doit être présent');
   assert.ok(js.includes('state.wheelieCharge=THREE.MathUtils.damp'), 'La montée progressive de charge du wheelie manque');
   assert.ok(js.includes('wheelieEligible?THREE.MathUtils.clamp(.055+state.wheelieCharge*.29+accelAssist*.065+riderBalance*.10,0,.39):0'), 'Le wheelie doit dépendre de la vitesse, de la montée en charge et de l’équilibre');
   assert.ok(js.includes('state.wheelieAngle*1.12,-.055,.43'), 'Le châssis doit réagir visuellement à la roue avant levée');
