@@ -885,7 +885,7 @@ document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',
 document.querySelectorAll('.swatch').forEach(b=>b.addEventListener('click',()=>setScooterColor(b.dataset.color)));
 document.querySelector('#pause-button').addEventListener('click',pauseGame);
 document.querySelector('#resume-button').addEventListener('click',resumeGame);
-document.querySelector('#pause-garage-button').addEventListener('click',()=>{ui.pause.classList.add('hidden');ui.garage.classList.remove('hidden');});
+document.querySelector('#pause-garage-button').addEventListener('click',()=>{ui.pause.classList.add('hidden');renderGarage();ui.garage.classList.remove('hidden');});
 document.querySelector('#quit-button').addEventListener('click',showMenu);
 document.querySelector('#settings-button').addEventListener('click',()=>{ui.settings.classList.remove('hidden');});
 document.querySelector('#quality-select').addEventListener('change',e=>{setQuality(e.target.value);persistProfile();});
