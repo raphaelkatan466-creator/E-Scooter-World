@@ -986,8 +986,10 @@ function getSpeedMode(){return SPEED_MODES[state.speedMode]||SPEED_MODES[1];}
 function getModeSpeedLimit(){return vehicleTuning.maxForwardSpeed*getSpeedMode().cap;}
 function setSpeedMode(mode,announce=true){state.speedMode=THREE.MathUtils.clamp(Number(mode)||0,0,2);const data=getSpeedMode();document.querySelectorAll('[data-speed-mode]').forEach(button=>{button.classList.toggle('active',Number(button.dataset.speedMode)===state.speedMode);button.setAttribute('aria-pressed',String(Number(button.dataset.speedMode)===state.speedMode));});const label=document.querySelector('#speed-mode-label');if(label)label.textContent=data.name+' · MAX '+Math.round(getModeSpeedLimit()*3.6)+' KM/H';if(announce)toast('Mode de vitesse : '+data.label+' · '+Math.round(getModeSpeedLimit()*3.6)+' km/h max');}
 document.querySelectorAll('[data-speed-mode]').forEach(button=>button.addEventListener('click',()=>setSpeedMode(button.dataset.speedMode)));
-document.querySelector('#touch-speed-mode')?.addEventListener('click',()=>{setSpeedMode((state.speedMode+1)%3);const button=document.querySelector('#touch-speed-mode');if(button)button.textContent='MODE VITESSE · '+getSpeedMode().name;});
+function syncTouchSpeedMode(){const button=document.querySelector('#touch-speed-mode');if(button)button.textContent='MODE VITESSE · '+getSpeedMode().name;}
+document.querySelector('#touch-speed-mode')?.addEventListener('click',()=>{setSpeedMode((state.speedMode+1)%3);syncTouchSpeedMode();});
 setSpeedMode(state.speedMode,false);
+syncTouchSpeedMode();
 
 function getSurfaceGrip(x,z){
   const onMainRoad=Math.abs(x)<=10.2&&z>=-142&&z<=138;
