@@ -133,10 +133,12 @@ test('La conduite gagne une physique de roue avant levée et une commande de stu
 
 
 test('La simulation enrichit le châssis, le pilote et le ressenti cockpit', () => {
-  assert.ok(js.includes('state.riderLean=THREE.MathUtils.damp'), 'Inclinaison progressive du pilote manquante');
-  assert.ok(js.includes('state.riderPitch=THREE.MathUtils.damp'), 'Posture du pilote liée à accélération/wheelie manquante');
-  assert.ok(js.includes('rider.rotation.z=state.riderLean'), 'Le pilote doit suivre la dynamique de conduite');
+  assert.ok(js.includes('state.riderLean=pose.lean'), 'Inclinaison progressive du pilote manquante');
+  assert.ok(js.includes('state.riderPitch=pose.pitch'), 'Posture du pilote liée à accélération/wheelie manquante');
+  assert.ok(js.includes('rider.rotation.z=poseOffsets.torsoRoll'), 'Le pilote doit suivre la dynamique de conduite');
+  assert.ok(js.includes('rider.rotation.x=poseOffsets.torsoPitch'), 'Le torse doit répondre au freinage et au wheelie');
   assert.ok(js.includes('state.cameraShake=THREE.MathUtils.damp'), 'Retour caméra doux selon les accélérations manquant');
+  assert.ok(js.includes('stepSuspension(state.suspension'), 'La suspension dynamique testée doit être branchée dans la boucle');
   assert.ok(js.includes('state.hopHeight=Math.max(0,state.hopHeight+state.hopVelocity*dt)'), 'Saut virtuel avec gravité manquant');
   assert.ok(js.includes('state.hopHeight<.03'), 'Le saut doit être relancé seulement après retour au sol');
   assert.ok(js.includes('frontPivot.rotation.y=state.steerAngle'), 'La fourche avant doit suivre l’angle de direction');
