@@ -305,3 +305,4 @@ button:focus-visible,select:focus-visible,input:focus-visible{
 .touch-utility #touch-charge-button{font-weight:800;color:var(--accent);border:1px solid rgba(212,255,100,.42);background:rgba(16,26,32,.88)}
 
 .gps-line{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:5;padding:7px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:#65e5ff;font-weight:700;font-size:12px;letter-spacing:.08em;pointer-events:none}.gps-line.hidden{display:none}
+\n.gps-line{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:5;padding:7px 14px;border-radius:999px;background:var(--panel);border:1px solid var(--line);color:#65e5ff;font-weight:700;font-size:12px;letter-spacing:.08em;pointer-events:none}.gps-line.hidden{display:none}\n
