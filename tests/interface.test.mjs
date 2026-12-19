@@ -119,8 +119,9 @@ test('Le tactile prend en charge les zones sûres et le mode paysage', () => {
 
 test('La conduite gagne une physique de roue avant levée et une commande de stunt', () => {
   assert.ok(js.includes("pressed('wheelie')&&throttle&&!brake"), 'La figure doit demander accélération et commande dédiée');
-  assert.ok(js.includes('state.wheelieAngle=THREE.MathUtils.damp'), 'L’angle de wheelie doit évoluer progressivement');
-  assert.ok(js.includes('state.wheelieAngle*.72'), 'La suspension avant doit se relever visuellement');
+  assert.ok(js.includes('state.wheelieCharge=THREE.MathUtils.damp'), 'La montée progressive de charge du wheelie manque');
+  assert.ok(js.includes('wheelieEligible?THREE.MathUtils.clamp(.04+state.wheelieCharge*.23+accelAssist*.045,0,.285):0'), 'Le wheelie doit dépendre de la vitesse et de la montée en charge');
+  assert.ok(js.includes('state.wheelieAngle,-.055,.30'), 'Le châssis doit réagir visuellement à la roue avant levée');
   assert.ok(js.includes("if(e.code==='Space'&&state.mode==='playing')"), 'La touche Espace doit déclencher la commande en jeu');
   assert.ok(html.includes('data-control="wheelie"'), 'Commande tactile de wheelie manquante');
   assert.ok(css.includes('.wheelie-button'), 'La commande tactile doit avoir un style dédié et responsive');
@@ -138,6 +139,11 @@ test('La simulation enrichit le châssis, le pilote et le ressenti cockpit', () 
   assert.ok(js.includes('frontPivot.rotation.y=state.steerAngle'), 'La fourche avant doit suivre l’angle de direction');
   assert.ok(js.includes('wheel.rotation.x-=state.speed/.345*dt'), 'Rotation des roues liée à la vitesse manquante');
   assert.ok(js.includes('2.12+bob'), 'La vue cockpit doit être relevée pour mieux voir la route');
+  assert.ok(js.includes('function updateCockpitDisplay()'), 'Le compteur LCD 3D dynamique manque');
+  assert.ok(js.includes('dashCtx.fillText(String(kmh).padStart(2,\'0\')'), 'La vitesse doit apparaître sur le compteur physique du cockpit');
+  assert.ok(js.includes('state.stoppedTimer>1.65'), 'La transition de descente à l’arrêt doit être temporisée');
+  assert.ok(js.includes('state.dismountBlend=THREE.MathUtils.damp'), 'L’animation de descente/remontée doit être progressive');
+  assert.ok(js.includes('standingPos=new THREE.Vector3(-.92,1.72,.05)'), 'La vue doit passer sur le côté de la trottinette à pied');
   assert.ok(js.includes('addScaledVector(forward,27)'), 'Le regard doit porter plus loin sur la route');
   assert.ok(html.includes('class="speed-scale"'), 'Graduations de vitesse absentes');
   assert.ok(html.includes('data-control="hop"'), 'Commande tactile de saut absente');
