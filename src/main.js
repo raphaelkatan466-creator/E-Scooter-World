@@ -628,6 +628,18 @@ function makeWheel(parent,x,y,z,front=false){
 const rearWheel=makeWheel(scooterBody,0,.36,-.9,false);
 const frontPivot=new THREE.Group();frontPivot.position.set(0,.36,.91);scooterBody.add(frontPivot);
 const frontWheel=makeWheel(frontPivot,0,0,0,true);
+// Fixed brake calipers sit on the fork/frame, not on the spinning wheel assembly.
+for(const side of [-1,1]){
+  const frontCaliper=box(frontPivot,[.085,.19,.16],[side*.115,-.13,.105],mat('frontCaliper',0x9a493b,.62,.22),true,false);
+  frontCaliper.rotation.z=-.12;
+  box(frontPivot,[.055,.11,.08],[side*.115,-.13,.19],darkMetal,false,false);
+  box(scooterBody,[.085,.16,.13],[side*.12,.31,-.82],mat('rearCaliper',0x8e473a,.62,.2),true,false);
+}
+// Reinforced steering crown and headset bearings add a believable connection from stem to fork.
+cylinderBetween(scooterBody,[-.14,.67,.82],[.14,.67,.82],.055,darkMetal,12);
+const headsetLower=mesh(new THREE.TorusGeometry(.09,.018,8,24),metal,scooterBody,[0,.69,.81]);headsetLower.rotation.x=Math.PI/2;
+const headsetUpper=mesh(new THREE.TorusGeometry(.075,.014,8,24),darkMetal,scooterBody,[0,1.58,.69]);headsetUpper.rotation.x=Math.PI/2;
+
 
 // Sculpted deck, battery belly, tapered nose/rear and detailed anti-slip platform.
 paintMesh(new THREE.BoxGeometry(.39,.15,1.22),[0,.62,-.015]);
