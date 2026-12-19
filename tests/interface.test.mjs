@@ -174,6 +174,10 @@ test('La course urbaine possède ses checkpoints, son chronomètre et ses récom
   assert.ok(css.includes('.race-status'),'Style du HUD de course absent');
 });
 
+test('Le HUD affiche dynamiquement le quartier exploré',()=>{
+  assert.ok(html.includes('id="district-label"'),'Le libellé de quartier manque');
+  assert.ok(js.includes("ui.district.textContent=x>96?'QUARTIER EST':x< -42?'QUARTIER OUEST':'QUARTIER CENTRAL'"),'Le HUD ne détecte pas les quartiers selon la position');
+});
 test('La recharge possède une commande configurable et des bornes interactives',()=>{
   assert.ok(js.includes('const chargingStations = []'),'Le registre des bornes manque');
   assert.ok(js.includes('chargingStations.push({x,z,group:g})'),'Les bornes ne sont pas enregistrées');
