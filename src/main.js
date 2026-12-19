@@ -1013,8 +1013,7 @@ function getSurfaceGrip(x,z){
 
 function updateDriving(dt){
   const throttle=pressed('accelerate'),brake=pressed('brake'),wheelieRequest=pressed('wheelie')&&throttle&&!brake,hopRequest=pressed('hop');
-  state.inputWatchdog=(state.inputWatchdog||0)+dt;
-  if(state.inputWatchdog>.25){state.inputWatchdog=0;for(const key of ['accelerate','brake','left','right','wheelie','hop'])if(state.keys[key]&&!(keyMap&&Object.values(keyMap).includes(key)))state.keys[key]=false;}
+
 
   state.inputWatchdog=(state.inputWatchdog||0)+dt;
   if(state.inputWatchdog>.25){state.inputWatchdog=0;for(const key of ['accelerate','brake','left','right','wheelie','hop'])if(state.keys[key]&&!(keyMap&&Object.values(keyMap).includes(key)))state.keys[key]=false;}
