@@ -796,3 +796,18 @@ E-Scooter World doit viser un monde ouvert cohérent, une conduite agréable, de
 - Une pause ne doit pas consommer la batterie.
 - Un changement de scooter doit charger la batterie sauvegardée du véhicule choisi.
 - Les valeurs NaN, négatives ou supérieures à 100 doivent être normalisées.
+
+
+## 105. Cartographie physique des surfaces par quartier
+- Le profil d'adhérence doit correspondre aux chaussées réellement construites dans tous les quartiers accessibles.
+- Les avenues centrales et orientales, les rues transversales et les trottoirs doivent être distingués du terrain hors route.
+- Une extension de ville doit ajouter ses coordonnées au catalogue de surfaces et à ses tests automatisés.
+- La détection doit rester bornée, lisible et sans zones d'adhérence accidentellement extrêmes.
+- Une validation visuelle reste nécessaire pour confirmer que les limites de chaussée et les profils physiques coïncident dans le navigateur.
+
+## 106. Tests de régression des surfaces dans les extensions urbaines
+- Vérifier les profils de route sur chaque avenue et au centre de plusieurs intersections.
+- Vérifier les trottoirs de chaque quartier pour éviter que la simulation ne traite une chaussée comme de l'herbe.
+- Vérifier que les coordonnées hors chaussée gardent le profil hors route.
+- Exécuter les tests du catalogue à chaque changement de géométrie ou de réseau routier.
+- Documenter les rues non encore couvertes par la détection et ne pas annoncer une simulation de surface complète avant leur intégration.
