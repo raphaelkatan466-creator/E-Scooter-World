@@ -10,7 +10,7 @@ const shell = document.querySelector('#game-shell');
 const ui = {
   boot: document.querySelector('#boot-screen'), menu: document.querySelector('#main-menu'), garage: document.querySelector('#garage-panel'),
   settings: document.querySelector('#settings-panel'), hud: document.querySelector('#hud'), pause: document.querySelector('#pause-panel'),
-  touch: document.querySelector('#touch-controls'), pauseButton: document.querySelector('#pause-button'), lookToggle: document.querySelector('#look-toggle-button'), speed: document.querySelector('#speed-value'),
+  touch: document.querySelector('#touch-controls'), pauseButton: document.querySelector('#pause-button'), lookToggle: document.querySelector('#look-toggle-button'), settingsClose: document.querySelector('#hud-settings-close'), speed: document.querySelector('#speed-value'),
   missions: document.querySelector('#missions-panel'), catalog: document.querySelector('#scooter-catalog'), missionList: document.querySelector('#mission-list'), keybindList: document.querySelector('#keybind-list'),
   speedFill: document.querySelector('#speed-meter-fill'), state: document.querySelector('#drive-state'), battery: document.querySelector('#battery-value'),
   clock: document.querySelector('#clock-label'), district: document.querySelector('#district-label'), minimap: document.querySelector('#minimap'), toast: document.querySelector('#toast'),
@@ -708,7 +708,7 @@ for(const side of [-1,1]){
 
 let vehicleTuning=getScooterById('street-x1').tuning;
 const state={
-  mode:'menu',speed:0,speedMode:1,heading:0,steer:0,steerAngle:0,yawRate:0,lateralVelocity:0,
+  mode:'menu',settingsOpenedFromRide:false,speed:0,speedMode:1,heading:0,steer:0,steerAngle:0,yawRate:0,lateralVelocity:0,
   longitudinalAccel:0,roll:0,riderLean:0,riderPitch:0,cameraShake:0,wheelieAngle:0,wheelieBalance:0,wheelieCharge:0,wheelie:createWheelie(),vehicleDynamics:createVehicleDynamics(),riderPose:createRiderPose(),suspension:createSuspension(),traction:1,hopHeight:0,hopVelocity:0,hopInputLast:false,frontSuspension:0,rearSuspension:0,dismountBlend:0,stoppedTimer:0,
   frontSuspensionVelocity:0,rearSuspensionVelocity:0,
   battery:98,gameMinutes:14*60+30,quality:'high',sound:true,vibration:true,
@@ -893,7 +893,8 @@ document.querySelector('#pause-button').addEventListener('click',pauseGame);
 document.querySelector('#resume-button').addEventListener('click',resumeGame);
 document.querySelector('#pause-garage-button').addEventListener('click',()=>{ui.pause.classList.add('hidden');renderGarage();ui.garage.classList.remove('hidden');});
 document.querySelector('#quit-button').addEventListener('click',showMenu);
-document.querySelector('#settings-button').addEventListener('click',()=>{renderKeyBindings();ui.settings.classList.remove('hidden');});
+document.querySelector('#settings-button').addEventListener('click',()=>{if(state.mode==='playing'){pauseGame();state.settingsOpenedFromRide=true;}renderKeyBindings();ui.settings.classList.remove('hidden');ui.settingsClose?.classList.toggle('hidden',!state.settingsOpenedFromRide);});
+ui.settingsClose?.addEventListener('click',()=>{ui.settings.classList.add('hidden');if(state.settingsOpenedFromRide){state.settingsOpenedFromRide=false;resumeGame();}});
 document.querySelector('#quality-select').addEventListener('change',e=>{setQuality(e.target.value);persistProfile();});
 document.querySelector('#sound-toggle').addEventListener('change',e=>{state.sound=e.target.checked;if(!state.sound&&engineGain&&audioContext)engineGain.gain.setTargetAtTime(.0001,audioContext.currentTime,.1);if(state.sound)initAudio();persistProfile();});
 document.querySelector('#vibration-toggle').addEventListener('change',e=>{state.vibration=e.target.checked;persistProfile();});
