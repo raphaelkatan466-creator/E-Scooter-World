@@ -243,3 +243,11 @@ test('Les PNJ d’ambiance se figent hors conduite',()=>{
   assert.ok(js.includes("const activeWalkDt=state.mode==='playing'?frameDt:0"),'Le delta piéton doit être nul hors conduite');
   assert.ok(js.includes("step=state.mode==='playing'?Math.sin(walkTime*npc.userData.walkSpeed*3+phase):0"),'Les animations de marche doivent être figées en pause');
 });
+
+
+test('Les surfaces modulent le roulement et une batterie vide coupe l’accélération moteur',()=>{
+  assert.ok(js.includes('getSurfaceRollingResistance(surface)/.8'),'La résistance au roulement doit dépendre de la surface');
+  assert.ok(js.includes('(state.battery>0?1:0)'),'Le moteur ne doit plus accélérer avec une batterie vide');
+  assert.ok(js.includes("toast('Batterie faible · Rejoignez une borne de recharge.')"),'L’avertissement de batterie faible manque');
+  assert.ok(js.includes('if(state.battery>18)state.lowBatteryAlert=false'),'Le warning doit pouvoir se réarmer après recharge');
+});
