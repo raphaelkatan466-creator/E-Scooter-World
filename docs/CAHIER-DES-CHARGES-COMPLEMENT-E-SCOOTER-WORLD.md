@@ -654,3 +654,19 @@ Une fonctionnalité ne peut pas passer à « terminé » uniquement parce qu'un 
 - Le feedback de collision est temporisé pour ne pas saturer l'écran de messages.
 - Cette collision reste une première approximation : animation de réaction, évitement autonome, foule dense et règles de traversée ne sont pas encore implémentés.
 - Le comportement doit être vérifié en jeu pour s'assurer qu'il ne crée pas de blocage injuste dans les zones étroites.
+
+
+## 86. Catalogue centralisé des surfaces — premier lot
+- La route, le trottoir et le terrain hors route utilisent désormais un catalogue de profils communs.
+- Chaque profil définit un identifiant, une adhérence de jeu, une résistance au roulement, une rugosité indicative et une famille sonore.
+- La détection de surface est centralisée et utilisée par la physique au lieu de valeurs dispersées dans le contrôleur principal.
+- Une humidité de jeu peut réduire l'adhérence de façon bornée ; aucune valeur ne peut rendre le véhicule incontrôlable par un simple paramètre invalide.
+- Les surfaces visuelles et audio doivent être raccordées progressivement à ce catalogue.
+- Cette première étape ne simule pas encore une vraie eau, des flaques, la température des pneus ou une météo physiquement détaillée.
+
+## 87. Tests de surface et cohérence visuelle
+- Vérifier les coordonnées représentatives de route, trottoir et terrain.
+- Vérifier les valeurs extrêmes et les profils inconnus.
+- Vérifier qu'une humidité accrue réduit l'adhérence sans dépasser les limites.
+- Vérifier que les surfaces visuelles correspondent au profil physique réel.
+- Toute extension de route ou de quartier doit mettre à jour le catalogue de détection et ses tests.
