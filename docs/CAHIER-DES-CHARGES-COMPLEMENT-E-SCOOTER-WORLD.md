@@ -628,3 +628,21 @@ Chaque élément de roadmap doit porter un état explicite :
 - **Bloqué** : dépendance, bug ou décision empêche la progression.
 
 Une fonctionnalité ne peut pas passer à « terminé » uniquement parce qu'un commit ou un document a été créé.
+
+
+## 83. Itinéraires piétons d'ambiance : première implémentation
+- Les piétons actuellement présents dans les zones de trottoir disposent d'un agent de promenade simple et déterministe.
+- Chaque agent possède une position, une vitesse, une direction et deux bornes de déplacement.
+- Les agents se déplacent sans quitter leur segment de promenade et changent de direction aux extrémités.
+- Le déplacement est borné par un delta temporel afin de limiter les sauts après ralentissement.
+- Les agents restent immobiles si leur état est en pause et ne doivent pas faire avancer leur route pendant une pause du jeu.
+- Cette première étape ne prétend pas gérer les traversées, les destinations complexes, les interactions sociales ou l'évitement de trafic : ces fonctions restent à développer et tester séparément.
+
+## 84. État de validation du lot piétons
+- Module indépendant : implémenté.
+- Mouvement des PNJ présents : intégré au rendu du monde.
+- Tests unitaires de bornes, demi-tour, pause et delta : ajoutés.
+- CI : à vérifier sur la dernière tête de branche.
+- Vérification visuelle navigateur : à effectuer.
+- Collision scooter/piéton : non incluse dans cette première étape.
+- Apparition dynamique de foule et navigation multi-nœuds : planifiées, non implémentées.
