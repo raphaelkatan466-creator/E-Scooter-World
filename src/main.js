@@ -582,6 +582,13 @@ function makeWheel(parent,x,y,z,front=false){
       const a=hole/10*Math.PI*2;
       mesh(new THREE.SphereGeometry(.014,7,6),blackPlastic,group,[side*.096,Math.sin(a)*.112,Math.cos(a)*.112],false,false);
     }
+    // Realistic open spoke pattern instead of a visually solid generic wheel.
+    for(let spoke=0;spoke<12;spoke++){
+      const a=spoke/12*Math.PI*2+(side>0?.08:0);
+      const inner=new THREE.Vector3(side*.105,Math.sin(a)*.075,Math.cos(a)*.075);
+      const outer=new THREE.Vector3(side*.105,Math.sin(a+.18)*.205,Math.cos(a+.18)*.205);
+      cylinderBetween(group,inner.toArray(),outer.toArray(),.009,metal,6);
+    }
   }
   // A small brake caliper and tyre sidewall ring are visible when inspecting the scooter.
   box(group,[.08,.14,.18],[.13,-.13,.09],mat('brakeCaliper',0x994b3f,.62,.18),true,false);
@@ -601,11 +608,31 @@ const rearWheel=makeWheel(scooterBody,0,.36,-.9,false);
 const frontPivot=new THREE.Group();frontPivot.position.set(0,.36,.91);scooterBody.add(frontPivot);
 const frontWheel=makeWheel(frontPivot,0,0,0,true);
 
-// Deck, rear fender, side rails and non-slip footplate.
-paintMesh(new THREE.BoxGeometry(.42,.17,1.33),[0,.62,0]);
-paintMesh(new THREE.BoxGeometry(.35,.035,1.16),[0,.72,-.015],blackPlastic);
-for(const x of [-.205,.205])paintMesh(new THREE.BoxGeometry(.055,.105,1.12),[x,.57,0],darkMetal);
+// Sculpted deck, battery belly, tapered nose/rear and detailed anti-slip platform.
+paintMesh(new THREE.BoxGeometry(.39,.15,1.22),[0,.62,-.015]);
+paintMesh(new THREE.BoxGeometry(.34,.11,.34),[0,.59,.56],scooterPaint);
+paintMesh(new THREE.BoxGeometry(.36,.105,.27),[0,.59,-.67],scooterPaint);
+paintMesh(new THREE.BoxGeometry(.31,.17,.72),[0,.49,-.02],darkMetal);
+paintMesh(new THREE.BoxGeometry(.34,.025,1.08),[0,.724,-.015],blackPlastic);
+for(const x of [-.19,.19]){
+  paintMesh(new THREE.BoxGeometry(.035,.075,1.04),[x,.565,-.01],darkMetal);
+  paintMesh(new THREE.BoxGeometry(.025,.055,.72),[x*1.04,.64,-.02],metal);
+}
 paintMesh(new THREE.BoxGeometry(.47,.12,.32),[0,.55,-.91]);
+// Front and rear wheel guards follow the tyre curvature with a clean raised arch.
+for(const [wheelZ,wheelY,sideName] of [[.91,.36,'front'],[-.9,.36,'rear']]){
+  const guardPoints=[];
+  for(let j=0;j<=18;j++){const a=Math.PI*.12+(j/18)*Math.PI*.76;guardPoints.push(new THREE.Vector3(0,wheelY+.405*Math.sin(a),wheelZ+.405*Math.cos(a)));}
+  const guardCurve=new THREE.CatmullRomCurve3(guardPoints);
+  mesh(new THREE.TubeGeometry(guardCurve,36,.045,10,false),scooterPaint,scooterBody,[0,0,0]);
+  paintMesh(new THREE.BoxGeometry(.24,.055,.12),[0,wheelY+.36,wheelZ+(sideName==='front'?.29:-.29)],blackPlastic);
+}
+// Side-mounted battery cover, seam, screws and restrained brand-like accent (original design).
+paintMesh(new THREE.BoxGeometry(.285,.11,.54),[0,.505,.02],mat('batteryCover',0x252c30,.72,.28));
+for(const z of [-.22,.22])for(const x of [-.145,.145]){
+ const screw=mesh(new THREE.CylinderGeometry(.012,.012,.008,8),metal,scooterBody,[x,.505,z]);screw.rotation.z=Math.PI/2;
+}
+paintMesh(new THREE.BoxGeometry(.018,.035,.43),[.151,.54,.02],mat('sideAccent',0x9be5b9,.4,.32));
 const brakeLampMat = redLight.clone();
 const rearLamp=mesh(new THREE.BoxGeometry(.19,.11,.08),brakeLampMat,scooterBody,[0,.78,-1.08],false,false);
 // Stem and front forks.
