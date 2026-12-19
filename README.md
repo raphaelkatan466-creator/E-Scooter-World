@@ -27,17 +27,17 @@ Python 3 et une connexion Internet sont nécessaires. Three.js et certaines ress
 
 | Action | Commande initiale |
 | --- | --- |
-| Accélérer | `W` ou `↑` |
+| Accélérer | `Z` (AZERTY) ou `↑` |
 | Mode ECO / NORMAL / SPORT BOOST | `1` / `2` / `3` ou boutons de mode dans le HUD (mobile : bouton MODE VITESSE) |
 | Wheelie / équilibre en jeu | Maintenir `Espace` à vitesse suffisante, puis doser l’accélérateur |
 | Petit saut virtuel | `Maj` gauche/droite (à vitesse suffisante) |
 | Freiner / marche arrière à l'arrêt | `S` ou `↓` |
-| Tourner à gauche | `A` ou `←` |
+| Tourner à gauche | `Q` (AZERTY) ou `←` |
 | Tourner à droite | `D` ou `→` |
 | Vue de conduite | Première personne permanente |
 | Mettre en pause | `Échap` |
 
-Les touches de conduite et la pause peuvent être modifiées dans **Paramètres → Commandes clavier**. La vue reste verrouillée à la première personne. Faites glisser la souris sur la scène 3D pour regarder autour de vous ; le bouton **REGARD : ON / SOURIS LIBRE** permet de désactiver ou réactiver ce mouvement sans bloquer le curseur. Les flèches restent disponibles comme commandes alternatives.
+Les commandes par défaut sont adaptées au clavier AZERTY français (`ZQSD`) ; les flèches restent une alternative. Les touches de conduite et la pause peuvent être modifiées dans **Paramètres → Commandes clavier**. La vue reste verrouillée à la première personne. Faites glisser la souris sur la scène 3D pour regarder autour de vous ; le bouton **REGARD : ON / SOURIS LIBRE** permet de désactiver ou réactiver ce mouvement sans bloquer le curseur. Les flèches restent disponibles comme commandes alternatives.
 
 Sur téléphone et tablette, les commandes tactiles comprennent la direction, le frein, l'accélération et la pause ; faites glisser un doigt sur la scène 3D pour regarder autour de vous. Le bouton de regard permet aussi de désactiver ce geste. Une prise en charge initiale des manettes compatibles avec l'API Gamepad du navigateur est également présente.
 
