@@ -1269,6 +1269,7 @@ camera.position.copy(scooterBody.localToWorld(new THREE.Vector3(0,2.12,.42)));
 camera.lookAt(camera.position.clone().add(new THREE.Vector3(0,-.58,27)));
 renderGarage();renderMissions();renderKeyBindings();updateProgressionLabels();updateLookToggle();
 document.querySelector('#quality-select').value=state.quality;
+
 document.querySelector('#sound-toggle').checked=state.sound;
 document.querySelector('#vibration-toggle').checked=state.vibration;
 setQuality(state.quality,false);
