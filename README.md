@@ -29,7 +29,7 @@ Python 3 et une connexion Internet sont nécessaires. Three.js et certaines ress
 | --- | --- |
 | Accélérer | `W` ou `↑` |
 | Mode ECO / NORMAL / SPORT BOOST | `1` / `2` / `3` ou boutons de mode dans le HUD (mobile : bouton MODE VITESSE) |
-| Wheelie / équilibre en jeu | Maintenir `Espace` et accélérer (wheelie virtuel, à vitesse suffisante) |
+| Wheelie / équilibre en jeu | Maintenir `Espace` à vitesse suffisante, puis doser l’accélérateur |
 | Petit saut virtuel | `Maj` gauche/droite (à vitesse suffisante) |
 | Freiner / marche arrière à l'arrêt | `S` ou `↓` |
 | Tourner à gauche | `A` ou `←` |
